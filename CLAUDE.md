@@ -69,6 +69,13 @@ Repo root: shared/ package (generator, llm client, config utils), .github/workfl
 - Deterministic code for all arithmetic; LLMs never compute numbers.
 - Pydantic models for all structured data and LLM outputs. Type hints everywhere.
 - Every experiment reproducible from one taskipy task with fixed seeds and config files.
+- S3 for P1: every S3 path must live under sagemaker/p1/ in S3_BUCKET (the SageMaker role
+  only has access to paths containing "sagemaker"). Paths come from configs/base.yaml.
+  With SageMaker SDK 3.x (pinned), always pass default_bucket and default_bucket_prefix to
+  Session (sagemaker.core.helper.session_helper), and set the output location explicitly:
+  output_data_config on ModelTrainer, output_path on Transformer. There is no
+  code_location in ModelTrainer; code is uploaded under the Session bucket and prefix, or
+  under the output path.
 - I'm on Windows: use taskipy tasks in pyproject.toml, never a Makefile. Run with
   `uv run task <name>`. Use pathlib for paths.
 - Before saying a step is done: ruff, pytest, and the relevant task run clean.
