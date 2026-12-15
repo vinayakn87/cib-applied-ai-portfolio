@@ -1,12 +1,13 @@
-"""Check access to AWS, Bedrock, SageMaker and S3, without failing hard.
+"""Check access to the configured LLM, AWS, Bedrock, SageMaker and S3, without failing hard.
 
 Every check catches its own errors and reports them, so one problem never hides the state
-of the others. Creates nothing in AWS; the only billed calls are two tiny LLM requests.
+of the others. Creates nothing in AWS; the only billed calls are three tiny LLM requests.
 
     uv run task check            # always exits 0
     uv run task check --strict   # exits 1 unless every check passes
 
-Bedrock is tested with LLM_MODEL whatever LLM_PROVIDER says.
+The first row calls whichever provider LLM_PROVIDER selects. The Bedrock rows always test
+LLM_MODEL on Bedrock, once through each factory in shared/llm.py.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from shared.llm import (
     TokenUsage,
     get_langchain_chat_model,
     get_pydantic_ai_model,
+    resolve_model,
     supports_temperature,
     token_usage,
 )
@@ -42,6 +44,7 @@ BOTO_CONFIG = Config(
     connect_timeout=5, read_timeout=30, retries={"total_max_attempts": 2, "mode": "standard"}
 )
 DETAIL_WIDTH = 160
+NEEDS_IDENTITY = "needs a working AWS identity (see the STS row)"
 
 
 class Status(StrEnum):
@@ -89,7 +92,7 @@ def check_identity(session: boto3.Session) -> str:
 
 
 def _describe_call(settings: Settings, started: float, usage: TokenUsage, reply: str) -> str:
-    supported = supports_temperature(LLMProvider.BEDROCK, settings.llm_model or "")
+    supported = supports_temperature(*resolve_model(settings))
     temperature = "temperature 0" if supported else "no temperature (model rejects it)"
     return (
         f"{time.perf_counter() - started:.1f}s, {temperature}, "
@@ -137,6 +140,14 @@ def run_checks(settings: Settings) -> list[Result]:
     else:
         identity = run_check("AWS identity (STS)", lambda: check_identity(session))
 
+    # The configured provider needs AWS only when it is Bedrock.
+    configured = settings.model_copy(update={"llm_max_tokens": LLM_MAX_TOKENS})
+    llm_name = f"LLM ({settings.llm_provider or 'provider not set'})"
+    if settings.llm_provider is LLMProvider.BEDROCK and identity.status is Status.FAIL:
+        llm = Result(llm_name, Status.SKIP, NEEDS_IDENTITY)
+    else:
+        llm = run_check(llm_name, lambda: check_langchain(configured))
+
     dependent: dict[str, Callable[[], str]] = {
         "Bedrock via LangChain": lambda: check_langchain(bedrock),
         "Bedrock via Pydantic AI": lambda: check_pydantic_ai(bedrock),
@@ -144,9 +155,8 @@ def run_checks(settings: Settings) -> list[Result]:
         "S3 bucket": lambda: check_s3(session, settings.s3_bucket),
     }
     if identity.status is Status.FAIL:
-        skip = "needs a working AWS identity (see above)"
-        return [identity, *(Result(name, Status.SKIP, skip) for name in dependent)]
-    return [identity, *(run_check(name, check) for name, check in dependent.items())]
+        return [llm, identity, *(Result(name, Status.SKIP, NEEDS_IDENTITY) for name in dependent)]
+    return [llm, identity, *(run_check(name, check) for name, check in dependent.items())]
 
 
 def print_table(results: list[Result]) -> None:
@@ -161,7 +171,9 @@ def print_table(results: list[Result]) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Check AWS, Bedrock, SageMaker and S3 access.")
+    parser = argparse.ArgumentParser(
+        description="Check LLM, AWS, Bedrock, SageMaker and S3 access."
+    )
     parser.add_argument("--strict", action="store_true", help="exit 1 unless every check passes")
     args = parser.parse_args(argv)
 

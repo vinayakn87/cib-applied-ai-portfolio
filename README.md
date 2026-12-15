@@ -28,7 +28,7 @@ Requires [uv](https://docs.astral.sh/uv/) and Python 3.12. On Windows run from P
 ```powershell
 uv run task setup      # install all workspace packages and the pre-commit hooks
 copy .env.example .env # then fill in the values described there
-uv run task check      # AWS identity, Bedrock, SageMaker and S3 status table
+uv run task check      # LLM, AWS, Bedrock, SageMaker and S3 status table
 uv run task lint
 uv run task test
 ```

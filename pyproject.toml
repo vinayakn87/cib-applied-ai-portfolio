@@ -34,7 +34,7 @@ test = { cmd = "pytest shared", help = "Run all tests" }
 # Chain each project's data step here as it is added (e.g. the SBA download for p1).
 data = { cmd = "python -m shared.generator", help = "Build the synthetic bank (data/synthetic/bank.duckdb)" }
 ci = { cmd = "task lint && task test", help = "Lint plus tests; run before calling a step done" }
-check = { cmd = "python scripts/check_access.py", help = "Check AWS, Bedrock, SageMaker and S3 access (add --strict to fail on errors)" }
+check = { cmd = "python scripts/check_access.py", help = "Check LLM, AWS, Bedrock, SageMaker and S3 access (add --strict to fail on errors)" }
 
 [tool.ruff]
 line-length = 100
