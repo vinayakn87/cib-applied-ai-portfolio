@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Environments and secrets
+.venv/
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data (never committed; recreated by download or generator tasks)
+**/data/raw/
+**/data/interim/
+**/data/processed/
+**/data/synthetic/
+*.duckdb
+*.duckdb.wal
+
+# Experiment tracking and agent state
+mlruns/
+mlartifacts/
+checkpoints/
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

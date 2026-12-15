@@ -1,0 +1,32 @@
+[project]
+name = "shared"
+version = "0.1.0"
+description = "Utilities shared by the portfolio projects: config loading, LLM client, synthetic data generator."
+requires-python = ">=3.12"
+dependencies = [
+    # <2: anthropic 2.x defaults to an API version that rejects temperature on every model.
+    "anthropic>=1.15,<2",
+    "boto3[crt]>=1.42.63",  # crt: needed to read `aws login` sessions
+    "duckdb>=1.1",
+    "langchain-anthropic>=1.9,<2",
+    "langchain-aws>=1.10,<2",
+    "numpy>=2",
+    "pandas>=2.2",
+    "pydantic>=2.7",
+    "pydantic-ai-slim[bedrock,anthropic]>=2.81,<3",
+    "pydantic-settings>=2.4",
+    "python-dotenv>=1",
+    "pyyaml>=6",
+]
+
+[tool.pytest.ini_options]
+# Pytest config lives in each member so the member folder is the rootdir. With importlib
+# mode, test modules are then named tests.unit.*, not shared.tests.unit.*, which would
+# shadow the installed `shared` package. It also lets each project have
+# tests/unit/test_config.py without collisions.
+addopts = "--import-mode=importlib -ra"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
