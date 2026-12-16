@@ -2,9 +2,8 @@
 # Each demo (p1, p2, p3) and shared/ is a workspace member with its own pyproject.toml.
 
 [tool.uv.workspace]
-# Add p1_credit_ml, p2_payments_agent, p3_context_eval (and p3's packages/evalkit)
-# here as each project is scaffolded.
-members = ["shared"]
+# Add p1_credit_ml and p2_payments_agent here when they are scaffolded.
+members = ["shared", "p3_context_eval", "p3_context_eval/packages/evalkit"]
 
 [tool.uv]
 # uv's cache is on C: and the repo on D:; hardlinks cannot cross drives.
@@ -12,10 +11,14 @@ link-mode = "copy"
 
 [tool.uv.sources]
 shared = { workspace = true }
+p3-context-eval = { workspace = true }
+evalkit = { workspace = true }
 
 [dependency-groups]
 dev = [
     "shared",
+    "p3-context-eval",
+    "evalkit",
     "pytest>=8",
     "pytest-cov>=5",
     "ruff>=0.8",
@@ -30,9 +33,11 @@ lint = { cmd = "ruff check . && ruff format --check .", help = "Lint and check f
 format = { cmd = "ruff check --fix . && ruff format .", help = "Auto-fix lint and format" }
 # One pytest run per member, each with its own rootdir (see the member's pyproject.toml).
 # Append "&& pytest <member>" as projects are added.
-test = { cmd = "pytest shared", help = "Run all tests" }
+test = { cmd = "pytest shared && pytest p3_context_eval && pytest p3_context_eval/packages/evalkit", help = "Run all tests" }
 # Chain each project's data step here as it is added (e.g. the SBA download for p1).
 data = { cmd = "python -m shared.generator", help = "Build the synthetic bank (data/synthetic/bank.duckdb)" }
+p3-eval = { cmd = "python p3_context_eval/scripts/run_eval.py", help = "p3: run the evaluation (placeholder)" }
+p3-ablation = { cmd = "python p3_context_eval/scripts/run_ablation.py", help = "p3: run the ablation (placeholder)" }
 ci = { cmd = "task lint && task test", help = "Lint plus tests; run before calling a step done" }
 check = { cmd = "python scripts/check_access.py", help = "Check LLM, AWS, Bedrock, SageMaker and S3 access (add --strict to fail on errors)" }
 
@@ -58,7 +63,7 @@ ignore = ["ANN401"]  # allow Any where genuinely needed (e.g. config values)
 
 [tool.ruff.lint.isort]
 # Extend as workspace members are added (p1_credit_ml, p2_payments_agent, ...).
-known-first-party = ["shared"]
+known-first-party = ["shared", "p3_context_eval", "evalkit"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["ANN"]

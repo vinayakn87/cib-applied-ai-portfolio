@@ -1,0 +1,20 @@
+[project]
+name = "p3-context-eval"
+version = "0.1.0"
+description = "Governed semantic layer as agent context, with its evaluation, on synthetic bank data."
+requires-python = ">=3.12"
+dependencies = [
+    "evalkit",
+    "shared",
+]
+
+[tool.pytest.ini_options]
+# Same reasoning as shared/pyproject.toml: this folder is the rootdir.
+addopts = "--import-mode=importlib -ra"
+testpaths = ["tests"]
+# evalkit is its own member and runs as a separate pytest session.
+norecursedirs = ["packages", "data", ".*"]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"

@@ -1,0 +1,274 @@
+# Problem statement: p3_context_eval
+
+## 1. Business context and problem
+
+Finance teams and analysts in transaction banking report fees, FX margin and revenue to
+leadership, mostly monthly and quarterly. The main problem is inconsistency: the same question
+can get different answers, because each person or tool that answers it applies its own
+definition of the metric.
+
+Typical questions are:
+
+- What fees did we earn this month?
+- What FX margin did we earn this month?
+- Who are the top 10 clients by revenue, by region and client type?
+- How do revenue, fees and FX margin break down by sector?
+
+"Fees earned" shows how this happens. One analyst includes fees on payments that were later
+returned, and another excludes them. Both queries run and both totals look plausible. This
+project counts every fee charged, whether or not the payment was later returned. That is a
+simplifying assumption. What matters is that the definition is written down, has an owner and
+is applied the same way everywhere.
+
+When two figures for the same quarter reach leadership, reports are restated, analysts spend
+time reconciling them, and trust in the source falls.
+
+Speed is the second problem. Standard reports answer some of these questions. Any other
+question goes to an analyst, who writes the code for it from scratch. Leadership waits longer
+for the answer, and the analyst has less time for strategic work.
+
+A self-serve tool that answers questions in plain language could remove most of that wait, but
+it can make the main problem worse. An LLM agent working directly on the tables has to guess
+what each metric means, and can guess differently each time. Metric definitions therefore need
+to be governed and validated before a self-serve tool can be trusted, and every platform that
+answers these questions needs to use the same ones.
+
+## 2. Users and decisions supported
+
+**Primary user:** the finance user who asks the question and puts the answer in a monthly or
+quarterly report.
+
+**Second user:** the analyst, who handles the questions the tool cannot answer.
+
+**Decisions.** These are illustrative examples, not findings from user research:
+
+- Reprice a client whose FX margin is falling.
+- Move client coverage towards a sector where revenue is growing.
+
+**Ownership of definitions.** Each metric belongs to one domain, and each domain has one owner
+who gives final approval on its metrics. The demo uses two domains:
+
+| Domain | Metrics |
+|---|---|
+| Payments | Fees, payment count, payment value |
+| Finance | FX margin, revenue |
+
+**What the user sees with every answer:** the metric definition and its version, the filters and
+dates applied, the SQL, and the date the data runs to.
+
+**When the question does not match a governed metric,** the tool asks a clarifying question and
+offers the closest governed metrics. If it is still unclear which metric is meant, the tool
+gives no figure and says why.
+
+## 3. Scope
+
+This phase answers factual questions: what happened, for which clients, in which period.
+
+**In scope**
+
+- Metrics: fees, FX margin, revenue, payment count and payment value.
+- Breakdowns: client, client type, country, sector, currency, and month or quarter.
+- A semantic layer kept separate from the tools that use it, so that it can give every platform
+  the same context. This project connects the first one: an agent that answers questions in
+  plain language.
+- `evalkit`, a package that runs one question set against several versions of a system, scores
+  each answer against a known correct one, and compares the versions. It is built for this
+  project first and kept independent so that p2_payments_agent can use it later.
+
+**Simplified for this demo**
+
+- The data is synthetic.
+- Revenue is fees plus FX margin. The data has no lending or deposit income.
+- Fees count every fee charged, including on payments that were later returned.
+- Totals across currencies are reported in USD.
+- Each metric names its domain and owner, but approval happens outside the tool.
+
+**Out of scope:** web interface, user permissions, live data, forecasting, and an approval
+workflow for definitions.
+
+**Later phases**
+
+| Phase | Question | Example |
+|---|---|---|
+| This project | What happened? | What was FX margin by sector last quarter? |
+| Next | Why did it happen? | Why did FX margin fall in this sector? |
+| After that | So what, and how do we respond? | Which clients should we reprice, and how? |
+
+The later phases need more context than metric definitions, such as what drives each metric
+and which actions are available.
+
+## 4. Success metrics
+
+The targets below were set before any evaluation was run.
+
+**Technical**
+
+| Measure | What it means | Target |
+|---|---|---|
+| Accuracy | Share of answerable questions where the result matches the golden query output in full. A partial match counts as wrong. | At least 95% |
+| Consistency | Share of questions that give the same figure from the same data sources, both when repeated word for word and when reworded with synonyms | At least 95% |
+| Confident wrong figures | Share of all questions where the tool gives a wrong figure without any warning | None in the test set |
+
+Confident wrong figures are the worst error, because nothing tells the user to check them before
+they reach a leadership report. A refusal costs time, but it is visible. This measure is
+therefore reported next to accuracy, not below it. Together the targets mean that every question
+the tool misses must end in a clarifying question or a refusal, never in a wrong figure.
+
+Consistency is measured separately from accuracy because a tool can give the same wrong figure
+every time.
+
+**Baselines.** The agent with the semantic layer is compared with two others:
+
+1. The same agent with only the table structure. This shows whether definitions help.
+2. The same agent with the table structure and the metric definitions as text in its prompt.
+   This shows whether a semantic layer helps more than a detailed prompt.
+
+**Business.** A demo cannot measure these. A pilot would track:
+
+- Time from question to answer.
+- Number of reports restated because of inconsistent figures.
+- Analyst time spent on ad hoc questions and on reconciling figures.
+
+## 5. Data
+
+**Source.** A synthetic bank built by `shared/generator.py` from fixed settings and a fixed seed,
+so every build gives the same data. No real bank data is used. Client-level payment data is
+confidential, and synthetic data lets us know the correct answer to every question.
+
+**What it represents.** A transaction bank with 500 clients, 2,000 client accounts and 50,000
+payments from 1 January 2025 to 30 June 2026. The sizes are set in
+`shared/configs/generator.yaml`. The tables this project relies on are:
+
+| Table | Used for |
+|---|---|
+| `clients` | Client name, client type (`segment`), country and sector (`industry`) |
+| `accounts` | Linking payments to clients |
+| `payments` | Payment count, payment value, dates, currencies and status |
+| `fees` | The fee charged on each payment, in the currency of the account |
+| `fx_rates` | Daily mid rates, used to convert to USD and to work out FX margin |
+
+**Reference date.** The demo treats 1 July 2026 as today, so "last quarter" always means April to
+June 2026. Without a fixed date, the correct answers would change with the day the evaluation is
+run.
+
+**Known limitations**
+
+- The amounts, fees and FX margins come from chosen settings, not from a real bank. The figures
+  show that the method works. They say nothing about actual revenue.
+- The tables are clean and clearly named. A real warehouse has duplicate tables, unclear column
+  names and outdated copies. The results are a starting point, and the baselines may do better
+  here than they would on real data.
+- There are no bank holidays, and income comes only from payment fees and FX margin.
+
+## 6. Solution approach
+
+The LLM writes SQL, but only against semantic views. Joins, exchange rate lookups and currency
+conversion are already done inside the views, so the LLM never has to work them out.
+
+```
+Knowledge cards (YAML)          Shared tables file (YAML)
+one per metric                  tables, joins, USD conversion, breakdowns
+            \                        /
+             +------- script --------+
+                         |
+          semantic model (generated, Apache Ossie YAML)
+               |                         |
+     semantic view in DuckDB      context for the LLM
+               |                         |
+               |         question ---> one LLM call ---> clarifying question or refusal
+               |                         |
+               +<--------- SQL ----------+
+               |
+      figure + definition and version + filters and dates + SQL + data date
+```
+
+| File | Holds | Looked after by |
+|---|---|---|
+| Knowledge card, one per metric | Plain-language meaning, formula, owner, version, synonyms, example questions | Domain owner, with the data team for the formula |
+| Shared tables file | Tables, joins, USD conversion and breakdowns that every metric uses | Data team |
+| Semantic model | Everything from the two files above | Nobody edits it: a script generates it |
+
+The semantic model is the only source the LLM sees. The script that builds it does not use an LLM,
+so the same files always give the same model and view. Each fact is written in one file only.
+
+**Key design choices**
+
+| Choice | Reason | Cost |
+|---|---|---|
+| The LLM writes SQL against semantic views | It can combine filters and breakdowns freely, while the calculations that cause most harm when wrong are fixed in the view | It can still choose the wrong metric, filter or period |
+| The semantic model follows the Apache Ossie 0.1.1 format | It is an open standard, so other platforms can read the same definitions | We support only the parts of the standard this project needs |
+| One LLM call per question, plus a clarifying question when needed | Fewer steps mean fewer places to go wrong | No automatic retry on a hard question |
+| DuckDB calculates every figure and code places it in the answer | The LLM never computes or retypes a number | Answers read less naturally |
+
+In production, the views would be built on the semantic layer of the data platform in use, not on
+the code in this project.
+
+## 7. Evaluation plan
+
+**What is compared.** Three versions of the same agent, with the same model, instructions and
+question set. Only the context changes:
+
+1. Table structure only.
+2. Table structure plus the metric definitions as text.
+3. Semantic views.
+
+The text in version 2 is produced by code from the same generated semantic model as version 3,
+so it states the same formulas, joins and conversions. Otherwise version 3 could win because it
+was given more information, not because of how the information is provided.
+
+**Golden queries.** Every answerable question has a golden SQL query with a known output. The
+queries run on the original tables, not on the semantic views, so a mistake in a view shows up as
+a wrong answer instead of being marked correct. They are drafted with an LLM, and each one is
+checked by Vinayak before it is used.
+
+**Question set.** 60 questions, split before any tuning:
+
+| Type | Expected behaviour | Tuning | Reported |
+|---|---|---|---|
+| Answerable, each worded three ways | Output matches the golden query | 14 | 26 |
+| Unclear | Asks a clarifying question | 3 | 7 |
+| Cannot be answered from the data | Refuses and says why | 3 | 7 |
+| **Total** | | **20** | **40** |
+
+Knowledge cards and instructions are improved using the 20 tuning questions only. Results are
+reported on the other 40. Some wordings use synonyms that are not in the knowledge cards, so the
+test is not only a lookup.
+
+**Scoring.** Code does all the scoring. Every wording is run three times.
+
+- *Accuracy:* share of runs of answerable questions where the output matches the golden output in
+  full, ignoring row order.
+- *Consistency:* share of answerable questions where all nine runs (three wordings, three times
+  each) give the same output from the same data sources.
+- *Confident wrong figures:* number of runs that give a wrong figure, or give any figure for a
+  question that is unclear or cannot be answered.
+- *Unclear and unanswerable questions:* share handled as expected, reported separately.
+
+The reported set is small, so results are given as counts as well as percentages.
+
+**If versions 2 and 3 score the same,** the conclusion is that clear definitions drive accuracy,
+and that semantic views do not add to it on this data. The case for semantic views would then
+rest on two other points: they hold the full recipe for a metric in a form that code can run and
+check, and the Ossie format lets other platforms read the same definitions.
+
+## 8. Risks and controls
+
+**Controlled in the demo**
+
+| Risk | Control | What it does not cover |
+|---|---|---|
+| A confident wrong figure reaches a leadership report | Every answer shows the definition, filters, dates and SQL. The evaluation counts every confident wrong figure. | The user still has to read them |
+| A wrong definition makes every answer wrong in the same way, on every platform | Each metric has a named owner who approves it. Golden queries on the original tables catch a view that does not match its definition. | Golden queries follow the same definition, so only the owner can catch a definition that is itself wrong |
+| A definition changes and past figures no longer match | Each knowledge card has a version number, shown with the answer | Past answers are not recalculated |
+
+**Not controlled in the demo**
+
+| Risk | Why this is acceptable here | Needed in production |
+|---|---|---|
+| The LLM runs harmful SQL or reads tables it should not | The database is synthetic and can be rebuilt with one command | Read-only access, limited to the semantic views |
+| A model update changes the answers | The model is the same for the whole evaluation | Rerun the evaluation before changing the model |
+| Client data is sent to an LLM provider | The clients are fictional | Rules on what may be sent, including client names in questions |
+
+## 9. Demo vs production
+
+*To be written.*

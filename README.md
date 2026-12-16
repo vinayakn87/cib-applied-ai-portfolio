@@ -41,7 +41,7 @@ uv run task test
 shared/            settings and YAML config, AWS session, LLM factories, synthetic data generator
 p1_credit_ml/      added when the project starts
 p2_payments_agent/ added when the project starts
-p3_context_eval/   added when the project starts
+p3_context_eval/   semantic layer project; packages/evalkit is its own workspace member
 ```
 
 LLM calls go only through `shared/llm.py`, which returns the configured model for LangChain
