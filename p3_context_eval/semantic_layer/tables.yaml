@@ -20,6 +20,9 @@ tables:
       # Not in the view: adding up amounts in different currencies gives a wrong total.
       - {name: amount, description: Value of the payment in the currency of the client's account}
       - {name: currency, in_view: true, description: Currency of the client's account}
+      - {name: direction, description: "outbound, inbound or internal"}
+      - {name: instructed_amount, description: Value of the payment in the currency that was instructed}
+      - {name: instructed_currency, description: "Currency that was instructed. It differs from currency when the bank converts the payment"}
       - {name: booking_date, in_view: true, is_time: true, description: Date the payment was booked}
       - name: booking_month
         sql: SUBSTRING(CAST(booking_date AS VARCHAR), 1, 7)
@@ -64,7 +67,7 @@ tables:
       - {name: fee_amount}
 
   - name: usd_rates
-    source: |-
+    source: &usd_rates |-
         SELECT date,
                case when upper(ccy_pair) like ('%USD') then SUBSTRING(ccy_pair,1,3)
                     else SUBSTRING(ccy_pair,4,3) end as currency,
@@ -83,9 +86,19 @@ tables:
       - {name: currency}
       - {name: usd_per_unit}
 
+  - name: instructed_usd_rates
+    source: *usd_rates  # the same query as usd_rates, so the conversion is written once
+    key: [date, currency]
+    description: The same rates as usd_rates, joined a second time for the instructed currency.
+    columns:
+      - {name: date}
+      - {name: currency}
+      - {name: usd_per_unit}
+
 joins:  # in order: the `from` table must already be joined
   - {from: payments, to: accounts, from_columns: [client_account_id], to_columns: [account_id]}
   - {from: accounts, to: clients, from_columns: [client_id], to_columns: [client_id]}
   - {from: payments, to: fees, from_columns: [payment_id], to_columns: [payment_id]}
   # One rate serves both the payment and its fee, because their currencies always match (tested).
   - {from: payments, to: usd_rates, from_columns: [booking_date, currency], to_columns: [date, currency]}
+  - {from: payments, to: instructed_usd_rates, from_columns: [booking_date, instructed_currency], to_columns: [date, currency]}

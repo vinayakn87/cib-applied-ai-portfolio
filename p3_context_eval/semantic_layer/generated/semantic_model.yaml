@@ -41,6 +41,24 @@ semantic_model:
       dimension:
         is_time: false
       description: Currency of the client's account
+    - name: direction
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: direction
+      description: outbound, inbound or internal
+    - name: instructed_amount
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: instructed_amount
+      description: Value of the payment in the currency that was instructed
+    - name: instructed_currency
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: instructed_currency
+      description: Currency that was instructed. It differs from currency when the bank converts the payment
     - name: booking_date
       expression:
         dialects:
@@ -174,6 +192,32 @@ semantic_model:
         dialects:
         - dialect: ANSI_SQL
           expression: usd_per_unit
+  - name: instructed_usd_rates
+    source: "SELECT date,\n       case when upper(ccy_pair) like ('%USD') then SUBSTRING(ccy_pair,1,3)\n\
+      \            else SUBSTRING(ccy_pair,4,3) end as currency,\n       CASE when upper(ccy_pair) like\
+      \ ('%USD') then rate\n            else 1/rate end as usd_per_unit\nFROM BANK.MAIN.fx_rates\nunion\
+      \ all\n      (SELECT DISTINCT date as date,\n      'USD' as currency,\n      1 as usd_per_unit\n\
+      \      FROM bank.main.fx_rates)"
+    primary_key:
+    - date
+    - currency
+    description: The same rates as usd_rates, joined a second time for the instructed currency.
+    fields:
+    - name: date
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: date
+    - name: currency
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: currency
+    - name: usd_per_unit
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: usd_per_unit
   relationships:
   - name: payments_to_accounts
     from: payments
@@ -202,6 +246,15 @@ semantic_model:
     from_columns:
     - booking_date
     - currency
+    to_columns:
+    - date
+    - currency
+  - name: payments_to_instructed_usd_rates
+    from: payments
+    to: instructed_usd_rates
+    from_columns:
+    - booking_date
+    - instructed_currency
     to_columns:
     - date
     - currency
@@ -234,6 +287,38 @@ semantic_model:
     - vendor_name: COMMON
       data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
         "Payments", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "fees_usd"}'
+  - name: fx_margin
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(CASE WHEN payments.direction = 'inbound' THEN -1 ELSE 1 END * (payments.amount
+          * usd_rates.usd_per_unit - payments.instructed_amount * instructed_usd_rates.usd_per_unit))
+    description: What the bank earns by converting currency on payments, in USD. It is the difference
+      between the amount on the client's account and the amount instructed, both valued at the mid rate
+      for the booking date. The booking date decides the period. Payments without a conversion have a
+      margin of zero, and payments that were later returned still count.
+    ai_context:
+      instructions: 'Does not include: fees charged on payments; gains and losses from changes in exchange
+        rates. Not the same as: fees; revenue; the exchange rate itself. Ask a clarifying question if:
+        no date or time period is given.'
+      synonyms:
+      - FX spread
+      - FX income
+      - foreign exchange margin
+      - currency conversion income
+      examples:
+      - What FX margin did we earn in Q2 2026?
+      - What was our FX margin by client type in 2025?
+      - Which sectors had the highest FX margin last quarter?
+      verified_query: 'SELECT SUM(fx_margin_usd) AS fx_margin_usd
+
+        FROM payments_view
+
+        WHERE booking_quarter = ''2026-Q2'''
+    custom_extensions:
+    - vendor_name: COMMON
+      data: '{"owner": "head_of_transaction_banking_finance", "approved_by": null, "status": "draft",
+        "domain": "Finance", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "fx_margin_usd"}'
   - name: payment_count
     expression:
       dialects:
@@ -283,6 +368,36 @@ semantic_model:
     - vendor_name: COMMON
       data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
         "Payments", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "payment_value_usd"}'
+  - name: revenue
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(COALESCE((fees.fee_amount * usd_rates.usd_per_unit), 0) + (CASE WHEN payments.direction
+          = 'inbound' THEN -1 ELSE 1 END * (payments.amount * usd_rates.usd_per_unit - payments.instructed_amount
+          * instructed_usd_rates.usd_per_unit)))
+    description: Fees plus FX margin on payments, in USD. The booking date decides the period. Payments
+      that were later returned still count.
+    ai_context:
+      instructions: 'Does not include: income from lending and deposits, which is not in the data; costs.
+        Not the same as: fees; FX margin; profit; payment value. Ask a clarifying question if: no date
+        or time period is given.'
+      synonyms:
+      - income
+      - total income
+      - payments revenue
+      examples:
+      - What was our revenue in Q2 2026?
+      - Who were our top 10 clients by revenue last quarter?
+      - How did revenue break down by country in 2025?
+      verified_query: 'SELECT SUM(revenue_usd) AS revenue_usd
+
+        FROM payments_view
+
+        WHERE booking_quarter = ''2026-Q2'''
+    custom_extensions:
+    - vendor_name: COMMON
+      data: '{"owner": "head_of_transaction_banking_finance", "approved_by": null, "status": "draft",
+        "domain": "Finance", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "revenue_usd"}'
   custom_extensions:
   - vendor_name: COMMON
     data: '{"view": "payments_view", "base": "payments"}'

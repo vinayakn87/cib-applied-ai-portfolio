@@ -67,7 +67,8 @@ def aggregate(aggregation: str, sql: str) -> str:
 
 
 class Computation(Strict):
-    value: str = Field(min_length=1)  # the amount for one payment
+    # The amount for one payment, from table.column names or from other cards (metrics.name).
+    value: str = Field(min_length=1)
     aggregation: Literal["SUM", "COUNT", "COUNT_DISTINCT", "AVG"]
     verified_query: str = Field(min_length=1)  # simplest query for the metric, on the view
 

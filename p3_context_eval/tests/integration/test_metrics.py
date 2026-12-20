@@ -1,7 +1,7 @@
 """Every metric end to end, on a small seeded bank built for the test.
 
-A metric is tested when it has a file in golden/. Each one is tested with only its own card, so
-an unfinished card does not affect the others: `pytest p3_context_eval -k payment_count`.
+Each card needs a file with the same name in golden/. To test one metric, run
+`pytest p3_context_eval -k payment_count`.
 """
 
 import math
@@ -12,7 +12,7 @@ import pytest
 from p3_context_eval.config import P3Config
 from p3_context_eval.semantic.database import connect
 from p3_context_eval.semantic.model import build_model, load_cards, load_tables, to_yaml
-from p3_context_eval.semantic.schemas import KnowledgeCard, aggregate
+from p3_context_eval.semantic.schemas import aggregate
 from p3_context_eval.semantic.views import view_sql
 from shared.config import load_typed_config, read_yaml
 from shared.generator import GeneratorConfig, build_world, write_world
@@ -61,14 +61,24 @@ def tables():
     return load_tables(ROOT / PATHS.tables_file)
 
 
-@pytest.fixture(scope="module", params=GOLDEN)
-def card(request):
-    return load_typed_config(KnowledgeCard, ROOT / PATHS.cards_dir / f"{request.param}.yaml")
+@pytest.fixture(scope="module")
+def cards():
+    return {card.name: card for card in load_cards(ROOT / PATHS.cards_dir)}
 
 
 @pytest.fixture(scope="module")
-def connection(bank_db, card, tables):
-    return connect(bank_db, view_sql(build_model([card], tables)))
+def model(cards, tables):
+    return build_model(list(cards.values()), tables)
+
+
+@pytest.fixture(scope="module")
+def connection(bank_db, model):
+    return connect(bank_db, view_sql(model))
+
+
+@pytest.fixture(scope="module", params=GOLDEN)
+def card(request, cards):
+    return cards[request.param]
 
 
 @pytest.fixture(scope="module")
@@ -81,6 +91,10 @@ def same(left, right):
     if isinstance(left, str):
         return left == right
     return math.isclose(left, right, abs_tol=0.011)  # both sides are rounded to cents
+
+
+def test_every_card_has_golden_queries(cards):
+    assert set(cards) == set(GOLDEN)
 
 
 @pytest.mark.parametrize("metric", GOLDEN)
@@ -172,9 +186,39 @@ def test_every_payment_is_in_the_view_once_with_its_client(connection):
     ).fetchone() == (payments, payments, payments)
 
 
-def test_generated_files_are_up_to_date(tables):
+def test_fx_margin_matches_the_ledger(connection):
+    """The bank's FX position accounts record the same margin, without using our formula.
+
+    Reversals are left out, because the card counts payments that were later returned.
+    """
+    (ledger,) = connection.execute("""
+        SELECT SUM(
+            CASE WHEN l.entry_type = 'CRDT' THEN l.amount ELSE -l.amount END
+            * CASE WHEN l.currency = 'USD' THEN 1
+                   WHEN r.ccy_pair = l.currency || 'USD' THEN r.rate
+                   ELSE 1 / r.rate END)
+        FROM bank.main.ledger_entries l
+        LEFT JOIN bank.main.fx_rates r
+          ON r.date = l.booking_date
+         AND r.ccy_pair IN (l.currency || 'USD', 'USD' || l.currency)
+        WHERE l.account_id LIKE 'FXPOS-%' AND NOT l.is_reversal
+    """).fetchone()
+    (view,) = connection.execute("SELECT SUM(fx_margin_usd) FROM payments_view").fetchone()
+
+    assert view > 0
+    assert same(view, ledger)
+
+
+def test_revenue_is_fees_plus_fx_margin(connection):
+    revenue, parts = connection.execute(
+        "SELECT SUM(revenue_usd), SUM(fees_usd) + SUM(fx_margin_usd) FROM payments_view"
+    ).fetchone()
+
+    assert same(revenue, parts)
+
+
+def test_generated_files_are_up_to_date(model):
     """Fails after a card or table changes until `uv run task p3-build` is run."""
-    model = build_model(load_cards(ROOT / PATHS.cards_dir), tables)
     generated = ROOT / PATHS.generated_dir
 
     assert (generated / "semantic_model.yaml").read_text(encoding="utf-8") == to_yaml(model)

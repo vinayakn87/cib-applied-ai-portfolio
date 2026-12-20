@@ -1,0 +1,45 @@
+# Knowledge card: revenue. One card per metric.
+
+name: revenue
+domain: Finance
+version: 1
+status: draft  # draft | certified (certified needs approved_by)
+unit: USD
+
+meaning:
+  definition: >-
+    Fees plus FX margin on payments, in USD. The booking date decides the period. Payments that
+    were later returned still count.
+  excludes:
+    - income from lending and deposits, which is not in the data
+    - costs
+  synonyms:
+    - income
+    - total income
+    - payments revenue
+  not_to_be_confused_with:
+    - fees
+    - FX margin
+    - profit
+    - payment value
+
+usage:
+  example_questions:
+    - What was our revenue in Q2 2026?
+    - Who were our top 10 clients by revenue last quarter?
+    - How did revenue break down by country in 2025?
+  clarify_if:
+    - no date or time period is given
+
+computation:
+  # metrics.name uses the value on that metric's card. Many payments have no fee, which counts as 0.
+  value: COALESCE(metrics.fees, 0) + metrics.fx_margin
+  aggregation: SUM
+  verified_query: |-
+    SELECT SUM(revenue_usd) AS revenue_usd
+    FROM payments_view
+    WHERE booking_quarter = '2026-Q2'
+
+governance:
+  owner: head_of_transaction_banking_finance  # a role, not a person
+  approved_by:

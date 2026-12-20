@@ -4,8 +4,8 @@
 
 See [docs/problem_statement.md](docs/problem_statement.md).
 
-**Built so far:** fees, payment count and payment value are each defined once in a knowledge card, and a script turns the cards and the shared tables file into a semantic model and a queryable view.
-Each metric matches three golden queries written separately on the original tables; run `uv run task p3-build` to rebuild it.
+**Built so far:** fees, FX margin, revenue, payment count and payment value are each defined once in a knowledge card, and a script turns the cards and the shared tables file into a semantic model and a queryable view.
+Each metric matches three golden queries written separately on the original tables, and FX margin also matches the ledger; run `uv run task p3-build` to rebuild it.
 
 ## Next steps
 

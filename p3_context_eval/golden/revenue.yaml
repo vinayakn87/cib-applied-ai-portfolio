@@ -1,0 +1,114 @@
+# Golden questions for revenue. The SQL runs on the original tables, never on the semantic view,
+# so a mistake in the view shows up as a difference.
+#
+# The client is the one that receives an inbound payment, or pays any other payment.
+# Revenue is fees plus FX margin. A fee is in the same currency as the client's account.
+# checked_by stays empty until Vinayak has read the SQL and agrees that it answers the question.
+
+questions:
+  - id: revenue_total_last_quarter
+    question: What was our total revenue in Q2 2026?
+    checked_by:
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      )
+      SELECT ROUND(COALESCE(SUM(fee_usd), 0)
+                   + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+                   + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+
+  - id: revenue_by_sector_last_quarter
+    question: What was our revenue by sector in Q2 2026?
+    checked_by:
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      )
+      SELECT c.industry AS sector,
+             ROUND(COALESCE(SUM(fee_usd), 0)
+                   + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+                   + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+      JOIN bank.main.accounts ac ON ac.account_id = v.client_account
+      JOIN bank.main.clients c ON c.client_id = ac.client_id
+      GROUP BY c.industry
+
+  - id: top_10_clients_by_revenue_last_quarter
+    question: Who were our top 10 clients by revenue in Q2 2026?
+    checked_by:
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      )
+      SELECT c.client_id,
+             c.name,
+             ROUND(COALESCE(SUM(fee_usd), 0)
+                   + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+                   + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+      JOIN bank.main.accounts ac ON ac.account_id = v.client_account
+      JOIN bank.main.clients c ON c.client_id = ac.client_id
+      GROUP BY c.client_id, c.name
+      ORDER BY revenue_usd DESC, c.client_id
+      LIMIT 10

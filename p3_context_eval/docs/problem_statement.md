@@ -80,6 +80,8 @@ This phase answers factual questions: what happened, for which clients, in which
 - The data is synthetic.
 - Revenue is fees plus FX margin. The data has no lending or deposit income.
 - Fees count every fee charged, including on payments that were later returned.
+- FX margin follows the same rule, although the ledger reverses the conversion when a payment is
+  returned. One rule for all five metrics keeps them comparable.
 - Totals across currencies are reported in USD.
 - Each metric names its domain and owner, but approval happens outside the tool.
 

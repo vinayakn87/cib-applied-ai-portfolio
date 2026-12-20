@@ -25,6 +25,7 @@ from p3_context_eval.semantic.schemas import (
 from shared.config import load_typed_config
 
 COLUMN_REFERENCE = re.compile(r"\b([a-z_]\w*)\.([a-z_]\w*)\b")
+METRIC_REFERENCE = re.compile(r"\bmetrics\.([a-z_]\w*)\b")
 
 
 def load_tables(path: Path) -> TablesFile:
@@ -46,6 +47,7 @@ def load_cards(cards_dir: Path) -> list[KnowledgeCard]:
 
 def build_model(cards: list[KnowledgeCard], tables: TablesFile) -> SemanticModel:
     """Combine cards and tables into one Ossie document."""
+    cards = _expand_metric_references(cards)
     for card in cards:
         _check_value(card, tables)
         _check_verified_query(card, tables)
@@ -89,6 +91,34 @@ def build_model(cards: list[KnowledgeCard], tables: TablesFile) -> SemanticModel
             )
         ]
     )
+
+
+def _expand_metric_references(cards: list[KnowledgeCard]) -> list[KnowledgeCard]:
+    """Replace each ``metrics.name`` in a value with the value on that metric's card.
+
+    Revenue can then be written as fees plus FX margin, and a change to the fees card reaches it.
+    """
+    by_name = {card.name: card for card in cards}
+
+    def expand(card: KnowledgeCard) -> KnowledgeCard:
+        def other_value(match: re.Match[str]) -> str:
+            other = by_name.get(match[1])
+            if other is None:
+                raise ValueError(f"{card.name}: there is no card for {match[0]}")
+            if METRIC_REFERENCE.search(other.computation.value):
+                raise ValueError(f"{card.name}: {match[0]} is itself built from other metrics")
+            if (other.unit, other.computation.aggregation) != (
+                card.unit,
+                card.computation.aggregation,
+            ):
+                raise ValueError(f"{card.name}: {match[0]} has a different unit or aggregation")
+            return f"({other.computation.value})"
+
+        value = METRIC_REFERENCE.sub(other_value, card.computation.value)
+        computation = card.computation.model_copy(update={"value": value})
+        return card.model_copy(update={"computation": computation})
+
+    return [expand(card) for card in cards]
 
 
 def _instructions(card: KnowledgeCard) -> str | None:

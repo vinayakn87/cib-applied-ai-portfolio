@@ -180,6 +180,38 @@ def test_value_must_use_known_columns(value):
         build_model([card], TablesFile(**TABLES))
 
 
+def metric_card(name, value, **changes):
+    unit = changes.get("unit", "USD").lower()
+    query = f"SELECT SUM({name}_{unit}) FROM payments_view"
+    card = card_with("computation", value=value, verified_query=query)
+    return KnowledgeCard(**{**card, "name": name, **changes})
+
+
+def test_metric_can_be_built_from_another_card():
+    revenue_card = metric_card("revenue", "COALESCE(metrics.fees, 0) + fees.amount")
+
+    model = build_model([KnowledgeCard(**CARD), revenue_card], TablesFile(**TABLES))
+    revenue = model.model.metrics[1]
+
+    assert revenue.row_value == "COALESCE((fees.amount * rates.usd), 0) + fees.amount"
+
+
+@pytest.mark.parametrize(
+    ("value", "message"),
+    [
+        ("metrics.missing", "no card for metrics.missing"),
+        ("metrics.total", "metrics.total is itself built from other metrics"),
+        ("metrics.fees_in_euro", "metrics.fees_in_euro has a different unit"),
+    ],
+)
+def test_metric_reference_must_be_usable(value, message):
+    in_euro = metric_card("fees_in_euro", "fees.amount", unit="EUR")
+    cards = [KnowledgeCard(**CARD), metric_card("total", "metrics.fees"), in_euro]
+
+    with pytest.raises(ValueError, match=message):
+        build_model([*cards, metric_card("revenue", value)], TablesFile(**TABLES))
+
+
 @pytest.mark.parametrize(
     "query",
     [
