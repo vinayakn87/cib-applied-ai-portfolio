@@ -129,6 +129,39 @@ def test_certified_card_needs_an_approver():
     assert KnowledgeCard(**{**approved, "status": "certified"}).status == "certified"
 
 
+def test_count_has_no_unit_in_its_column_name():
+    card = KnowledgeCard(
+        **{
+            **card_with("computation", aggregation="COUNT"),
+            "name": "payment_count",
+            "unit": None,
+        }
+    )
+
+    assert card.view_column == "payment_count"
+
+
+def test_count_distinct_reaches_the_model():
+    card = card_with(
+        "computation",
+        value="CASE WHEN fees.amount > 0 THEN fees.id END",
+        aggregation="COUNT_DISTINCT",
+        verified_query="select count(distinct fee_count) from payments_view",
+    )
+    model = build_model(
+        [KnowledgeCard(**{**card, "name": "fee_count", "unit": None})], TablesFile(**TABLES)
+    )
+    metric = model.model.metrics[0]
+
+    assert metric.expression.sql == "COUNT(DISTINCT CASE WHEN fees.amount > 0 THEN fees.id END)"
+    assert metric.row_value == "CASE WHEN fees.amount > 0 THEN fees.id END"
+
+
+def test_amount_needs_a_unit():
+    with pytest.raises(ValidationError, match="fees needs a unit"):
+        KnowledgeCard(**{**CARD, "unit": None})
+
+
 def test_card_rejects_unknown_key():
     with pytest.raises(ValidationError, match="synonym"):
         KnowledgeCard(**card_with("meaning", synonym=["typo"]))

@@ -59,9 +59,16 @@ class Usage(Strict):
     clarify_if: list[str] = []
 
 
+def aggregate(aggregation: str, sql: str) -> str:
+    """The aggregation applied to a column or formula, for example ``SUM(fees_usd)``."""
+    if aggregation == "COUNT_DISTINCT":
+        return f"COUNT(DISTINCT {sql})"
+    return f"{aggregation}({sql})"
+
+
 class Computation(Strict):
     value: str = Field(min_length=1)  # the amount for one payment
-    aggregation: Literal["SUM", "COUNT", "AVG"]
+    aggregation: Literal["SUM", "COUNT", "COUNT_DISTINCT", "AVG"]
     verified_query: str = Field(min_length=1)  # simplest query for the metric, on the view
 
 
@@ -77,7 +84,7 @@ class KnowledgeCard(Authored):
     domain: str = Field(min_length=1)
     version: int = Field(ge=1)
     status: Literal["draft", "certified"]
-    unit: str = Field(pattern=r"^[A-Za-z]+$")
+    unit: str | None = Field(default=None, pattern=r"^[A-Za-z]+$")  # left out for a count
     meaning: Meaning
     usage: Usage
     computation: Computation
@@ -89,10 +96,16 @@ class KnowledgeCard(Authored):
             raise ValueError(f"{self.name} is certified but has no approved_by")
         return self
 
+    @model_validator(mode="after")
+    def _only_a_count_has_no_unit(self) -> Self:
+        if self.unit is None and not self.computation.aggregation.startswith("COUNT"):
+            raise ValueError(f"{self.name} needs a unit, because it is not a count")
+        return self
+
     @property
     def view_column(self) -> str:
         """Name of the metric's column in the semantic view, for example ``fees_usd``."""
-        return f"{self.name}_{self.unit.lower()}"
+        return f"{self.name}_{self.unit.lower()}" if self.unit else self.name
 
 
 class Column(Strict):
@@ -249,7 +262,8 @@ class Metric(Strict):
     @property
     def row_value(self) -> str:
         """The amount for one payment: the formula without its aggregation."""
-        return self.expression.sql.removeprefix(f"{self.attributes['aggregation']}(")[:-1]
+        opening = aggregate(self.attributes["aggregation"], "").removesuffix(")")
+        return self.expression.sql.removeprefix(opening).removesuffix(")")
 
 
 class OssieModel(Strict):

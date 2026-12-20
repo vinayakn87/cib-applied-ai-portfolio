@@ -53,6 +53,8 @@ The agent gets its context from a semantic layer, and the LLM writes SQL against
   breakdown.
 - Knowledge cards contain formulas, so a domain owner may need the data team's help to write one.
 - The definitions are portable, but the views built from them are specific to DuckDB.
+- One view holds every metric. That suits the few metrics in this demo, but not thousands of them,
+  and only metrics that have a value per payment fit in it.
 
 ## When to revisit
 
@@ -60,3 +62,6 @@ The agent gets its context from a semantic layer, and the LLM writes SQL against
   and on definitions that code can run and check, not on accuracy.
 - The evaluation finds confident wrong figures caused by wrong filters or periods. The form
   option would then be worth testing.
+- The number of metrics outgrows one view, or one prompt. The definitions would stay. A search step
+  would find the metrics a question needs, and the SQL would be generated for those only, either as
+  a small view for the LLM to query or in full by code, as dbt and Looker do.

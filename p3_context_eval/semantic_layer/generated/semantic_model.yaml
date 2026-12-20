@@ -25,7 +25,14 @@ semantic_model:
           expression: status
       dimension:
         is_time: false
-      description: settled, returned, rejected or pending
+      description: settled, returned, rejected or pending. Rejected and pending payments have no booking
+        date
+    - name: amount
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: amount
+      description: Value of the payment in the currency of the client's account
     - name: currency
       expression:
         dialects:
@@ -126,14 +133,10 @@ semantic_model:
         is_time: false
       description: Industry of the client
   - name: fees
-    source: 'SELECT f.payment_id, f.fee_amount, f.fee_currency, p.booking_date
-
-      FROM bank.main.fees f
-
-      JOIN bank.main.payments p USING (payment_id)'
+    source: bank.main.fees
     primary_key:
     - payment_id
-    description: The fee charged on a payment, in the currency of the account.
+    description: The fee charged on a payment, in the same currency as the payment.
     fields:
     - name: payment_id
       expression:
@@ -145,16 +148,6 @@ semantic_model:
         dialects:
         - dialect: ANSI_SQL
           expression: fee_amount
-    - name: fee_currency
-      expression:
-        dialects:
-        - dialect: ANSI_SQL
-          expression: fee_currency
-    - name: booking_date
-      expression:
-        dialects:
-        - dialect: ANSI_SQL
-          expression: booking_date
   - name: usd_rates
     source: "SELECT date,\n       case when upper(ccy_pair) like ('%USD') then SUBSTRING(ccy_pair,1,3)\n\
       \            else SUBSTRING(ccy_pair,4,3) end as currency,\n       CASE when upper(ccy_pair) like\
@@ -203,12 +196,12 @@ semantic_model:
     - payment_id
     to_columns:
     - payment_id
-  - name: fees_to_usd_rates
-    from: fees
+  - name: payments_to_usd_rates
+    from: payments
     to: usd_rates
     from_columns:
     - booking_date
-    - fee_currency
+    - currency
     to_columns:
     - date
     - currency
@@ -241,6 +234,55 @@ semantic_model:
     - vendor_name: COMMON
       data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
         "Payments", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "fees_usd"}'
+  - name: payment_count
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: COUNT(DISTINCT case when payments.status in ('settled', 'returned') then payments.payment_id
+          end)
+    description: Count of all payments (excludes rejected and pending payments). Counted by booking date.
+    ai_context:
+      instructions: 'Does not include: rejected payment status; pending payment status. Not the same as:
+        payment value. Ask a clarifying question if: no date or time period is given.'
+      synonyms:
+      - transaction volume
+      - payment volume
+      - transaction count
+      examples:
+      - What is our payment count during the 1st quarter of 2026?
+      verified_query: 'select count(DISTINCT payment_count)
+
+        from payments_view
+
+        where booking_quarter = ''2026-Q2'''
+    custom_extensions:
+    - vendor_name: COMMON
+      data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
+        "Payments", "version": 1, "unit": null, "aggregation": "COUNT_DISTINCT", "view_column": "payment_count"}'
+  - name: payment_value
+    expression:
+      dialects:
+      - dialect: ANSI_SQL
+        expression: SUM(payments.amount * usd_rates.usd_per_unit)
+    description: Value of all booked payments (settled and returned) in USD (excludes rejected and pending
+      payments). Converted at the rate for the booking date, which also decides the period.
+    ai_context:
+      instructions: 'Does not include: rejected payments value; pending payments value. Not the same as:
+        payment count; payment volume. Ask a clarifying question if: no date or time period is given.'
+      synonyms:
+      - transaction value
+      - transaction amount
+      examples:
+      - What is our payment value during the 1st quarter of 2026?
+      verified_query: 'select sum(payment_value_usd)
+
+        from payments_view
+
+        where booking_quarter = ''2026-Q2'''
+    custom_extensions:
+    - vendor_name: COMMON
+      data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
+        "Payments", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "payment_value_usd"}'
   custom_extensions:
   - vendor_name: COMMON
     data: '{"view": "payments_view", "base": "payments"}'

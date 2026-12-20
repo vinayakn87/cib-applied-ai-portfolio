@@ -32,9 +32,9 @@ def main() -> None:
     for metric in model.model.metrics:
         (value,) = connection.execute(metric.ai_context.verified_query).fetchone()
         details = metric.attributes
+        figure = f"{value:,.2f} {details['unit']}" if details["unit"] else f"{value:,}"
         print(
-            f"{metric.name} v{details['version']} ({details['status']}), verified query: "
-            f"{value:,.2f} {details['unit']}"
+            f"{metric.name} v{details['version']} ({details['status']}), verified query: {figure}"
         )
 
 

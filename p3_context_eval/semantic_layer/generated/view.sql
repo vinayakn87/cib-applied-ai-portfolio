@@ -3,6 +3,7 @@ WITH payments AS (
     SELECT
         payment_id AS payment_id,
         status AS status,
+        amount AS amount,
         currency AS currency,
         booking_date AS booking_date,
         SUBSTRING(CAST(booking_date AS VARCHAR), 1, 7) AS booking_month,
@@ -28,12 +29,8 @@ clients AS (
 fees AS (
     SELECT
         payment_id AS payment_id,
-        fee_amount AS fee_amount,
-        fee_currency AS fee_currency,
-        booking_date AS booking_date
-    FROM (SELECT f.payment_id, f.fee_amount, f.fee_currency, p.booking_date
-FROM bank.main.fees f
-JOIN bank.main.payments p USING (payment_id))
+        fee_amount AS fee_amount
+    FROM bank.main.fees
 ),
 usd_rates AS (
     SELECT
@@ -64,9 +61,11 @@ SELECT
     clients.client_type,
     clients.country,
     clients.sector,
-    fees.fee_amount * usd_rates.usd_per_unit AS fees_usd
+    fees.fee_amount * usd_rates.usd_per_unit AS fees_usd,
+    case when payments.status in ('settled', 'returned') then payments.payment_id end AS payment_count,
+    payments.amount * usd_rates.usd_per_unit AS payment_value_usd
 FROM payments
 LEFT JOIN accounts ON payments.client_account_id = accounts.account_id
 LEFT JOIN clients ON accounts.client_id = clients.client_id
 LEFT JOIN fees ON payments.payment_id = fees.payment_id
-LEFT JOIN usd_rates ON fees.booking_date = usd_rates.date AND fees.fee_currency = usd_rates.currency
+LEFT JOIN usd_rates ON payments.booking_date = usd_rates.date AND payments.currency = usd_rates.currency

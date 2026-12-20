@@ -1,0 +1,38 @@
+# Knowledge card: payment value. One card per metric.
+
+name: payment_value
+domain: Payments
+version: 1
+status: draft
+unit: USD
+
+meaning:
+  definition: Value of all booked payments (settled and returned) in USD (excludes rejected and pending payments). Converted at the rate for the booking date, which also decides the period.
+  excludes:
+    - rejected payments value
+    - pending payments value
+  synonyms:
+    - transaction value
+    - transaction amount
+  not_to_be_confused_with:
+    - payment count
+    - payment volume
+
+usage:
+  example_questions:
+    - What is our payment value during the 1st quarter of 2026?
+  clarify_if:
+    - no date or time period is given
+
+computation:
+  # The USD value of one payment. Same pattern as fees.yaml, but with the payment's own amount.
+  value: payments.amount * usd_rates.usd_per_unit
+  aggregation: SUM
+  verified_query: |-
+   select sum(payment_value_usd)
+   from payments_view
+   where booking_quarter = '2026-Q2'
+
+governance:
+  owner: head_of_payments_products  # a role, not a person
+  approved_by:

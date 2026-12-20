@@ -20,6 +20,7 @@ from p3_context_eval.semantic.schemas import (
     Relationship,
     SemanticModel,
     TablesFile,
+    aggregate,
 )
 from shared.config import load_typed_config
 
@@ -104,7 +105,7 @@ def _metric(card: KnowledgeCard) -> Metric:
     computation = card.computation
     return Metric(
         name=card.name,
-        expression=Expression.of(f"{computation.aggregation}({computation.value})"),
+        expression=Expression.of(aggregate(computation.aggregation, computation.value)),
         description=card.meaning.definition,
         ai_context=AIContext(
             instructions=_instructions(card),
@@ -140,10 +141,14 @@ def _check_value(card: KnowledgeCard, tables: TablesFile) -> None:
 
 def _check_verified_query(card: KnowledgeCard, tables: TablesFile) -> None:
     """The verified query must use the view and the same formula as the rest of the card."""
-    query = re.sub(r"\s+", "", card.computation.verified_query).lower()
-    formula = f"{card.computation.aggregation}({card.view_column})"
-    for needed in (formula, f"from{tables.view}"):
-        if needed.lower() not in query:
+
+    def normalise(sql: str) -> str:
+        return re.sub(r"\s+", "", sql).lower()
+
+    query = normalise(card.computation.verified_query)
+    formula = aggregate(card.computation.aggregation, card.view_column)
+    for needed in (formula, f"from {tables.view}"):
+        if normalise(needed) not in query:
             raise ValueError(
                 f"{card.name}: verified_query must use {formula} and read from {tables.view}"
             )

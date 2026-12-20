@@ -1,0 +1,36 @@
+# Knowledge card: payment count. One card per metric.
+
+name: payment_count
+domain: Payments
+version: 1
+status: draft
+
+meaning:
+  definition: Count of all payments (excludes rejected and pending payments). Counted by booking date.
+  excludes:
+    - rejected payment status
+    - pending payment status
+  synonyms:
+    - transaction volume
+    - payment volume
+    - transaction count
+  not_to_be_confused_with:
+    - payment value
+
+usage:
+  example_questions:
+    - What is our payment count during the 1st quarter of 2026?
+  clarify_if:
+    - no date or time period is given
+
+computation:
+  value: case when payments.status in ('settled', 'returned') then payments.payment_id end
+  aggregation: COUNT_DISTINCT
+  verified_query: |-
+   select count(DISTINCT payment_count)
+   from payments_view
+   where booking_quarter = '2026-Q2'
+
+governance:
+  owner: head_of_payments_products  # a role, not a person
+  approved_by:

@@ -16,7 +16,9 @@ tables:
     description: One row per payment.
     columns:
       - {name: payment_id, in_view: true, description: Unique ID of the payment}
-      - {name: status, in_view: true, description: "settled, returned, rejected or pending"}
+      - {name: status, in_view: true, description: "settled, returned, rejected or pending. Rejected and pending payments have no booking date"}
+      # Not in the view: adding up amounts in different currencies gives a wrong total.
+      - {name: amount, description: Value of the payment in the currency of the client's account}
       - {name: currency, in_view: true, description: Currency of the client's account}
       - {name: booking_date, in_view: true, is_time: true, description: Date the payment was booked}
       - name: booking_month
@@ -54,18 +56,12 @@ tables:
       - {name: sector, sql: industry, in_view: true, description: Industry of the client}
 
   - name: fees
-    # The booking date is added here because the exchange rate depends on it.
-    source: |-
-      SELECT f.payment_id, f.fee_amount, f.fee_currency, p.booking_date
-      FROM bank.main.fees f
-      JOIN bank.main.payments p USING (payment_id)
+    source: bank.main.fees
     key: [payment_id]
-    description: The fee charged on a payment, in the currency of the account.
+    description: The fee charged on a payment, in the same currency as the payment.
     columns:
       - {name: payment_id}
       - {name: fee_amount}
-      - {name: fee_currency}
-      - {name: booking_date}
 
   - name: usd_rates
     source: |-
@@ -91,4 +87,5 @@ joins:  # in order: the `from` table must already be joined
   - {from: payments, to: accounts, from_columns: [client_account_id], to_columns: [account_id]}
   - {from: accounts, to: clients, from_columns: [client_id], to_columns: [client_id]}
   - {from: payments, to: fees, from_columns: [payment_id], to_columns: [payment_id]}
-  - {from: fees, to: usd_rates, from_columns: [booking_date, fee_currency], to_columns: [date, currency]}
+  # One rate serves both the payment and its fee, because their currencies always match (tested).
+  - {from: payments, to: usd_rates, from_columns: [booking_date, currency], to_columns: [date, currency]}

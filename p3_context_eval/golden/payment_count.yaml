@@ -1,0 +1,45 @@
+# Golden questions for payment count. The SQL runs on the original tables, never on the semantic view,
+# so a mistake in the view shows up as a difference.
+#
+# The client is the one that receives an inbound payment, or pays any other payment.
+# checked_by stays empty until Vinayak has read the SQL and agrees that it answers the question.
+
+questions:
+  - id: payment_count_total_last_quarter
+    question: How many payments did we book in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+
+  - id: payment_count_by_sector_last_quarter
+    question: How many payments did we book by sector in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.industry AS sector,
+             COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      GROUP BY c.industry
+
+  - id: top_10_clients_by_payment_count_last_quarter
+    question: Who were our top 10 clients by number of payments in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.client_id,
+             c.name,
+             COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      GROUP BY c.client_id, c.name
+      ORDER BY payment_count DESC, c.client_id
+      LIMIT 10
