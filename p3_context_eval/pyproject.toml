@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Governed semantic layer as agent context, with its evaluation, on synthetic bank data."
 requires-python = ">=3.12"
 dependencies = [
+    "duckdb>=1.1",
     "evalkit",
+    "pydantic>=2.7",
+    "pyyaml>=6",
     "shared",
 ]
 

@@ -1,0 +1,67 @@
+# Golden questions for fees. The SQL runs on the original tables, never on the semantic view, so
+# a mistake in the view shows up as a difference.
+#
+# checked_by stays empty until Vinayak has read the SQL and agrees that it answers the question.
+
+questions:
+  - id: fees_total_last_quarter
+    question: What were our total fees in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+
+  - id: fees_by_sector_last_quarter
+    question: What were our fees by sector in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.industry AS sector,
+             ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      GROUP BY c.industry
+
+  - id: top_10_clients_by_fees_last_quarter
+    question: Who were our top 10 clients by fees in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.client_id,
+             c.name,
+             ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      GROUP BY c.client_id, c.name
+      ORDER BY fees_usd DESC, c.client_id
+      LIMIT 10

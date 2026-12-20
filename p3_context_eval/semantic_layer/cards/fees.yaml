@@ -1,0 +1,43 @@
+# Knowledge card: fees. One card per metric.
+
+name: fees
+domain: Payments
+version: 1
+status: draft  # draft | certified (certified needs approved_by)
+unit: USD
+
+meaning:
+  definition: >-
+    Fees charged on payments, in USD. Each fee is converted from the currency it was charged in
+    at the rate for its booking date, and the booking date decides which period it belongs to.
+    Fees on payments that were later returned still count.
+  excludes:
+    - FX margin earned by the bank on currency conversion
+  synonyms:
+    - transaction fees
+    - charges
+    - payment fees
+  not_to_be_confused_with:
+    - revenue
+    - FX margin
+    - earnings
+
+usage:
+  example_questions:
+    - What were our total fees in Q2 2026?
+    - What were our fees from clients in the UK in 2025?
+    - What were our fees by sector for each quarter?
+  clarify_if:
+    - no date or time period is given
+
+computation:
+  value: fees.fee_amount * usd_rates.usd_per_unit
+  aggregation: SUM
+  verified_query: |-
+    SELECT SUM(fees_usd) AS fees_usd
+    FROM payments_view
+    WHERE booking_quarter = '2026-Q2'
+
+governance:
+  owner: head_of_payments_products  # a role, not a person
+  approved_by:

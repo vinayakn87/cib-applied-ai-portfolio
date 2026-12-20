@@ -184,7 +184,7 @@ one per metric                  tables, joins, USD conversion, breakdowns
 
 | File | Holds | Looked after by |
 |---|---|---|
-| Knowledge card, one per metric | Plain-language meaning, formula, owner, version, synonyms, example questions | Domain owner, with the data team for the formula |
+| Knowledge card, one per metric | Plain-language meaning, synonyms, when to ask for clarification, formula, one verified query, owner, version and approval status | Domain owner, with the data team for the formula |
 | Shared tables file | Tables, joins, USD conversion and breakdowns that every metric uses | Data team |
 | Semantic model | Everything from the two files above | Nobody edits it: a script generates it |
 
@@ -214,7 +214,8 @@ question set. Only the context changes:
 
 The text in version 2 is produced by code from the same generated semantic model as version 3,
 so it states the same formulas, joins and conversions. Otherwise version 3 could win because it
-was given more information, not because of how the information is provided.
+was given more information, not because of how the information is provided. Version 2 also gets
+each metric's verified query, rewritten for the original tables.
 
 **Golden queries.** Every answerable question has a golden SQL query with a known output. The
 queries run on the original tables, not on the semantic views, so a mistake in a view shows up as

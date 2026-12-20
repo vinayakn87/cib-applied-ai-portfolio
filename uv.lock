@@ -24,6 +24,7 @@ members = [
 [manifest.dependency-groups]
 dev = [
     { name = "evalkit", editable = "p3_context_eval/packages/evalkit" },
+    { name = "jsonschema", specifier = ">=4" },
     { name = "p3-context-eval", editable = "p3_context_eval" },
     { name = "pre-commit", specifier = ">=4" },
     { name = "pytest", specifier = ">=8" },
@@ -2695,13 +2696,19 @@ name = "p3-context-eval"
 version = "0.1.0"
 source = { editable = "p3_context_eval" }
 dependencies = [
+    { name = "duckdb" },
     { name = "evalkit" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
     { name = "shared" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "duckdb", specifier = ">=1.1" },
     { name = "evalkit", editable = "p3_context_eval/packages/evalkit" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pyyaml", specifier = ">=6" },
     { name = "shared", editable = "shared" },
 ]
 

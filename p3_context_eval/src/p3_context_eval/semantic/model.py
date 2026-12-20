@@ -1,0 +1,160 @@
+"""Builds the semantic model from the knowledge cards and the shared tables file. No LLM."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import yaml
+
+from p3_context_eval.semantic.schemas import (
+    AIContext,
+    Dataset,
+    Dimension,
+    Expression,
+    Extension,
+    KnowledgeCard,
+    Metric,
+    OssieField,
+    OssieModel,
+    Relationship,
+    SemanticModel,
+    TablesFile,
+)
+from shared.config import load_typed_config
+
+COLUMN_REFERENCE = re.compile(r"\b([a-z_]\w*)\.([a-z_]\w*)\b")
+
+
+def load_tables(path: Path) -> TablesFile:
+    return load_typed_config(TablesFile, path)
+
+
+def load_cards(cards_dir: Path) -> list[KnowledgeCard]:
+    """Every card in the folder, in file name order. The file name is the metric name."""
+    cards = []
+    for path in sorted(cards_dir.glob("*.yaml")):
+        card = load_typed_config(KnowledgeCard, path)
+        if card.name != path.stem:
+            raise ValueError(f"{path.name} describes the metric {card.name}")
+        cards.append(card)
+    if not cards:
+        raise ValueError(f"No knowledge cards in {cards_dir}")
+    return cards
+
+
+def build_model(cards: list[KnowledgeCard], tables: TablesFile) -> SemanticModel:
+    """Combine cards and tables into one Ossie document."""
+    for card in cards:
+        _check_value(card, tables)
+        _check_verified_query(card, tables)
+    return SemanticModel(
+        semantic_model=[
+            OssieModel(
+                name=tables.name,
+                description=tables.description,
+                datasets=[
+                    Dataset(
+                        name=table.name,
+                        source=table.source,
+                        primary_key=table.key,
+                        description=table.description,
+                        fields=[
+                            OssieField(
+                                name=column.name,
+                                expression=Expression.of(column.sql or column.name),
+                                dimension=Dimension(is_time=column.is_time)
+                                if column.in_view
+                                else None,
+                                description=column.description,
+                            )
+                            for column in table.columns
+                        ],
+                    )
+                    for table in tables.tables
+                ],
+                relationships=[
+                    Relationship(
+                        name=f"{join.from_}_to_{join.to}",
+                        from_=join.from_,
+                        to=join.to,
+                        from_columns=join.from_columns,
+                        to_columns=join.to_columns,
+                    )
+                    for join in tables.joins
+                ],
+                metrics=[_metric(card) for card in cards],
+                custom_extensions=[Extension.of(view=tables.view, base=tables.base)],
+            )
+        ]
+    )
+
+
+def _instructions(card: KnowledgeCard) -> str | None:
+    """The card's warnings as plain sentences for the LLM."""
+    parts = (
+        ("Does not include", card.meaning.excludes),
+        ("Not the same as", card.meaning.not_to_be_confused_with),
+        ("Ask a clarifying question if", card.usage.clarify_if),
+    )
+    return " ".join(f"{label}: {'; '.join(items)}." for label, items in parts if items) or None
+
+
+def _metric(card: KnowledgeCard) -> Metric:
+    computation = card.computation
+    return Metric(
+        name=card.name,
+        expression=Expression.of(f"{computation.aggregation}({computation.value})"),
+        description=card.meaning.definition,
+        ai_context=AIContext(
+            instructions=_instructions(card),
+            synonyms=card.meaning.synonyms,
+            examples=card.usage.example_questions,
+            verified_query=computation.verified_query,
+        ),
+        custom_extensions=[
+            Extension.of(
+                owner=card.governance.owner,
+                approved_by=card.governance.approved_by,
+                status=card.status,
+                domain=card.domain,
+                version=card.version,
+                unit=card.unit,
+                aggregation=computation.aggregation,
+                view_column=card.view_column,
+            )
+        ],
+    )
+
+
+def _check_value(card: KnowledgeCard, tables: TablesFile) -> None:
+    """The value must use table.column names that exist in the tables file."""
+    columns = {t.name: {c.name for c in t.columns} for t in tables.tables}
+    references = COLUMN_REFERENCE.findall(card.computation.value)
+    if not references:
+        raise ValueError(f"{card.name}: value must refer to at least one table.column")
+    for table, column in references:
+        if column not in columns.get(table, set()):
+            raise ValueError(f"{card.name}: {table}.{column} is not in the tables file")
+
+
+def _check_verified_query(card: KnowledgeCard, tables: TablesFile) -> None:
+    """The verified query must use the view and the same formula as the rest of the card."""
+    query = re.sub(r"\s+", "", card.computation.verified_query).lower()
+    formula = f"{card.computation.aggregation}({card.view_column})"
+    for needed in (formula, f"from{tables.view}"):
+        if needed.lower() not in query:
+            raise ValueError(
+                f"{card.name}: verified_query must use {formula} and read from {tables.view}"
+            )
+
+
+def to_yaml(model: SemanticModel) -> str:
+    """The generated file, in a fixed order so that a change shows up as a small diff."""
+    body = yaml.safe_dump(
+        model.model_dump(by_alias=True, exclude_none=True),
+        sort_keys=False,
+        allow_unicode=True,
+        width=100,
+    )
+    return f"# Generated by `uv run task p3-build`. Edit the cards or tables, not this.\n{body}"

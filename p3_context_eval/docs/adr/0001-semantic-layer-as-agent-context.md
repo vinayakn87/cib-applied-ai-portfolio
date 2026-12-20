@@ -17,7 +17,9 @@ returns a believable figure. A confident wrong figure is the worst error for thi
 The agent gets its context from a semantic layer, and the LLM writes SQL against semantic views.
 
 1. Joins, exchange rate lookups and currency conversion are done inside the views.
-2. Each metric has a knowledge card (YAML) with its meaning, formula, owner, version and synonyms.
+2. Each metric has a knowledge card (YAML) with its meaning, synonyms, formula, owner, version and
+   approval status. It also has one verified query: the simplest query for the metric, tested
+   against a golden query. Other breakdowns are dimensions in the semantic model.
 3. Tables, joins, USD conversion and breakdowns are in one shared file, because every metric uses
    them.
 4. A script, not an LLM, combines these into one semantic model in the Apache Ossie 0.1.1 format,

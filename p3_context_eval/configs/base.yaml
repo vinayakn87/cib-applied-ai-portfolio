@@ -1,1 +1,10 @@
 # Parameters for p3. Experiment overrides go in configs/experiments/*.yaml.
+# Paths are relative to the repository root, where `uv run task` runs.
+
+bank_db: data/synthetic/bank.duckdb
+reference_date: 2026-07-01  # "today" for the demo: last quarter is April to June 2026
+
+semantic_layer:
+  cards_dir: p3_context_eval/semantic_layer/cards
+  tables_file: p3_context_eval/semantic_layer/tables.yaml
+  generated_dir: p3_context_eval/semantic_layer/generated
