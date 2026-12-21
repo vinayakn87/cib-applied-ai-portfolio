@@ -45,6 +45,11 @@ def load_cards(cards_dir: Path) -> list[KnowledgeCard]:
     return cards
 
 
+def load_model(path: Path) -> SemanticModel:
+    """Read the generated file."""
+    return load_typed_config(SemanticModel, path)
+
+
 def build_model(cards: list[KnowledgeCard], tables: TablesFile) -> SemanticModel:
     """Combine cards and tables into one Ossie document."""
     cards = _expand_metric_references(cards)

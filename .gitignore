@@ -35,6 +35,9 @@ mlruns/
 mlartifacts/
 checkpoints/
 
+# Questions asked of the p3 agent
+p3_context_eval/logs/
+
 # OS / editor
 Thumbs.db
 .DS_Store
