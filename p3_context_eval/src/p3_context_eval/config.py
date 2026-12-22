@@ -36,5 +36,7 @@ class P3Config(BaseModel):
     reference_date: date
     ask_log: Path
     questions_file: Path
+    golden_dir: Path
+    results_dir: Path
     split: SplitConfig
     semantic_layer: SemanticLayerPaths

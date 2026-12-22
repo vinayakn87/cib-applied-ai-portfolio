@@ -5,6 +5,8 @@ bank_db: data/synthetic/bank.duckdb
 reference_date: 2026-07-01  # "today" for the demo: last quarter is April to June 2026
 ask_log: p3_context_eval/logs/ask.jsonl  # one line per question, not committed
 questions_file: p3_context_eval/questions/questions.yaml
+golden_dir: p3_context_eval/golden  # golden SQL per metric, signed in checked_by
+results_dir: p3_context_eval/results  # one folder per evaluation run
 
 split:  # problem statement section 7; `uv run task p3-split` writes it into questions_file once
   seed: 20260701
