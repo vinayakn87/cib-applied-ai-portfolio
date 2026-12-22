@@ -65,3 +65,108 @@ questions:
       GROUP BY c.client_id, c.name
       ORDER BY fees_usd DESC, c.client_id
       LIMIT 10
+
+  - id: fees_by_country_2025
+    question: What were our fees by country in 2025?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.country,
+             ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      GROUP BY c.country
+
+  - id: fees_by_month_2026
+    question: What were our fees for each month of 2026 so far?
+    checked_by: Vinayak
+    sql: |-
+      SELECT SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,
+             ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-06-30'
+      GROUP BY booking_month
+
+  - id: fees_germany_q1_2026
+    question: What were our fees from clients in Germany in Q1 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE c.country = 'DE'
+        AND p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-03-31'
+
+  - id: fees_by_client_type_q2_2026
+    question: What were our fees by client type in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.segment AS client_type,
+             ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      GROUP BY c.segment
+
+  - id: fees_technology_by_quarter_2025
+    question: What were our fees from the technology sector in each quarter of 2025?
+    checked_by: Vinayak
+    sql: |-
+      SELECT EXTRACT(year FROM p.booking_date) || '-Q' || EXTRACT(quarter FROM p.booking_date) AS booking_quarter,
+             ROUND(SUM(
+               f.fee_amount * CASE
+                 WHEN f.fee_currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS fees_usd
+      FROM bank.main.fees f
+      JOIN bank.main.payments p ON p.payment_id = f.payment_id
+      JOIN bank.main.accounts a ON a.account_id = p.debtor_account
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)
+      WHERE c.industry = 'technology'
+        AND p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      GROUP BY booking_quarter

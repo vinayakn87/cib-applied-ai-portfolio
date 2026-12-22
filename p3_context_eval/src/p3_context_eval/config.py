@@ -26,4 +26,5 @@ class P3Config(BaseModel):
     bank_db: Path
     reference_date: date
     ask_log: Path
+    questions_file: Path
     semantic_layer: SemanticLayerPaths

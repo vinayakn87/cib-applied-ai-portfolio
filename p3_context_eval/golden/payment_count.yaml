@@ -43,3 +43,61 @@ questions:
       GROUP BY c.client_id, c.name
       ORDER BY payment_count DESC, c.client_id
       LIMIT 10
+
+  - id: payment_count_by_month_2025
+    question: How many payments did we book in each month of 2025?
+    checked_by: Vinayak
+    sql: |-
+      SELECT SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,
+             COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      WHERE p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      GROUP BY booking_month
+
+  - id: payment_count_by_country_q2_2026
+    question: How many payments did we book by client country in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.country,
+             COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      GROUP BY c.country
+
+  - id: payment_count_by_currency_q1_2026
+    question: How many payments did we book by account currency in Q1 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT p.currency,
+             COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      WHERE p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-03-31'
+      GROUP BY p.currency
+
+  - id: payment_count_returned_2025
+    question: How many payments booked in 2025 were later returned?
+    checked_by: Vinayak
+    sql: |-
+      SELECT COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      WHERE p.status = 'returned'
+        AND p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+
+  - id: payment_count_large_corp_by_quarter_2026
+    question: How many payments did large corporate clients make in each quarter of 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT EXTRACT(year FROM p.booking_date) || '-Q' || EXTRACT(quarter FROM p.booking_date) AS booking_quarter,
+             COUNT(*) AS payment_count
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      WHERE c.segment = 'large_corp'
+        AND p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-06-30'
+      GROUP BY booking_quarter

@@ -99,9 +99,12 @@ def test_every_card_has_golden_queries(cards):
 
 @pytest.mark.parametrize("metric", GOLDEN)
 def test_golden_queries_run_on_the_original_tables(bank_db, metric):
-    assert set(GOLDEN[metric]) == {question.format(name=metric) for question in VIEW_QUERIES}
-    for sql in GOLDEN[metric].values():
-        rows = connect(bank_db).execute(sql).fetchall()
+    # Only the template questions: the small bank covers January to June 2026, so questions
+    # about 2025 return nothing here. test_question_set.py runs the rest on the full bank.
+    templates = {question.format(name=metric) for question in VIEW_QUERIES}
+    assert templates <= set(GOLDEN[metric])
+    for question_id in templates:
+        rows = connect(bank_db).execute(GOLDEN[metric][question_id]).fetchall()
         assert rows
         assert all(value is not None for row in rows for value in row)
 

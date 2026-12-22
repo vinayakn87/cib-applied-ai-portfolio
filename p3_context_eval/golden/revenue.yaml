@@ -8,7 +8,7 @@
 questions:
   - id: revenue_total_last_quarter
     question: What was our total revenue in Q2 2026?
-    checked_by:
+    checked_by: Vinayak
     sql: |-
       WITH converted AS (
         SELECT p.payment_id, p.direction, p.booking_date,
@@ -40,7 +40,7 @@ questions:
 
   - id: revenue_by_sector_last_quarter
     question: What was our revenue by sector in Q2 2026?
-    checked_by:
+    checked_by: Vinayak
     sql: |-
       WITH converted AS (
         SELECT p.payment_id, p.direction, p.booking_date,
@@ -76,7 +76,7 @@ questions:
 
   - id: top_10_clients_by_revenue_last_quarter
     question: Who were our top 10 clients by revenue in Q2 2026?
-    checked_by:
+    checked_by: Vinayak
     sql: |-
       WITH converted AS (
         SELECT p.payment_id, p.direction, p.booking_date,
@@ -112,3 +112,181 @@ questions:
       GROUP BY c.client_id, c.name
       ORDER BY revenue_usd DESC, c.client_id
       LIMIT 10
+
+  - id: revenue_by_country_q2_2026
+    question: What was our revenue by client country in Q2 2026?
+    checked_by: Vinayak
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date, p.currency,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+      )
+      SELECT c.country,
+             ROUND(COALESCE(SUM(fee_usd), 0)
+             + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+      JOIN bank.main.accounts ac ON ac.account_id = v.client_account
+      JOIN bank.main.clients c ON c.client_id = ac.client_id
+      GROUP BY c.country
+
+  - id: revenue_split_by_quarter_2025
+    question: For each quarter of 2025, what was our revenue and how much of it came from fees and how much from FX margin?
+    checked_by: Vinayak
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date, p.currency,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      )
+      SELECT EXTRACT(year FROM v.booking_date) || '-Q' || EXTRACT(quarter FROM v.booking_date) AS booking_quarter,
+             ROUND(COALESCE(SUM(fee_usd), 0)
+             + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd,
+             ROUND(COALESCE(SUM(fee_usd), 0), 2) AS fees_usd,
+             ROUND(COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS fx_margin_usd
+      FROM converted v
+      GROUP BY booking_quarter
+
+  - id: revenue_by_client_type_2026
+    question: What was our revenue by client type in 2026 so far?
+    checked_by: Vinayak
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date, p.currency,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-06-30'
+      )
+      SELECT c.segment AS client_type,
+             ROUND(COALESCE(SUM(fee_usd), 0)
+             + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+      JOIN bank.main.accounts ac ON ac.account_id = v.client_account
+      JOIN bank.main.clients c ON c.client_id = ac.client_id
+      GROUP BY c.segment
+
+  - id: revenue_by_month_2026
+    question: What was our revenue in each month of the first half of 2026?
+    checked_by: Vinayak
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date, p.currency,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-06-30'
+      )
+      SELECT SUBSTRING(CAST(v.booking_date AS VARCHAR), 1, 7) AS booking_month,
+             ROUND(COALESCE(SUM(fee_usd), 0)
+             + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+      GROUP BY booking_month
+
+  - id: revenue_singapore_2025
+    question: What was our revenue from clients in Singapore in 2025?
+    checked_by: Vinayak
+    sql: |-
+      WITH converted AS (
+        SELECT p.payment_id, p.direction, p.booking_date, p.currency,
+               CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                    ELSE p.debtor_account END AS client_account,
+               p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS account_usd,
+               p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                        WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                        ELSE 1 / i.rate END AS instructed_usd,
+               f.fee_amount * CASE WHEN p.currency = 'USD' THEN 1
+                        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                        ELSE 1 / a.rate END AS fee_usd
+        FROM bank.main.payments p
+        LEFT JOIN bank.main.fx_rates a
+          ON a.date = p.booking_date
+         AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+        LEFT JOIN bank.main.fx_rates i
+          ON i.date = p.booking_date
+         AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+        LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
+        WHERE p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      )
+      SELECT ROUND(COALESCE(SUM(fee_usd), 0)
+             + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd
+      FROM converted v
+      JOIN bank.main.accounts ac ON ac.account_id = v.client_account
+      JOIN bank.main.clients c ON c.client_id = ac.client_id
+      WHERE c.country = 'SG'

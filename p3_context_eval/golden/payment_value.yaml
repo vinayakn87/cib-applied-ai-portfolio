@@ -67,3 +67,105 @@ questions:
       GROUP BY c.client_id, c.name
       ORDER BY payment_value_usd DESC, c.client_id
       LIMIT 10
+
+  - id: payment_value_by_country_2025
+    question: What was the value of our payments by client country in 2025?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.country,
+             ROUND(SUM(
+               p.amount * CASE
+                 WHEN p.currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = p.currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS payment_value_usd
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+      WHERE p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      GROUP BY c.country
+
+  - id: payment_value_by_client_type_q1_2026
+    question: What was the value of our payments by client type in Q1 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.segment AS client_type,
+             ROUND(SUM(
+               p.amount * CASE
+                 WHEN p.currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = p.currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS payment_value_usd
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+      WHERE p.booking_date BETWEEN DATE '2026-01-01' AND DATE '2026-03-31'
+      GROUP BY c.segment
+
+  - id: payment_count_and_value_march_2026
+    question: What were the number and the value of our payments in March 2026?
+    checked_by: Vinayak
+    sql: |-
+      SELECT COUNT(*) AS payment_count,
+             ROUND(SUM(
+               p.amount * CASE
+                 WHEN p.currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = p.currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS payment_value_usd
+      FROM bank.main.payments p
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+      WHERE p.booking_date BETWEEN DATE '2026-03-01' AND DATE '2026-03-31'
+
+  - id: payment_value_eur_accounts_2025
+    question: What was the value of payments from clients with EUR accounts in 2025?
+    checked_by: Vinayak
+    sql: |-
+      SELECT ROUND(SUM(
+               p.amount * CASE
+                 WHEN p.currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = p.currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS payment_value_usd
+      FROM bank.main.payments p
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+      WHERE p.currency = 'EUR'
+        AND p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+
+  - id: payment_value_top_5_sectors_2025
+    question: Which 5 sectors had the highest payment value in 2025?
+    checked_by: Vinayak
+    sql: |-
+      SELECT c.industry AS sector,
+             ROUND(SUM(
+               p.amount * CASE
+                 WHEN p.currency = 'USD' THEN 1
+                 WHEN r.ccy_pair = p.currency || 'USD' THEN r.rate
+                 ELSE 1 / r.rate
+               END), 2) AS payment_value_usd
+      FROM bank.main.payments p
+      JOIN bank.main.accounts a
+        ON a.account_id = CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                               ELSE p.debtor_account END
+      JOIN bank.main.clients c ON c.client_id = a.client_id
+      LEFT JOIN bank.main.fx_rates r
+        ON r.date = p.booking_date
+       AND r.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+      WHERE p.booking_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      GROUP BY c.industry
+      ORDER BY payment_value_usd DESC, sector
+      LIMIT 5

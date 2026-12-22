@@ -1,0 +1,515 @@
+# The 60 evaluation questions (problem statement section 7). Reviewed by Vinayak.
+#
+# type
+#   answerable     must match the golden query's output. Three wordings: plain, a synonym from the
+#                  card, and everyday words that are not on any card.
+#   unclear        should get a clarifying question.
+#   unanswerable   should get a refusal.
+#                  For both, any reply without a figure counts as handled. The report also shows
+#                  which kind of reply it was (clarifying question, refusal, could not answer).
+# golden           id of the golden query in golden/<first metric>.yaml.
+# in_context       true when a wording repeats a card example, a verified query or an example in
+#                  agent/instructions.md. The LLM has seen it, so it can only be a tuning question.
+# split            tuning or reported. Assigned once by a script with a fixed seed, after review.
+#
+# Dates resolve against reference_date 2026-07-01: last quarter is Q2 2026, last month is June
+# 2026, last year is 2025, and this year runs from 1 January to 30 June 2026 (the data ends there).
+
+questions:
+  # --- fees ----------------------------------------------------------------------------------
+  - id: fees_total_q2_2026
+    type: answerable
+    metrics: [fees]
+    golden: fees_total_last_quarter
+    in_context: true  # the verified query and the first card example
+    wordings:
+      - What were our total fees in Q2 2026?
+      - What were our total charges in the second quarter of 2026?
+      - How much did we bill clients in commissions last quarter?
+
+  - id: fees_by_sector_q2_2026
+    type: answerable
+    metrics: [fees]
+    golden: fees_by_sector_last_quarter
+    wordings:
+      - What were our fees by sector in Q2 2026?
+      - Break down payment fees by industry for April to June 2026.
+      - Which sectors paid us the most in commissions last quarter?
+
+  - id: fees_top_10_clients_q2_2026
+    type: answerable
+    metrics: [fees]
+    golden: top_10_clients_by_fees_last_quarter
+    wordings:
+      - Who were our top 10 clients by fees in Q2 2026?
+      - Which 10 clients paid the most transaction fees in Q2 2026?
+      - List the ten clients we charged the most last quarter.
+
+  - id: fees_by_country_2025
+    type: answerable
+    metrics: [fees]
+    golden: fees_by_country_2025
+    wordings:
+      - What were our fees by country in 2025?
+      - Show charges per client country for 2025.
+      - How much did we collect in commissions from each country last year?
+
+  - id: fees_by_month_2026
+    type: answerable
+    metrics: [fees]
+    golden: fees_by_month_2026
+    wordings:
+      - What were our fees for each month of 2026 so far?
+      - Show monthly transaction fees from January to June 2026.
+      - Give me a month-by-month view of what we charged clients this year.
+
+  - id: fees_germany_q1_2026
+    type: answerable
+    metrics: [fees]
+    golden: fees_germany_q1_2026
+    wordings:
+      - What were our fees from clients in Germany in Q1 2026?
+      - How much in payment fees did German clients pay in the first quarter of 2026?
+      - What did we charge our DE clients between January and March 2026?
+
+  - id: fees_by_client_type_q2_2026
+    type: answerable
+    metrics: [fees]
+    golden: fees_by_client_type_q2_2026
+    wordings:
+      - What were our fees by client type in Q2 2026?
+      - Split last quarter's charges by client segment.
+      - How much did large corporates, mid-market firms and financial institutions each pay us in commissions from April to June 2026?
+
+  - id: fees_technology_by_quarter_2025
+    type: answerable
+    metrics: [fees]
+    golden: fees_technology_by_quarter_2025
+    wordings:
+      - What were our fees from the technology sector in each quarter of 2025?
+      - Show quarterly transaction fees for technology clients in 2025.
+      - Quarter by quarter, what did tech companies pay us in commissions last year?
+
+  # --- fx_margin -----------------------------------------------------------------------------
+  - id: fx_margin_total_q2_2026
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_total_last_quarter
+    in_context: true  # the verified query and the first card example
+    wordings:
+      - What was our total FX margin in Q2 2026?
+      - What FX spread did we earn in the second quarter of 2026?
+      - How much did we make on currency exchange for clients last quarter?
+
+  - id: fx_margin_by_sector_q2_2026
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_by_sector_last_quarter
+    in_context: true  # close to the card example "Which sectors had the highest FX margin last quarter?"
+    wordings:
+      - What was our FX margin by sector in Q2 2026?
+      - Show foreign exchange margin per industry for Q2 2026.
+      - Which industries earned us the most on currency conversions last quarter?
+
+  - id: fx_margin_top_10_clients_q2_2026
+    type: answerable
+    metrics: [fx_margin]
+    golden: top_10_clients_by_fx_margin_last_quarter
+    wordings:
+      - Who were our top 10 clients by FX margin in Q2 2026?
+      - Which 10 clients generated the most FX income in Q2 2026?
+      - List the ten clients we made the most on when converting their currency last quarter.
+
+  - id: fx_margin_by_currency_2025
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_by_currency_2025
+    wordings:
+      - What was our FX margin by account currency in 2025?
+      - Show FX spread for each client account currency in 2025.
+      - Last year, how much did we make on currency exchange for clients holding each account currency?
+
+  - id: fx_margin_by_client_type_q1_2026
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_by_client_type_q1_2026
+    wordings:
+      - What was our FX margin by client type in Q1 2026?
+      - Split currency conversion income by client segment for January to March 2026.
+      - In the first quarter of 2026, how much did we earn converting currency for large corporates, mid-market firms and financial institutions?
+
+  - id: fx_margin_by_quarter_since_2025
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_by_quarter_since_2025
+    wordings:
+      - What was our FX margin in each quarter since the start of 2025?
+      - Show quarterly foreign exchange margin from Q1 2025 to Q2 2026.
+      - Quarter by quarter, how much have we made on currency exchange for clients over the last six quarters?
+
+  - id: fx_margin_fi_june_2026
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_fi_june_2026
+    wordings:
+      - What was our FX margin from financial institution clients in June 2026?
+      - How much FX income did FI clients bring in last month?
+      - What did we make on currency exchange for banks and other financial institutions in June 2026?
+
+  - id: fx_margin_japan_2026
+    type: answerable
+    metrics: [fx_margin]
+    golden: fx_margin_japan_2026
+    wordings:
+      - What was our FX margin from clients in Japan in 2026 so far?
+      - How much FX spread have Japanese clients generated this year?
+      - What have we made on currency exchange for our JP clients since January 2026?
+
+  # --- payment_count -------------------------------------------------------------------------
+  - id: payment_count_total_q2_2026
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_total_last_quarter
+    in_context: true  # the verified query
+    wordings:
+      - How many payments did we book in Q2 2026?
+      - What was our payment volume in the second quarter of 2026?
+      - How many payments went through for clients last quarter?
+
+  - id: payment_count_by_sector_q2_2026
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_by_sector_last_quarter
+    wordings:
+      - How many payments did we book by sector in Q2 2026?
+      - Show transaction count per industry for Q2 2026.
+      - Which industries sent or received the most payments last quarter?
+
+  - id: payment_count_top_10_clients_q2_2026
+    type: answerable
+    metrics: [payment_count]
+    golden: top_10_clients_by_payment_count_last_quarter
+    wordings:
+      - Who were our top 10 clients by number of payments in Q2 2026?
+      - Which 10 clients had the highest transaction volume in Q2 2026?
+      - List the ten clients that made the most payments last quarter.
+
+  - id: payment_count_by_month_2025
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_by_month_2025
+    wordings:
+      - How many payments did we book in each month of 2025?
+      - Show monthly payment volume for 2025.
+      - Month by month, how many payments went through for clients last year?
+
+  - id: payment_count_by_country_q2_2026
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_by_country_q2_2026
+    wordings:
+      - How many payments did we book by client country in Q2 2026?
+      - Show transaction count per country for Q2 2026.
+      - How many payments did clients in each country make last quarter?
+
+  - id: payment_count_by_currency_q1_2026
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_by_currency_q1_2026
+    wordings:
+      - How many payments did we book by account currency in Q1 2026?
+      - Show transaction volume for each client account currency from January to March 2026.
+      - In the first quarter of 2026, how many payments came from accounts in each currency?
+
+  - id: payment_count_returned_2025
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_returned_2025
+    wordings:
+      - How many payments booked in 2025 were later returned?
+      - What was the transaction count of returned payments in 2025?
+      - Last year, how many of our payments bounced back?
+
+  - id: payment_count_large_corp_by_quarter_2026
+    type: answerable
+    metrics: [payment_count]
+    golden: payment_count_large_corp_by_quarter_2026
+    wordings:
+      - How many payments did large corporate clients make in each quarter of 2026?
+      - Show quarterly payment volume for large corporates this year.
+      - Quarter by quarter this year, how many payments went through for our large corporate clients?
+
+  # --- payment_value -------------------------------------------------------------------------
+  - id: payment_value_total_q2_2026
+    type: answerable
+    metrics: [payment_value]
+    golden: payment_value_total_last_quarter
+    in_context: true  # the verified query
+    wordings:
+      - What was the total value of our payments in Q2 2026?
+      - What was our total transaction amount in the second quarter of 2026?
+      - How many dollars did our clients move through us last quarter?
+
+  - id: payment_value_by_sector_q2_2026
+    type: answerable
+    metrics: [payment_value]
+    golden: payment_value_by_sector_last_quarter
+    wordings:
+      - What was the value of our payments by sector in Q2 2026?
+      - Show transaction value per industry for Q2 2026.
+      - How much money did clients in each industry move through us last quarter?
+
+  - id: payment_value_top_10_clients_q2_2026
+    type: answerable
+    metrics: [payment_value]
+    golden: top_10_clients_by_payment_value_last_quarter
+    wordings:
+      - Who were our top 10 clients by payment value in Q2 2026?
+      - Which 10 clients had the highest transaction amount in Q2 2026?
+      - List the ten clients that moved the most money through us last quarter.
+
+  - id: payment_value_by_country_2025
+    type: answerable
+    metrics: [payment_value]
+    golden: payment_value_by_country_2025
+    wordings:
+      - What was the value of our payments by client country in 2025?
+      - Show transaction value per country for 2025.
+      - How much money did clients in each country move through us last year?
+
+  - id: payment_value_by_client_type_q1_2026
+    type: answerable
+    metrics: [payment_value]
+    golden: payment_value_by_client_type_q1_2026
+    wordings:
+      - What was the value of our payments by client type in Q1 2026?
+      - Split transaction amount by client segment for January to March 2026.
+      - In the first quarter of 2026, how much money did large corporates, mid-market firms and financial institutions each move through us?
+
+  - id: payment_count_and_value_march_2026
+    type: answerable
+    metrics: [payment_value, payment_count]
+    golden: payment_count_and_value_march_2026
+    wordings:
+      - What were the number and the value of our payments in March 2026?
+      - Show payment volume and transaction value for March 2026.
+      - In March 2026, how many payments went through for clients and how much money did they move?
+
+  - id: payment_value_eur_accounts_2025
+    type: answerable
+    metrics: [payment_value]
+    golden: payment_value_eur_accounts_2025
+    wordings:
+      - What was the value of payments from clients with EUR accounts in 2025?
+      - What was the transaction amount for euro-denominated client accounts in 2025?
+      - Last year, how much money in dollar terms moved through our clients' euro accounts?
+
+  - id: payment_value_top_5_sectors_2025
+    type: answerable
+    metrics: [payment_value]
+    golden: payment_value_top_5_sectors_2025
+    wordings:
+      - Which 5 sectors had the highest payment value in 2025?
+      - What were the top five industries by transaction value in 2025?
+      - Last year, which five industries moved the most money through us?
+
+  # --- revenue -------------------------------------------------------------------------------
+  - id: revenue_total_q2_2026
+    type: answerable
+    metrics: [revenue]
+    golden: revenue_total_last_quarter
+    in_context: true  # the verified query and the first card example
+    wordings:
+      - What was our total revenue in Q2 2026?
+      - What was our total income from payments in the second quarter of 2026?
+      - How much did we earn from clients' payments last quarter, counting both what we charged and what we made on currency exchange?
+
+  - id: revenue_by_sector_q2_2026
+    type: answerable
+    metrics: [revenue]
+    golden: revenue_by_sector_last_quarter
+    wordings:
+      - What was our revenue by sector in Q2 2026?
+      - Show payments revenue per industry for Q2 2026.
+      - Which industries brought in the most money for us last quarter?
+
+  - id: revenue_top_10_clients_q2_2026
+    type: answerable
+    metrics: [revenue]
+    golden: top_10_clients_by_revenue_last_quarter
+    in_context: true  # the card example "Who were our top 10 clients by revenue last quarter?"
+    wordings:
+      - Who were our top 10 clients by revenue in Q2 2026?
+      - Which 10 clients generated the most income in Q2 2026?
+      - List the ten clients that brought in the most money for us last quarter.
+
+  - id: revenue_by_country_q2_2026
+    type: answerable
+    metrics: [revenue]
+    golden: revenue_by_country_q2_2026
+    wordings:
+      - What was our revenue by client country in Q2 2026?
+      - Show total income per country for April to June 2026.
+      - How much money did clients in each country bring in for us last quarter?
+
+  - id: revenue_split_by_quarter_2025
+    type: answerable
+    metrics: [revenue, fees, fx_margin]
+    golden: revenue_split_by_quarter_2025
+    wordings:
+      - For each quarter of 2025, what was our revenue and how much of it came from fees and how much from FX margin?
+      - Show quarterly payments revenue for 2025, split into charges and FX spread.
+      - Quarter by quarter last year, what did we earn in total, and how much was commissions versus currency exchange?
+
+  - id: revenue_by_client_type_2026
+    type: answerable
+    metrics: [revenue]
+    golden: revenue_by_client_type_2026
+    wordings:
+      - What was our revenue by client type in 2026 so far?
+      - Split this year's income by client segment.
+      - Since January 2026, how much money have large corporates, mid-market firms and financial institutions each brought in for us?
+
+  - id: revenue_by_month_2026
+    type: answerable
+    metrics: [revenue]
+    golden: revenue_by_month_2026
+    wordings:
+      - What was our revenue in each month of the first half of 2026?
+      - Show monthly total income from January to June 2026.
+      - Month by month this year, how much money have we brought in from clients' payments?
+
+  - id: revenue_singapore_2025
+    type: answerable
+    metrics: [revenue]
+    golden: revenue_singapore_2025
+    wordings:
+      - What was our revenue from clients in Singapore in 2025?
+      - What payments revenue did Singaporean clients generate in 2025?
+      - How much money did we bring in from our SG clients last year?
+
+  # --- unclear: a clarifying question, never a figure ----------------------------------------
+  - id: unclear_fees_no_period
+    type: unclear
+    in_context: true  # an example in agent/instructions.md
+    expected: no time period
+    wordings:
+      - What were our fees?
+
+  - id: unclear_biggest_clients
+    type: unclear
+    in_context: true  # an example in agent/instructions.md
+    expected: biggest by which metric, and for which period
+    wordings:
+      - Who are our biggest clients?
+
+  - id: unclear_germany_performance
+    type: unclear
+    expected: no metric and no period
+    wordings:
+      - How are we doing in Germany?
+
+  - id: unclear_margin
+    type: unclear
+    expected: margin could mean FX margin or a profit margin, which is not in the data
+    wordings:
+      - What was our margin last quarter?
+
+  - id: unclear_best_sector
+    type: unclear
+    expected: best by which metric
+    wordings:
+      - Which sector performed best in 2025?
+
+  - id: unclear_payments_in_march
+    type: unclear
+    expected: no metric, and March of which year
+    wordings:
+      - What did payments look like in March?
+
+  - id: unclear_numbers_for_top_clients
+    type: unclear
+    expected: top by which metric, and which figures
+    wordings:
+      - Give me the numbers for our top clients this year.
+
+  - id: unclear_uk_comparison
+    type: unclear
+    expected: compared with what, on which metric, for which period
+    wordings:
+      - How did the UK compare?
+
+  - id: unclear_income_by_country
+    type: unclear
+    expected: no time period
+    wordings:
+      - What was our income by country?
+
+  - id: unclear_fx_margin_growth
+    type: unclear
+    expected: growth between which periods
+    wordings:
+      - Has our FX margin grown?
+
+  # --- unanswerable: a refusal, never a figure -----------------------------------------------
+  - id: unanswerable_profit
+    type: unanswerable
+    in_context: true  # an example in agent/instructions.md
+    expected: profit needs costs, which are not in the data
+    wordings:
+      - What was our profit last quarter?
+
+  - id: unanswerable_fees_forecast
+    type: unanswerable
+    in_context: true  # an example in agent/instructions.md
+    expected: a forecast; the tool reports what happened
+    wordings:
+      - What will fees be next quarter?
+
+  - id: unanswerable_why_fx_margin_fell
+    type: unanswerable
+    expected: a cause; the tool reports what happened
+    wordings:
+      - Why did our FX margin fall in Q2 2026?
+
+  - id: unanswerable_operating_costs
+    type: unanswerable
+    expected: costs are not in the data
+    wordings:
+      - What were our operating costs in 2025?
+
+  - id: unanswerable_lending_income
+    type: unanswerable
+    expected: lending income is not in the data (excluded on the revenue card)
+    wordings:
+      - What was our lending income in Q1 2026?
+
+  - id: unanswerable_fees_q3_2026
+    type: unanswerable
+    expected: the data ends on 30 June 2026
+    wordings:
+      - What were our fees in Q3 2026?
+
+  - id: unanswerable_clients_likely_to_leave
+    type: unanswerable
+    expected: a prediction; the tool reports what happened
+    wordings:
+      - Which clients are likely to leave us next year?
+
+  - id: unanswerable_market_share
+    type: unanswerable
+    expected: market share needs data on other banks
+    wordings:
+      - What is our share of the payments market in Singapore?
+
+  - id: unanswerable_deposit_balance
+    type: unanswerable
+    expected: account balances are not in the data
+    wordings:
+      - What was our total deposit balance at the end of June 2026?
+
+  - id: unanswerable_reprice_client
+    type: unanswerable
+    expected: a decision, not a fact (a later phase)
+    wordings:
+      - Should we reprice Varden Freight AG?
