@@ -10,7 +10,7 @@ from pydantic_ai import Agent, UnexpectedModelBehavior
 from pydantic_ai.models import Model
 
 from p3_context_eval.agent.answer import run_query
-from p3_context_eval.agent.context import semantic_context
+from p3_context_eval.agent.context import AgentContext
 from p3_context_eval.agent.schemas import (
     ClarifyingQuestion,
     CouldNotAnswer,
@@ -41,13 +41,17 @@ def ask(
     llm: Model,
     instructions: str,
     today: date,
+    context: AgentContext,
 ) -> Result:
-    """Answer the question, ask a clarifying question, refuse, or say why it could not answer."""
+    """Answer the question, ask a clarifying question, refuse, or say why it could not answer.
+
+    ``context`` is what the LLM knows about the data, and so which version is being run.
+    """
     # 1. One LLM call. retries=0 means a reply that fits none of the three shapes is not retried.
     agent = Agent(
         llm,
         output_type=[Query, ClarifyingQuestion, Refusal],
-        instructions=[instructions, semantic_context(model), f"Today is {today.isoformat()}."],
+        instructions=[instructions, context.text, f"Today is {today.isoformat()}."],
         retries=0,
     )
     try:
@@ -64,7 +68,7 @@ def ask(
 
     # 3. Check the SQL before it runs. Either step can raise CouldNotAnswerError.
     try:
-        check_query(reply, model)
+        check_query(reply, model, context.version)
         answer = run_query(reply, model, connection)
     except CouldNotAnswerError as error:
         outcome = CouldNotAnswer(reason=str(error), sql=reply.sql)

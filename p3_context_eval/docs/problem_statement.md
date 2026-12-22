@@ -108,7 +108,7 @@ The targets below were set before any evaluation was run.
 | Measure | What it means | Target |
 |---|---|---|
 | Accuracy | Share of answerable questions where the result matches the golden query output in full. A partial match counts as wrong. | At least 95% |
-| Consistency | Share of questions that give the same figure from the same data sources, both when repeated word for word and when reworded with synonyms | At least 95% |
+| Consistency | Share of answerable questions that give the same figure in all three wordings: plain, with synonyms, and in everyday words | At least 95% |
 | Confident wrong figures | Share of all questions where the tool gives a wrong figure without any warning | None in the test set |
 
 Confident wrong figures are the worst error, because nothing tells the user to check them before
@@ -217,14 +217,17 @@ question set. Only the context changes:
 The text in version 2 is produced by code from the same generated semantic model as version 3,
 so it states the same formulas, joins and conversions. Otherwise version 3 could win because it
 was given more information, not because of how the information is provided. Version 2 also gets
-each metric's verified query, rewritten for the original tables.
+each metric's verified query, rewritten for the original tables: the signed golden query for
+that metric's total last quarter. Those five questions are tuning questions, so no reported
+answer is in any context. Version 1 gets only the names and types of the columns of the five
+tables the metrics use. All three versions get the same instructions.
 
 **Golden queries.** Every answerable question has a golden SQL query with a known output. The
 queries run on the original tables, not on the semantic views, so a mistake in a view shows up as
 a wrong answer instead of being marked correct. They are drafted with an LLM, and each one is
 checked by Vinayak before it is used.
 
-**Question set.** 60 questions, split before any tuning:
+**Question set.** 60 questions, split before any run:
 
 | Type | Expected behaviour | Tuning | Reported |
 |---|---|---|---|
@@ -233,21 +236,22 @@ checked by Vinayak before it is used.
 | Cannot be answered from the data | Refuses and says why | 3 | 7 |
 | **Total** | | **20** | **40** |
 
-Knowledge cards and instructions are improved using the 20 tuning questions only. Results are
-reported on the other 40. Some wordings use synonyms that are not in the knowledge cards, so the
-test is not only a lookup.
+The 20 tuning questions are used only to check that the evaluation runs end to end. No version is
+tuned: the knowledge cards, instructions and context of all three versions stay as they are, so
+no version is favoured by the effort spent on it. Results are reported on the other 40. Some
+wordings use synonyms that are not in the knowledge cards, so the test is not only a lookup.
 
-**Scoring.** Code does all the scoring. Every wording is run three times.
+**Scoring.** Code does all the scoring. Every wording is asked once.
 
-- *Accuracy:* share of runs of answerable questions where the output matches the golden output in
-  full, ignoring row order.
-- *Consistency:* share of answerable questions where all nine runs (three wordings, three times
-  each) give the same output from the same data sources.
-- *Confident wrong figures:* number of runs that give a wrong figure, or give any figure for a
+- *Accuracy:* share of answers to answerable questions where the output matches the golden output
+  in full. Row order, column names and extra columns are ignored; figures match within 0.01.
+- *Consistency:* share of answerable questions where the three wordings give the same output.
+- *Confident wrong figures:* number of answers that give a wrong figure, or give any figure for a
   question that is unclear or cannot be answered.
-- *Unclear and unanswerable questions:* share handled as expected, reported separately.
+- *Unclear and unanswerable questions:* share handled with a clarifying question, a refusal or a
+  reason for not answering, reported separately.
 
-The reported set is small, so results are given as counts as well as percentages.
+The reported set is small, so results are given as counts, such as 25 of 26.
 
 **If versions 2 and 3 score the same,** the conclusion is that clear definitions drive accuracy,
 and that semantic views do not add to it on this data. The case for semantic views would then

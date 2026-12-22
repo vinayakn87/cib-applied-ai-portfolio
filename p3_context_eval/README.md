@@ -15,3 +15,6 @@ Each metric matches three golden queries written separately on the original tabl
   generated for those only, as dbt and Looker do.
 - **Metrics that are not per payment.** The view has one row per payment. Account balances, for
   example, would need a view built on a different table.
+- **Exact row pairing in evalkit.** Rows are paired first fit. Two rows whose figures are within
+  0.01 of each other can be paired the wrong way round, which scores a right answer as wrong.
+  It never scores a wrong answer as right. Full matching (augmenting paths) removes this.

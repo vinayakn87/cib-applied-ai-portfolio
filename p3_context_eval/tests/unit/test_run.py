@@ -9,8 +9,10 @@ from pydantic_ai.models.function import FunctionModel
 
 from evalkit import Outcome, score_case, write_report
 from p3_context_eval.agent.agent import ask
+from p3_context_eval.agent.context import Version, build_context
+from p3_context_eval.evaluation.golden import load_golden
 from p3_context_eval.evaluation.questions import EvalQuestion, QuestionType, Split
-from p3_context_eval.evaluation.run import load_golden, run_cases, unsigned
+from p3_context_eval.evaluation.run import run_cases, unsigned
 
 PROJECT = Path(__file__).parents[2]
 Q2_FEES = "SELECT SUM(fees_usd) AS fees_usd FROM payments_view WHERE booking_quarter = '2026-Q2'"
@@ -58,9 +60,10 @@ def test_a_run_scores_every_wording_and_writes_the_report(semantic_model, small_
         llm=FunctionModel(reply),
         instructions="Test instructions.",
         today=date(2026, 7, 1),
+        context=build_context(Version.V3, semantic_model, small_view),
     )
 
-    cases = run_cases([FEES, UNCLEAR], GOLDEN_SQL, ask_one, small_view)
+    cases = run_cases([FEES, UNCLEAR], GOLDEN_SQL, ask_one, small_view, Version.V3)
     scores = [score_case(case) for case in cases]
     write_report(scores, tmp_path, title="Test run", keys=["type", "style"])
 

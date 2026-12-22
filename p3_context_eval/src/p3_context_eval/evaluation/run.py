@@ -1,6 +1,7 @@
 """Ask every question of one split, score the replies with evalkit, and write the report.
 
-Run with `uv run task p3-eval --split tuning`. Only version 3 (the semantic view) exists so far.
+Run with `uv run task p3-eval --split tuning --version v3`. The version picks the agent's context:
+v1 table structure, v2 definitions as text, v3 the semantic view.
 """
 
 from __future__ import annotations
@@ -18,37 +19,18 @@ import duckdb
 from evalkit import Answer, Case, CaseScore, count, score_case, write_report
 from p3_context_eval.agent import schemas as agent
 from p3_context_eval.agent.agent import ask, load_instructions
+from p3_context_eval.agent.context import Version, build_context
 from p3_context_eval.config import DEFAULT_CONFIG, P3Config
+from p3_context_eval.evaluation.golden import GoldenQuery, load_golden, verified_queries
 from p3_context_eval.evaluation.questions import EvalQuestion, QuestionType, Split, load_questions
 from p3_context_eval.semantic.database import connect
 from p3_context_eval.semantic.model import load_model
-from p3_context_eval.semantic.schemas import Strict
 from p3_context_eval.semantic.views import view_sql
 from shared.config import load_settings, load_typed_config
 from shared.llm import get_pydantic_ai_model, resolve_model
 
-VERSION = "v3_semantic_view"
 STYLES = ("plain", "synonym", "everyday")  # the order of the three wordings in questions.yaml
 REPORT_KEYS = ("type", "metric", "style")
-
-
-class GoldenQuery(Strict):
-    id: str
-    question: str
-    checked_by: str | None = None
-    sql: str
-
-
-class GoldenFile(Strict):
-    questions: list[GoldenQuery]
-
-
-def load_golden(folder: Path) -> dict[str, GoldenQuery]:
-    return {
-        query.id: query
-        for path in sorted(folder.glob("*.yaml"))
-        for query in load_typed_config(GoldenFile, path).questions
-    }
 
 
 def unsigned(questions: Sequence[EvalQuestion], golden: dict[str, GoldenQuery]) -> list[str]:
@@ -79,6 +61,7 @@ def run_cases(
     golden_sql: dict[str, str],
     ask_one: Callable[[str], agent.Result],
     connection: duckdb.DuckDBPyConnection,
+    version: Version,
 ) -> list[Case]:
     """Ask every wording of every question. Each golden query runs once per question."""
     cases = []
@@ -92,7 +75,7 @@ def run_cases(
             to_answer(ask_one(wording), style)
             for wording, style in zip(question.wordings, styles, strict=True)
         ]
-        groups = {"version": VERSION, "type": question.type.value}
+        groups = {"version": version.label, "type": question.type.value}
         if question.metrics:
             groups["metric"] = question.metrics[0]
         cases.append(Case(id=question.id, groups=groups, expected=expected, answers=answers))
@@ -102,6 +85,7 @@ def run_cases(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--split", type=Split, choices=list(Split), required=True)
+    parser.add_argument("--version", type=Version, choices=list(Version), default=Version.V3)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     args = parser.parse_args()
     sys.stdout.reconfigure(encoding="utf-8")
@@ -116,6 +100,9 @@ def main() -> None:
 
     model = load_model(config.semantic_layer.generated_dir / "semantic_model.yaml")
     connection = connect(config.bank_db, view_sql(model))
+    context = build_context(
+        args.version, model, connection, verified=verified_queries(golden, model)
+    )
     settings = load_settings()
     ask_one = functools.partial(
         ask,
@@ -124,13 +111,15 @@ def main() -> None:
         llm=get_pydantic_ai_model(settings),
         instructions=load_instructions(),
         today=config.reference_date,
+        context=context,
     )
 
-    cases = run_cases(questions, {k: g.sql for k, g in golden.items()}, ask_one, connection)
+    golden_sql = {k: g.sql for k, g in golden.items()}
+    cases = run_cases(questions, golden_sql, ask_one, connection, args.version)
     scores: list[CaseScore] = [score_case(case) for case in cases]
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    folder = config.results_dir / f"{args.split}_{VERSION}_{stamp}"
-    title = f"p3 {args.split} run: {VERSION}, {resolve_model(settings)[1]}"
+    folder = config.results_dir / f"{args.split}_{args.version.label}_{stamp}"
+    title = f"p3 {args.split} run: {args.version.label}, {resolve_model(settings)[1]}"
     write_report(scores, folder, title=title, keys=REPORT_KEYS)
 
     overall = count(scores)["all"]

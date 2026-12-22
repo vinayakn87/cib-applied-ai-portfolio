@@ -7,7 +7,7 @@ from pydantic_ai.messages import ModelResponse, ToolCallPart
 from pydantic_ai.models.function import FunctionModel
 
 from p3_context_eval.agent.agent import INSTRUCTIONS_FILE, ask, load_instructions
-from p3_context_eval.agent.context import semantic_context
+from p3_context_eval.agent.context import Version, build_context, semantic_context
 from p3_context_eval.agent.schemas import Answer, ClarifyingQuestion, CouldNotAnswer, Refusal
 
 QUESTION = "What were our fees by sector last quarter?"
@@ -46,6 +46,7 @@ def ask_with(semantic_model, small_view):
             llm=llm.model,
             instructions="Follow these test instructions.",
             today=date(2026, 7, 1),
+            context=build_context(Version.V3, semantic_model, small_view),
         )
 
     return run

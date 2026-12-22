@@ -1,12 +1,169 @@
-"""Turns the semantic model into the text the LLM reads.
+"""Turns what the LLM may know into the text it reads: one context per version being compared.
 
-The raw tables, joins and formulas are left out: the view already covers them, and the LLM
-should not be tempted to rebuild them.
+- v1: the structure of the original tables only.
+- v2: v1 plus the metric definitions as text, generated from the same semantic model as v3, with
+  the joins and conversions written out for the original tables.
+- v3: the semantic view. The original tables, joins and formulas are left out: the view already
+  covers them, and the LLM should not be tempted to rebuild them.
 """
 
 from __future__ import annotations
 
-from p3_context_eval.semantic.schemas import Metric, SemanticModel, aggregate
+from collections.abc import Mapping
+from enum import StrEnum
+
+import duckdb
+
+from p3_context_eval.semantic.schemas import Dataset, Metric, SemanticModel, Strict, aggregate
+
+BANK = "bank.main"
+BANK_TABLES = ("payments", "accounts", "clients", "fees", "fx_rates")  # what the metrics use
+
+
+class Version(StrEnum):
+    V1 = "v1"
+    V2 = "v2"
+    V3 = "v3"
+
+    @property
+    def label(self) -> str:
+        """The name used in reports and result folders."""
+        return {
+            Version.V1: "v1_table_structure",
+            Version.V2: "v2_definitions_as_text",
+            Version.V3: "v3_semantic_view",
+        }[self]
+
+
+class AgentContext(Strict):
+    version: Version
+    text: str
+
+
+def allowed_tables(version: Version, model: SemanticModel) -> set[str]:
+    """The tables the LLM's SQL may read, lower case and fully qualified."""
+    if version is Version.V3:
+        return {model.model.view.lower()}
+    return {f"{BANK}.{table}" for table in BANK_TABLES}
+
+
+def build_context(
+    version: Version,
+    model: SemanticModel,
+    connection: duckdb.DuckDBPyConnection,
+    verified: Mapping[str, str] | None = None,
+) -> AgentContext:
+    """The context for one version. v2 needs one verified query per metric, on the bank tables."""
+    match version:
+        case Version.V1:
+            text = table_context(connection)
+        case Version.V2:
+            if verified is None or (
+                missing := {m.name for m in model.model.metrics} - set(verified)
+            ):
+                raise ValueError(f"v2 needs a verified query for every metric, missing: {missing}")
+            text = text_context(model, connection, verified)
+        case Version.V3:
+            text = semantic_context(model)
+    return AgentContext(version=version, text=text)
+
+
+# --- v1 -------------------------------------------------------------------------
+
+
+def table_context(connection: duckdb.DuckDBPyConnection) -> str:
+    """Each original table with its column names and types, read from DuckDB."""
+    catalog, schema = BANK.split(".")
+    rows = connection.execute(
+        """
+        SELECT table_name, column_name, data_type FROM information_schema.columns
+        WHERE table_catalog = ? AND table_schema = ? AND list_contains(?, table_name)
+        ORDER BY table_name, ordinal_position
+        """,
+        [catalog, schema, list(BANK_TABLES)],
+    ).fetchall()
+    tables: dict[str, list[str]] = {}
+    for table, column, data_type in rows:
+        tables.setdefault(table, []).append(f"{column} {data_type}")
+    if missing := set(BANK_TABLES) - set(tables):
+        raise ValueError(f"the bank has no table {', '.join(sorted(missing))}")
+    names = ", ".join(f"`{BANK}.{table}`" for table in BANK_TABLES)
+    return "\n\n".join(
+        [
+            f"SQL must be DuckDB SQL that reads only these tables, by their full names: {names}.",
+            "## Tables",
+            *(
+                f"### {BANK}.{table}\n\n" + "\n".join(f"- {c}" for c in tables[table])
+                for table in BANK_TABLES
+            ),
+        ]
+    )
+
+
+# --- v2 -------------------------------------------------------------------------
+
+
+def text_context(
+    model: SemanticModel, connection: duckdb.DuckDBPyConnection, verified: Mapping[str, str]
+) -> str:
+    """v1 plus the semantic model written out as text: datasets, joins and metrics."""
+    ossie = model.model
+    return "\n\n".join(
+        [
+            f"# Data: {ossie.name}\n\n{ossie.description}",
+            table_context(connection),
+            "## How the tables are used",
+            "The metric formulas below use these names. Each one is a table or a query on the "
+            "tables above, not something you can read directly.",
+            *(_dataset_text(dataset) for dataset in ossie.datasets),
+            "## Joins",
+            "\n".join(
+                "- "
+                + " AND ".join(
+                    f"{r.from_}.{a} = {r.to}.{b}"
+                    for a, b in zip(r.from_columns, r.to_columns, strict=True)
+                )
+                for r in ossie.relationships
+            ),
+            "## Metrics",
+            *(_metric_text_on_tables(metric, verified[metric.name]) for metric in ossie.metrics),
+        ]
+    )
+
+
+def _dataset_text(dataset: Dataset) -> str:
+    source = dataset.source.strip()
+    where = f"the query\n\n```sql\n{source}\n```" if " " in source else f"`{source}`"
+    lines = [
+        f"### {dataset.name}",
+        f"{dataset.description} Key: {', '.join(dataset.primary_key)}. From {where}",
+    ]
+    for field in dataset.fields:
+        sql = field.expression.sql
+        calculated = f" = {sql}" if sql != field.name else ""
+        about = f": {field.description}" if field.description else ""
+        lines.append(f"- {field.name}{calculated}{about}")
+    return "\n".join(lines)
+
+
+def _metric_text_on_tables(metric: Metric, verified_query: str) -> str:
+    context = metric.ai_context
+    lines = [
+        f"### {metric.name}",
+        f"- Definition: {metric.description}",
+        f"- Formula: {metric.expression.sql}",
+        f"- Unit: {metric.attributes['unit'] or 'a count'}",
+    ]
+    if context.instructions:
+        lines.append(f"- Notes: {context.instructions}")
+    if context.synonyms:
+        lines.append(f"- Also called: {', '.join(context.synonyms)}")
+    lines.append(f"- Example questions: {' '.join(context.examples)}")
+    lines.append(f"- Verified query:\n\n```sql\n{verified_query.strip()}\n```")
+    return "\n".join(lines)
+
+
+# --- v3 -------------------------------------------------------------------------
 
 
 def semantic_context(model: SemanticModel) -> str:

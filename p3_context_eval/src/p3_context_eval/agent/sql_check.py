@@ -12,6 +12,7 @@ from typing import Any
 
 import duckdb
 
+from p3_context_eval.agent.context import Version, allowed_tables
 from p3_context_eval.agent.schemas import CouldNotAnswerError, Query
 from p3_context_eval.semantic.schemas import SemanticModel
 
@@ -19,16 +20,19 @@ from p3_context_eval.semantic.schemas import SemanticModel
 ALLOWED_SOURCES = {"BASE_TABLE", "SUBQUERY", "JOIN", "EMPTY"}
 
 
-def check_query(query: Query, model: SemanticModel) -> None:
+def check_query(query: Query, model: SemanticModel, version: Version = Version.V3) -> None:
     """Raise ``CouldNotAnswerError`` unless the SQL is safe and uses the metrics it names.
 
-    - It is one SELECT statement that reads the semantic view and nothing else.
-    - ``query.metrics`` are exactly the metrics whose columns are in the SQL. The definitions
-      shown to the user come from that list, so they have to describe the figure.
+    - It is one SELECT statement that reads only the tables of its version: the semantic view
+      for v3, the original bank tables for v1 and v2.
+    - v3 only: ``query.metrics`` are exactly the metrics whose columns are in the SQL. The
+      definitions shown to the user come from that list, so they have to describe the figure.
+      v1 and v2 have no metric columns, so their list is recorded but cannot be checked.
     """
     nodes = list(_nodes(_parse(query.sql)))
-    _check_tables(nodes, model.model.view.lower())
-    _check_metrics(nodes, query.metrics, model)
+    _check_tables(nodes, allowed_tables(version, model))
+    if version is Version.V3:
+        _check_metrics(nodes, query.metrics, model)
 
 
 def _parse(sql: str) -> dict[str, Any]:
@@ -52,15 +56,16 @@ def _nodes(tree: Any) -> Iterator[dict[str, Any]]:
             yield from _nodes(item)
 
 
-def _check_tables(nodes: list[dict[str, Any]], view: str) -> None:
+def _check_tables(nodes: list[dict[str, Any]], allowed: set[str]) -> None:
+    names = ", ".join(sorted(allowed))
     with_blocks = {
         entry["key"].lower()
         for node in nodes
         if "cte_map" in node
         for entry in node["cte_map"]["map"]
     }
-    if view in with_blocks:
-        raise CouldNotAnswerError(f"The SQL defines its own {view}")
+    if own := allowed & with_blocks:
+        raise CouldNotAnswerError(f"The SQL defines its own {', '.join(sorted(own))}")
 
     tables = set()
     for node in nodes:
@@ -68,15 +73,15 @@ def _check_tables(nodes: list[dict[str, Any]], view: str) -> None:
         if "type" not in node or "alias" not in node or "class" in node:
             continue
         if node["type"] not in ALLOWED_SOURCES:
-            raise CouldNotAnswerError(f"The SQL may only read {view}, not {node['type']}")
+            raise CouldNotAnswerError(f"The SQL may only read {names}, not {node['type']}")
         if node["type"] == "BASE_TABLE":
             parts = (node["catalog_name"], node["schema_name"], node["table_name"])
             tables.add(".".join(part for part in parts if part).lower())
 
-    if other := tables - with_blocks - {view}:
-        raise CouldNotAnswerError(f"The SQL may only read {view}, not {', '.join(sorted(other))}")
-    if view not in tables:
-        raise CouldNotAnswerError(f"The SQL does not read {view}")
+    if other := tables - with_blocks - allowed:
+        raise CouldNotAnswerError(f"The SQL may only read {names}, not {', '.join(sorted(other))}")
+    if not tables & allowed:
+        raise CouldNotAnswerError(f"The SQL does not read {names}")
 
 
 def _check_metrics(nodes: list[dict[str, Any]], named: list[str], model: SemanticModel) -> None:

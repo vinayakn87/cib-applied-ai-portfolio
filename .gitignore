@@ -38,6 +38,9 @@ checkpoints/
 # Questions asked of the p3 agent
 p3_context_eval/logs/
 
+# p3 tuning runs only check the pipeline; reported runs are committed
+p3_context_eval/results/tuning_*/
+
 # OS / editor
 Thumbs.db
 .DS_Store
