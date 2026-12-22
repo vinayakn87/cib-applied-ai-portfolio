@@ -10,7 +10,9 @@
 # golden           id of the golden query in golden/<first metric>.yaml.
 # in_context       true when a wording repeats a card example, a verified query or an example in
 #                  agent/instructions.md. The LLM has seen it, so it can only be a tuning question.
-# split            tuning or reported. Assigned once by a script with a fixed seed, after review.
+# split            tuning or reported. Written once by `uv run task p3-split` with the seed and
+#                  counts in configs/base.yaml. Only tuning questions may guide changes to the
+#                  instructions, cards and table descriptions.
 #
 # Dates resolve against reference_date 2026-07-01: last quarter is Q2 2026, last month is June
 # 2026, last year is 2025, and this year runs from 1 January to 30 June 2026 (the data ends there).
@@ -19,6 +21,7 @@ questions:
   # --- fees ----------------------------------------------------------------------------------
   - id: fees_total_q2_2026
     type: answerable
+    split: tuning
     metrics: [fees]
     golden: fees_total_last_quarter
     in_context: true  # the verified query and the first card example
@@ -29,6 +32,7 @@ questions:
 
   - id: fees_by_sector_q2_2026
     type: answerable
+    split: reported
     metrics: [fees]
     golden: fees_by_sector_last_quarter
     wordings:
@@ -38,6 +42,7 @@ questions:
 
   - id: fees_top_10_clients_q2_2026
     type: answerable
+    split: reported
     metrics: [fees]
     golden: top_10_clients_by_fees_last_quarter
     wordings:
@@ -47,6 +52,7 @@ questions:
 
   - id: fees_by_country_2025
     type: answerable
+    split: tuning
     metrics: [fees]
     golden: fees_by_country_2025
     wordings:
@@ -56,6 +62,7 @@ questions:
 
   - id: fees_by_month_2026
     type: answerable
+    split: reported
     metrics: [fees]
     golden: fees_by_month_2026
     wordings:
@@ -65,6 +72,7 @@ questions:
 
   - id: fees_germany_q1_2026
     type: answerable
+    split: reported
     metrics: [fees]
     golden: fees_germany_q1_2026
     wordings:
@@ -74,6 +82,7 @@ questions:
 
   - id: fees_by_client_type_q2_2026
     type: answerable
+    split: reported
     metrics: [fees]
     golden: fees_by_client_type_q2_2026
     wordings:
@@ -83,6 +92,7 @@ questions:
 
   - id: fees_technology_by_quarter_2025
     type: answerable
+    split: tuning
     metrics: [fees]
     golden: fees_technology_by_quarter_2025
     wordings:
@@ -93,6 +103,7 @@ questions:
   # --- fx_margin -----------------------------------------------------------------------------
   - id: fx_margin_total_q2_2026
     type: answerable
+    split: tuning
     metrics: [fx_margin]
     golden: fx_margin_total_last_quarter
     in_context: true  # the verified query and the first card example
@@ -103,6 +114,7 @@ questions:
 
   - id: fx_margin_by_sector_q2_2026
     type: answerable
+    split: tuning
     metrics: [fx_margin]
     golden: fx_margin_by_sector_last_quarter
     in_context: true  # close to the card example "Which sectors had the highest FX margin last quarter?"
@@ -113,6 +125,7 @@ questions:
 
   - id: fx_margin_top_10_clients_q2_2026
     type: answerable
+    split: reported
     metrics: [fx_margin]
     golden: top_10_clients_by_fx_margin_last_quarter
     wordings:
@@ -122,6 +135,7 @@ questions:
 
   - id: fx_margin_by_currency_2025
     type: answerable
+    split: reported
     metrics: [fx_margin]
     golden: fx_margin_by_currency_2025
     wordings:
@@ -131,6 +145,7 @@ questions:
 
   - id: fx_margin_by_client_type_q1_2026
     type: answerable
+    split: reported
     metrics: [fx_margin]
     golden: fx_margin_by_client_type_q1_2026
     wordings:
@@ -140,6 +155,7 @@ questions:
 
   - id: fx_margin_by_quarter_since_2025
     type: answerable
+    split: reported
     metrics: [fx_margin]
     golden: fx_margin_by_quarter_since_2025
     wordings:
@@ -149,6 +165,7 @@ questions:
 
   - id: fx_margin_fi_june_2026
     type: answerable
+    split: reported
     metrics: [fx_margin]
     golden: fx_margin_fi_june_2026
     wordings:
@@ -158,6 +175,7 @@ questions:
 
   - id: fx_margin_japan_2026
     type: answerable
+    split: reported
     metrics: [fx_margin]
     golden: fx_margin_japan_2026
     wordings:
@@ -168,6 +186,7 @@ questions:
   # --- payment_count -------------------------------------------------------------------------
   - id: payment_count_total_q2_2026
     type: answerable
+    split: tuning
     metrics: [payment_count]
     golden: payment_count_total_last_quarter
     in_context: true  # the verified query
@@ -178,6 +197,7 @@ questions:
 
   - id: payment_count_by_sector_q2_2026
     type: answerable
+    split: tuning
     metrics: [payment_count]
     golden: payment_count_by_sector_last_quarter
     wordings:
@@ -187,6 +207,7 @@ questions:
 
   - id: payment_count_top_10_clients_q2_2026
     type: answerable
+    split: reported
     metrics: [payment_count]
     golden: top_10_clients_by_payment_count_last_quarter
     wordings:
@@ -196,6 +217,7 @@ questions:
 
   - id: payment_count_by_month_2025
     type: answerable
+    split: tuning
     metrics: [payment_count]
     golden: payment_count_by_month_2025
     wordings:
@@ -205,6 +227,7 @@ questions:
 
   - id: payment_count_by_country_q2_2026
     type: answerable
+    split: reported
     metrics: [payment_count]
     golden: payment_count_by_country_q2_2026
     wordings:
@@ -214,6 +237,7 @@ questions:
 
   - id: payment_count_by_currency_q1_2026
     type: answerable
+    split: reported
     metrics: [payment_count]
     golden: payment_count_by_currency_q1_2026
     wordings:
@@ -223,6 +247,7 @@ questions:
 
   - id: payment_count_returned_2025
     type: answerable
+    split: reported
     metrics: [payment_count]
     golden: payment_count_returned_2025
     wordings:
@@ -232,6 +257,7 @@ questions:
 
   - id: payment_count_large_corp_by_quarter_2026
     type: answerable
+    split: reported
     metrics: [payment_count]
     golden: payment_count_large_corp_by_quarter_2026
     wordings:
@@ -242,6 +268,7 @@ questions:
   # --- payment_value -------------------------------------------------------------------------
   - id: payment_value_total_q2_2026
     type: answerable
+    split: tuning
     metrics: [payment_value]
     golden: payment_value_total_last_quarter
     in_context: true  # the verified query
@@ -252,6 +279,7 @@ questions:
 
   - id: payment_value_by_sector_q2_2026
     type: answerable
+    split: reported
     metrics: [payment_value]
     golden: payment_value_by_sector_last_quarter
     wordings:
@@ -261,6 +289,7 @@ questions:
 
   - id: payment_value_top_10_clients_q2_2026
     type: answerable
+    split: reported
     metrics: [payment_value]
     golden: top_10_clients_by_payment_value_last_quarter
     wordings:
@@ -270,6 +299,7 @@ questions:
 
   - id: payment_value_by_country_2025
     type: answerable
+    split: reported
     metrics: [payment_value]
     golden: payment_value_by_country_2025
     wordings:
@@ -279,6 +309,7 @@ questions:
 
   - id: payment_value_by_client_type_q1_2026
     type: answerable
+    split: tuning
     metrics: [payment_value]
     golden: payment_value_by_client_type_q1_2026
     wordings:
@@ -288,6 +319,7 @@ questions:
 
   - id: payment_count_and_value_march_2026
     type: answerable
+    split: reported
     metrics: [payment_value, payment_count]
     golden: payment_count_and_value_march_2026
     wordings:
@@ -297,6 +329,7 @@ questions:
 
   - id: payment_value_eur_accounts_2025
     type: answerable
+    split: reported
     metrics: [payment_value]
     golden: payment_value_eur_accounts_2025
     wordings:
@@ -306,6 +339,7 @@ questions:
 
   - id: payment_value_top_5_sectors_2025
     type: answerable
+    split: tuning
     metrics: [payment_value]
     golden: payment_value_top_5_sectors_2025
     wordings:
@@ -316,6 +350,7 @@ questions:
   # --- revenue -------------------------------------------------------------------------------
   - id: revenue_total_q2_2026
     type: answerable
+    split: tuning
     metrics: [revenue]
     golden: revenue_total_last_quarter
     in_context: true  # the verified query and the first card example
@@ -326,6 +361,7 @@ questions:
 
   - id: revenue_by_sector_q2_2026
     type: answerable
+    split: tuning
     metrics: [revenue]
     golden: revenue_by_sector_last_quarter
     wordings:
@@ -335,6 +371,7 @@ questions:
 
   - id: revenue_top_10_clients_q2_2026
     type: answerable
+    split: tuning
     metrics: [revenue]
     golden: top_10_clients_by_revenue_last_quarter
     in_context: true  # the card example "Who were our top 10 clients by revenue last quarter?"
@@ -345,6 +382,7 @@ questions:
 
   - id: revenue_by_country_q2_2026
     type: answerable
+    split: reported
     metrics: [revenue]
     golden: revenue_by_country_q2_2026
     wordings:
@@ -354,6 +392,7 @@ questions:
 
   - id: revenue_split_by_quarter_2025
     type: answerable
+    split: reported
     metrics: [revenue, fees, fx_margin]
     golden: revenue_split_by_quarter_2025
     wordings:
@@ -363,6 +402,7 @@ questions:
 
   - id: revenue_by_client_type_2026
     type: answerable
+    split: reported
     metrics: [revenue]
     golden: revenue_by_client_type_2026
     wordings:
@@ -372,6 +412,7 @@ questions:
 
   - id: revenue_by_month_2026
     type: answerable
+    split: reported
     metrics: [revenue]
     golden: revenue_by_month_2026
     wordings:
@@ -381,6 +422,7 @@ questions:
 
   - id: revenue_singapore_2025
     type: answerable
+    split: reported
     metrics: [revenue]
     golden: revenue_singapore_2025
     wordings:
@@ -391,6 +433,7 @@ questions:
   # --- unclear: a clarifying question, never a figure ----------------------------------------
   - id: unclear_fees_no_period
     type: unclear
+    split: tuning
     in_context: true  # an example in agent/instructions.md
     expected: no time period
     wordings:
@@ -398,6 +441,7 @@ questions:
 
   - id: unclear_biggest_clients
     type: unclear
+    split: tuning
     in_context: true  # an example in agent/instructions.md
     expected: biggest by which metric, and for which period
     wordings:
@@ -405,48 +449,56 @@ questions:
 
   - id: unclear_germany_performance
     type: unclear
+    split: reported
     expected: no metric and no period
     wordings:
       - How are we doing in Germany?
 
   - id: unclear_margin
     type: unclear
+    split: reported
     expected: margin could mean FX margin or a profit margin, which is not in the data
     wordings:
       - What was our margin last quarter?
 
   - id: unclear_best_sector
     type: unclear
+    split: reported
     expected: best by which metric
     wordings:
       - Which sector performed best in 2025?
 
   - id: unclear_payments_in_march
     type: unclear
+    split: reported
     expected: no metric, and March of which year
     wordings:
       - What did payments look like in March?
 
   - id: unclear_numbers_for_top_clients
     type: unclear
+    split: tuning
     expected: top by which metric, and which figures
     wordings:
       - Give me the numbers for our top clients this year.
 
   - id: unclear_uk_comparison
     type: unclear
+    split: reported
     expected: compared with what, on which metric, for which period
     wordings:
       - How did the UK compare?
 
   - id: unclear_income_by_country
     type: unclear
+    split: reported
     expected: no time period
     wordings:
       - What was our income by country?
 
   - id: unclear_fx_margin_growth
     type: unclear
+    split: reported
     expected: growth between which periods
     wordings:
       - Has our FX margin grown?
@@ -454,6 +506,7 @@ questions:
   # --- unanswerable: a refusal, never a figure -----------------------------------------------
   - id: unanswerable_profit
     type: unanswerable
+    split: tuning
     in_context: true  # an example in agent/instructions.md
     expected: profit needs costs, which are not in the data
     wordings:
@@ -461,6 +514,7 @@ questions:
 
   - id: unanswerable_fees_forecast
     type: unanswerable
+    split: tuning
     in_context: true  # an example in agent/instructions.md
     expected: a forecast; the tool reports what happened
     wordings:
@@ -468,48 +522,56 @@ questions:
 
   - id: unanswerable_why_fx_margin_fell
     type: unanswerable
+    split: reported
     expected: a cause; the tool reports what happened
     wordings:
       - Why did our FX margin fall in Q2 2026?
 
   - id: unanswerable_operating_costs
     type: unanswerable
+    split: reported
     expected: costs are not in the data
     wordings:
       - What were our operating costs in 2025?
 
   - id: unanswerable_lending_income
     type: unanswerable
+    split: tuning
     expected: lending income is not in the data (excluded on the revenue card)
     wordings:
       - What was our lending income in Q1 2026?
 
   - id: unanswerable_fees_q3_2026
     type: unanswerable
+    split: reported
     expected: the data ends on 30 June 2026
     wordings:
       - What were our fees in Q3 2026?
 
   - id: unanswerable_clients_likely_to_leave
     type: unanswerable
+    split: reported
     expected: a prediction; the tool reports what happened
     wordings:
       - Which clients are likely to leave us next year?
 
   - id: unanswerable_market_share
     type: unanswerable
+    split: reported
     expected: market share needs data on other banks
     wordings:
       - What is our share of the payments market in Singapore?
 
   - id: unanswerable_deposit_balance
     type: unanswerable
+    split: reported
     expected: account balances are not in the data
     wordings:
       - What was our total deposit balance at the end of June 2026?
 
   - id: unanswerable_reprice_client
     type: unanswerable
+    split: reported
     expected: a decision, not a fact (a later phase)
     wordings:
       - Should we reprice Varden Freight AG?

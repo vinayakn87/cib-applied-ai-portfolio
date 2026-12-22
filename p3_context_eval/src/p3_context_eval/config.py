@@ -18,6 +18,15 @@ class SemanticLayerPaths(BaseModel):
     generated_dir: Path
 
 
+class SplitConfig(BaseModel):
+    """How many questions of each group go to tuning. The rest are reported."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    seed: int
+    tuning: dict[str, int]  # group name: answerable by first metric, the others by type
+
+
 class P3Config(BaseModel):
     """Paths are relative to the repository root."""
 
@@ -27,4 +36,5 @@ class P3Config(BaseModel):
     reference_date: date
     ask_log: Path
     questions_file: Path
+    split: SplitConfig
     semantic_layer: SemanticLayerPaths

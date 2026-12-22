@@ -6,6 +6,17 @@ reference_date: 2026-07-01  # "today" for the demo: last quarter is April to Jun
 ask_log: p3_context_eval/logs/ask.jsonl  # one line per question, not committed
 questions_file: p3_context_eval/questions/questions.yaml
 
+split:  # problem statement section 7; `uv run task p3-split` writes it into questions_file once
+  seed: 20260701
+  tuning:  # tuning questions per group (answerable by first metric); the rest are reported
+    fees: 3
+    fx_margin: 2
+    payment_count: 3
+    payment_value: 3
+    revenue: 3
+    unclear: 3
+    unanswerable: 3
+
 semantic_layer:
   cards_dir: p3_context_eval/semantic_layer/cards
   tables_file: p3_context_eval/semantic_layer/tables.yaml

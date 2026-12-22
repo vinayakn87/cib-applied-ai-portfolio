@@ -40,6 +40,7 @@ test = { cmd = "pytest shared && pytest p3_context_eval && pytest p3_context_eva
 data = { cmd = "python -m shared.generator", help = "Build the synthetic bank (data/synthetic/bank.duckdb)" }
 p3-build = { cmd = "python p3_context_eval/scripts/build_semantic_layer.py", help = "p3: build the semantic model and view" }
 p3-ask = { cmd = "python p3_context_eval/scripts/ask.py", help = "p3: ask one question, in double quotes" }
+p3-split = { cmd = "python -m p3_context_eval.evaluation.split", help = "p3: write the tuning and reported split into the question file, once" }
 p3-eval = { cmd = "python p3_context_eval/scripts/run_eval.py", help = "p3: run the evaluation (placeholder)" }
 p3-ablation = { cmd = "python p3_context_eval/scripts/run_ablation.py", help = "p3: run the ablation (placeholder)" }
 ci = { cmd = "task lint && task test", help = "Lint plus tests; run before calling a step done" }
