@@ -1,7 +1,7 @@
 # ADR 0001: Semantic layer as agent context
 
-- **Status:** Proposed
-- **Date:** 2026-12-16
+- **Status:** Accepted, on the evidence below
+- **Date:** 2026-12-16, result added 2026-12-23
 - **Decided by:** Vinayak
 
 ## Context
@@ -56,10 +56,37 @@ The agent gets its context from a semantic layer, and the LLM writes SQL against
 - One view holds every metric. That suits the few metrics in this demo, but not thousands of them,
   and only metrics that have a value per payment fit in it.
 
+## Evaluation result
+
+The reported run (40 held-out questions, 92 answers per version) compared the semantic views with
+the two baselines. Full figures are in the [results](../../results/reported_comparison.md).
+
+| | Table structure only | Definitions as text | Semantic views |
+|---|---:|---:|---:|
+| Accuracy | 1 of 78 | 75 of 78 | 74 of 78 |
+| Confident wrong figures | 46 | 0 | 1 |
+| Input tokens per question | 1,917 | 5,383 | 2,849 |
+
+Definitions are what make the agent accurate: without them it gave 46 confident wrong figures.
+The semantic views did not make it more accurate than the same definitions written as text. The
+difference of one answer is within the variation between runs.
+
+The decision stands, for reasons other than accuracy:
+
+- **Cost.** The views need about half the input tokens per question, because the joins and
+  currency conversion are not repeated in the context.
+- **Checks.** A query on the view names its metric columns, so code can confirm the definition
+  shown to the user is the one behind the figure. A query on the original tables cannot be checked
+  this way.
+- **One place for each calculation.** A median correct query on the view has 5 lines, against 22 on
+  the original tables. The longer queries repeat the conversion each time, which is where an
+  unnoticed error would come from.
+- **Portability.** The definitions are in an open format that other platforms can read.
+
 ## When to revisit
 
-- The text baseline scores as well as the semantic views. The case would then rest on portability
-  and on definitions that code can run and check, not on accuracy.
+- Repeated runs show the text definitions are more accurate than the semantic views. The extra
+  tokens and longer queries would then be worth paying for.
 - The evaluation finds confident wrong figures caused by wrong filters or periods. The form
   option would then be worth testing.
 - The number of metrics outgrows one view, or one prompt. The definitions would stay. A search step

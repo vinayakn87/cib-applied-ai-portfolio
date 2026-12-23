@@ -278,4 +278,17 @@ check, and the Ossie format lets other platforms read the same definitions.
 
 ## 9. Demo vs production
 
-*To be written.*
+The demo shows the method on a small, clean and synthetic data set. The table lists what a
+production version would need instead. Risks that are already in section 8 are not repeated.
+
+| Area | Demo | Production |
+|---|---|---|
+| Data | A synthetic bank in DuckDB, with clean tables and clear column names | The bank's warehouse, with duplicate and outdated tables that the semantic layer has to choose between |
+| Semantic layer | Knowledge cards and a shared tables file in YAML, turned into one DuckDB view by a script | The semantic layer of the data platform in use. The Ossie model is the exchange format, so other tools read the same definitions |
+| Metrics | Five metrics, all with one value per payment, in one view | Many metrics per subject, including balances and other metrics that are not per payment. A search step picks the few metrics a question needs |
+| Approval of definitions | Each card names an owner and has a status, but approval happens outside the tool | An approval workflow. Only approved metrics are served, and a change to a definition creates a new version |
+| Access to data | The SQL check allows one statement that reads only the tables of its version, on a read-only copy | A database role that can read only the semantic views, with the user's permissions applied to every query |
+| Model | One model, fixed for the whole evaluation | A pinned model version. The evaluation is rerun before any model change |
+| Evaluation | 60 questions written for the demo, each wording asked once | Questions taken from what users actually ask, each asked several times, rerun on every change to a card, the view or the instructions |
+| Answers | Text in a terminal, and a log file | An interface that shows the definition, version, SQL and data date with every figure, and records when a user flags an answer as wrong |
+| Questions the tool cannot answer | A clarifying question or a refusal | The same, plus a hand-off to an analyst with the question and what the tool tried |
