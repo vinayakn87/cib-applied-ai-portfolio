@@ -10,6 +10,7 @@ from pydantic_ai.models.function import FunctionModel
 from p3_context_eval.agent.agent import ask
 from p3_context_eval.agent.context import (
     BANK_TABLES,
+    DICTIONARY_INTRO,
     Version,
     build_context,
     table_context,
@@ -47,16 +48,29 @@ def verified(semantic_model):
 # --- contexts --------------------------------------------------------------------
 
 
-def test_v1_has_the_table_structure_and_nothing_else(semantic_model, small_bank):
+def test_v1_is_the_data_dictionary_without_metrics(semantic_model, small_bank):
     text = build_context(Version.V1, semantic_model, small_bank).text
 
     for table in BANK_TABLES:
         assert f"### bank.main.{table}\n" in text
     assert "- fee_amount DECIMAL(18,2)" in text
+    assert "- client_type = segment: large_corp, mid_market or fi" in text  # column meanings
+    assert "FROM BANK.MAIN.fx_rates" in text  # how usd_rates is built
+    assert "- payments.client_account_id = accounts.account_id" in text  # the joins
     assert "ledger_entries" not in text  # not a table the metrics use
     assert "payments_view" not in text
+    assert "## Metrics" not in text
     for metric in semantic_model.model.metrics:
         assert metric.description not in text
+        assert metric.expression.sql not in text
+
+
+def test_v2_is_v1_plus_the_metrics(semantic_model, small_bank, verified):
+    v1 = build_context(Version.V1, semantic_model, small_bank).text
+    v2 = build_context(Version.V2, semantic_model, small_bank, verified).text
+
+    same_intro = v1.replace(DICTIONARY_INTRO[Version.V1], DICTIONARY_INTRO[Version.V2])
+    assert v2.startswith(same_intro + "\n\n## Metrics\n\n")
 
 
 def test_v2_adds_the_definitions_joins_and_verified_queries(semantic_model, small_bank, verified):
@@ -105,7 +119,7 @@ def test_v3_context_is_unchanged(semantic_model, small_view):
 
 def test_version_labels():
     assert [v.label for v in Version] == [
-        "v1_table_structure",
+        "v1_data_dictionary",
         "v2_definitions_as_text",
         "v3_semantic_view",
     ]
@@ -133,7 +147,7 @@ def test_v3_still_reads_only_the_view(semantic_model):
 # --- ask() with v1 -----------------------------------------------------------------
 
 
-def test_ask_with_v1_sends_the_table_context_and_runs_sql_on_the_bank(semantic_model, small_bank):
+def test_ask_with_v1_sends_the_dictionary_and_runs_sql_on_the_bank(semantic_model, small_bank):
     sent = []
 
     def reply(messages, info):

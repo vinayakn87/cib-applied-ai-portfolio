@@ -1,6 +1,17 @@
-# Problem statement: p3_context_eval
+# Problem statement: Semantic models as context for LLMs that query data
 
-## 1. Business context and problem
+## 1. Problem and use case
+
+LLMs that query data return confident wrong figures when they lack context. Working from tables
+alone, an LLM has to guess what each metric means, how tables join and how values convert. Its SQL
+runs and returns a believable number, so the error is hard to see. This project tests whether a
+governed semantic model, given to the LLM as context, removes those errors, and what it adds over
+the same definitions written as plain text.
+
+The method is shown on one use case, chosen because its metrics are easy to get wrong: finance
+reporting in transaction banking. The rest of this section describes that use case.
+
+### Use case: finance reporting in transaction banking
 
 Finance teams and analysts in transaction banking report fees, FX margin and revenue to
 leadership, mostly monthly and quarterly. The main problem is inconsistency: the same question
@@ -121,8 +132,10 @@ every time.
 
 **Baselines.** The agent with the semantic layer is compared with two others:
 
-1. The same agent with only the table structure. This shows whether definitions help.
-2. The same agent with the table structure and the metric definitions as text in its prompt.
+1. The same agent with a data dictionary: what each column of the tables means, keys,
+   calculated columns, the USD rates and the joins, but no metric definitions. This shows
+   whether metric definitions help beyond a data dictionary.
+2. The same agent with the data dictionary and the metric definitions as text in its prompt.
    This shows whether a semantic layer helps more than a detailed prompt.
 
 **Business.** A demo cannot measure these. A pilot would track:
@@ -210,8 +223,8 @@ the code in this project.
 **What is compared.** Three versions of the same agent, with the same model, instructions and
 question set. Only the context changes:
 
-1. Table structure only.
-2. Table structure plus the metric definitions as text.
+1. Data dictionary only.
+2. Data dictionary plus the metric definitions as text.
 3. Semantic views.
 
 The text in version 2 is produced by code from the same generated semantic model as version 3,
@@ -219,8 +232,11 @@ so it states the same formulas, joins and conversions. Otherwise version 3 could
 was given more information, not because of how the information is provided. Version 2 also gets
 each metric's verified query, rewritten for the original tables: the signed golden query for
 that metric's total last quarter. Those five questions are tuning questions, so no reported
-answer is in any context. Version 1 gets only the names and types of the columns of the five
-tables the metrics use. All three versions get the same instructions.
+answer is in any context. Version 1 gets a data dictionary: the names and types of the columns
+of the five tables the metrics use, and everything in the shared tables file (what each column
+means, keys, calculated columns, the USD rate query and the joins). It gets no metric definitions,
+so version 2 is exactly version 1 plus the metric definitions. All three versions get the same
+instructions.
 
 **Golden queries.** Every answerable question has a golden SQL query with a known output. The
 queries run on the original tables, not on the semantic views, so a mistake in a view shows up as

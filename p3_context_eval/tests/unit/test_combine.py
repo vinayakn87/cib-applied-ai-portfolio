@@ -57,7 +57,7 @@ def test_no_run_gives_none(tmp_path):
 def test_measures_are_side_by_side(runs):
     text = to_markdown(runs, Split.REPORTED)
 
-    assert "| Measure | v1_table_structure | v2_definitions_as_text | v3_semantic_view |" in text
+    assert "| Measure | v1_data_dictionary | v2_definitions_as_text | v3_semantic_view |" in text
     assert (
         "| Accuracy: answers to answerable questions that match the golden output "
         "| 0 of 3 | 2 of 3 | 3 of 3 |"

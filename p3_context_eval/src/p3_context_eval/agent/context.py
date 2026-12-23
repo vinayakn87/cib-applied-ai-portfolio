@@ -1,8 +1,10 @@
 """Turns what the LLM may know into the text it reads: one context per version being compared.
 
-- v1: the structure of the original tables only.
+- v1: a data dictionary of the original tables: their columns and types, plus everything in the
+  shared tables file (what each column means, keys, calculated columns, the USD rates query and
+  the joins). No metric definitions.
 - v2: v1 plus the metric definitions as text, generated from the same semantic model as v3, with
-  the joins and conversions written out for the original tables.
+  one verified query per metric on the original tables.
 - v3: the semantic view. The original tables, joins and formulas are left out: the view already
   covers them, and the LLM should not be tempted to rebuild them.
 """
@@ -29,7 +31,7 @@ class Version(StrEnum):
     def label(self) -> str:
         """The name used in reports and result folders."""
         return {
-            Version.V1: "v1_table_structure",
+            Version.V1: "v1_data_dictionary",
             Version.V2: "v2_definitions_as_text",
             Version.V3: "v3_semantic_view",
         }[self]
@@ -56,7 +58,7 @@ def build_context(
     """The context for one version. v2 needs one verified query per metric, on the bank tables."""
     match version:
         case Version.V1:
-            text = table_context(connection)
+            text = dictionary_context(model, connection, DICTIONARY_INTRO[Version.V1])
         case Version.V2:
             if verified is None or (
                 missing := {m.name for m in model.model.metrics} - set(verified)
@@ -69,6 +71,54 @@ def build_context(
 
 
 # --- v1 -------------------------------------------------------------------------
+
+# The one sentence that differs between v1 and v2's dictionary: v2 goes on to give metric formulas.
+DICTIONARY_INTRO = {
+    Version.V1: "Each name below is a table or a query on the tables above, with what its "
+    "columns mean. None of them can be read directly: write the joins and queries yourself.",
+    Version.V2: "The metric formulas below use these names. Each one is a table or a query on the "
+    "tables above, not something you can read directly.",
+}
+
+
+def dictionary_context(
+    model: SemanticModel, connection: duckdb.DuckDBPyConnection, intro: str
+) -> str:
+    """The data dictionary: the tables, then what is in the shared tables file, then the joins."""
+    ossie = model.model
+    return "\n\n".join(
+        [
+            f"# Data: {ossie.name}\n\n{ossie.description}",
+            table_context(connection),
+            "## How the tables are used",
+            intro,
+            *(_dataset_text(dataset) for dataset in ossie.datasets),
+            "## Joins",
+            "\n".join(
+                "- "
+                + " AND ".join(
+                    f"{r.from_}.{a} = {r.to}.{b}"
+                    for a, b in zip(r.from_columns, r.to_columns, strict=True)
+                )
+                for r in ossie.relationships
+            ),
+        ]
+    )
+
+
+def _dataset_text(dataset: Dataset) -> str:
+    source = dataset.source.strip()
+    where = f"the query\n\n```sql\n{source}\n```" if " " in source else f"`{source}`"
+    lines = [
+        f"### {dataset.name}",
+        f"{dataset.description} Key: {', '.join(dataset.primary_key)}. From {where}",
+    ]
+    for field in dataset.fields:
+        sql = field.expression.sql
+        calculated = f" = {sql}" if sql != field.name else ""
+        about = f": {field.description}" if field.description else ""
+        lines.append(f"- {field.name}{calculated}{about}")
+    return "\n".join(lines)
 
 
 def table_context(connection: duckdb.DuckDBPyConnection) -> str:
@@ -106,44 +156,15 @@ def table_context(connection: duckdb.DuckDBPyConnection) -> str:
 def text_context(
     model: SemanticModel, connection: duckdb.DuckDBPyConnection, verified: Mapping[str, str]
 ) -> str:
-    """v1 plus the semantic model written out as text: datasets, joins and metrics."""
+    """v1's data dictionary plus the metric definitions and their verified queries."""
     ossie = model.model
     return "\n\n".join(
         [
-            f"# Data: {ossie.name}\n\n{ossie.description}",
-            table_context(connection),
-            "## How the tables are used",
-            "The metric formulas below use these names. Each one is a table or a query on the "
-            "tables above, not something you can read directly.",
-            *(_dataset_text(dataset) for dataset in ossie.datasets),
-            "## Joins",
-            "\n".join(
-                "- "
-                + " AND ".join(
-                    f"{r.from_}.{a} = {r.to}.{b}"
-                    for a, b in zip(r.from_columns, r.to_columns, strict=True)
-                )
-                for r in ossie.relationships
-            ),
+            dictionary_context(model, connection, DICTIONARY_INTRO[Version.V2]),
             "## Metrics",
             *(_metric_text_on_tables(metric, verified[metric.name]) for metric in ossie.metrics),
         ]
     )
-
-
-def _dataset_text(dataset: Dataset) -> str:
-    source = dataset.source.strip()
-    where = f"the query\n\n```sql\n{source}\n```" if " " in source else f"`{source}`"
-    lines = [
-        f"### {dataset.name}",
-        f"{dataset.description} Key: {', '.join(dataset.primary_key)}. From {where}",
-    ]
-    for field in dataset.fields:
-        sql = field.expression.sql
-        calculated = f" = {sql}" if sql != field.name else ""
-        about = f": {field.description}" if field.description else ""
-        lines.append(f"- {field.name}{calculated}{about}")
-    return "\n".join(lines)
 
 
 def _metric_text_on_tables(metric: Metric, verified_query: str) -> str:

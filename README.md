@@ -16,12 +16,13 @@ Core ML on public SBA 7(a) loan data.
 
 Agentic workflow on synthetic transaction-banking data from `shared/generator`.
 
-### p3_context_eval: governed metric definitions for a self-serve finance agent
-Finance users get different figures for the same fees, FX margin or revenue question because each
-tool applies its own definition. The same agent was run with three kinds of context on 40
-held-out questions. With only the table structure it gave 46 confident wrong figures in 92
-answers; with governed definitions, as text or as semantic views, it gave at most one and got 74
-or 75 of 78 answers right. The semantic views did not add accuracy over the text, but halved the
+### p3_context_eval: Semantic models as context for LLMs that query data
+LLMs that query data return confident wrong figures when they lack context. This project gives the
+LLM a governed semantic model as context, shown on finance questions about fees, FX margin and
+revenue on a synthetic transaction bank. The same agent was run with three kinds of context on 40
+held-out questions. With a data dictionary it got 13 of 78 answers right and gave 48 confident
+wrong figures in 92 answers; with governed metric definitions, as text or as semantic views, it
+gave at most one and got 74 or 75 of 78 right. The semantic views did not add accuracy over the text, but halved the
 tokens per question and made each query checkable by code. [Details](p3_context_eval/README.md).
 
 ## Setup

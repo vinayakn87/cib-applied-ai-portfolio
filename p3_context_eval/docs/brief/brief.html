@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>P3 brief: governed metric definitions for a self-serve finance agent</title>
+<title>P3 brief: Semantic models as context for LLMs that query data</title>
 <!-- Figures from results/reported_comparison.md and the reported runs' scores.json. -->
 <style>
   @page { size: A4; margin: 13mm 15mm 12mm 15mm; }
@@ -33,14 +33,17 @@
 </head>
 <body>
 
-<h1>Governed metric definitions for a self-serve finance agent</h1>
+<h1>Semantic models as context for LLMs that query data</h1>
 <div class="sub">Vinayak Naik &nbsp;|&nbsp; Portfolio project 3 &nbsp;|&nbsp; Public and synthetic data only</div>
 
 <h2>Problem</h2>
-<p>Finance teams report fees, FX margin and revenue every month. The same question gets different
-figures because each analyst or tool applies its own definition. An LLM writing SQL on raw tables
-guesses the definition and can return a confident wrong figure. <b>What does an agent need to be
-told before its figures can be trusted?</b></p>
+<p><b>LLMs that query data return confident wrong figures when they lack context.</b> Given only
+tables, an LLM guesses what a metric means, how tables join and how values convert. Its SQL runs
+and returns a believable number.</p>
+<p><b>Fix tested:</b> give the LLM a governed semantic model as context, so it queries metrics that
+are defined, owned and tested once, instead of rebuilding them from raw tables.</p>
+<p><b>Use case:</b> fees, FX margin and revenue on a synthetic transaction bank: five tables, many
+currencies, and definitions that differ between analysts in practice.</p>
 
 <h2>Approach</h2>
 <svg width="680" height="150" viewBox="0 0 680 150" role="img"
@@ -98,54 +101,55 @@ told before its figures can be trusted?</b></p>
 </svg>
 
 <h2>Evaluation</h2>
-<p>One agent, one model (Claude Sonnet 4.6 on Amazon Bedrock), three contexts. 40 held-out questions
-(26 answerable in three wordings, 7 unclear, 7 unanswerable), 92 answers per version, scored by
-code against golden queries written on the original tables.</p>
-<div class="key"><b>v1</b> table structure only &nbsp;&nbsp; <b>v2</b> the same definitions written as text, SQL on tables &nbsp;&nbsp; <b>v3</b> semantic view</div>
+<p>One agent, one model (Claude Sonnet 4.6 on Amazon Bedrock), three contexts. 40 held-out questions:
+26 answerable × 3 wordings = 78 answers, plus 7 unclear and 7 unanswerable = 92 answers per version,
+scored by code against golden queries written on the original tables.</p>
+<div class="key"><b>v1</b> data dictionary, no metric definitions &nbsp;&nbsp; <b>v2</b> the same definitions written as text, SQL on tables &nbsp;&nbsp; <b>v3</b> semantic view</div>
 
 <div class="charts">
   <!-- Panel 1: right answers, of 78. Bar scale: 144px = 78. -->
-  <svg width="220" height="96" viewBox="0 0 220 96" role="img" aria-label="Right answers of 78: v1 1, v2 75, v3 74">
-    <text x="0" y="11" font-size="9.5" font-weight="600">Right answers (of 78)</text>
+  <svg width="220" height="96" viewBox="0 0 220 96" role="img" aria-label="Right answers of 78: v1 13, v2 75, v3 74">
+    <text x="0" y="11" font-size="9.5" font-weight="600">Right answers (of 78 answers)</text>
     <text x="0" y="35" font-size="9.5">v1</text><text x="0" y="59" font-size="9.5">v2</text><text x="0" y="83" font-size="9.5">v3</text>
     <line x1="24" y1="20" x2="24" y2="92" stroke="#bbbbbb" stroke-width="1"/>
-    <rect x="24" y="24" width="2" height="14" rx="1" fill="#257de0"/>
+    <rect x="24" y="24" width="24" height="14" rx="3" fill="#257de0"/>
     <rect x="24" y="48" width="138.5" height="14" rx="3" fill="#257de0"/>
     <rect x="24" y="72" width="136.6" height="14" rx="3" fill="#257de0"/>
-    <text x="30" y="35" font-size="9.5" font-weight="600">1</text>
+    <text x="53" y="35" font-size="9.5" font-weight="600">13</text>
     <text x="167" y="59" font-size="9.5" font-weight="600">75</text>
     <text x="165" y="83" font-size="9.5" font-weight="600">74</text>
   </svg>
   <!-- Panel 2: confident wrong figures, of 92. Bar scale: 144px = 92. -->
-  <svg width="220" height="96" viewBox="0 0 220 96" role="img" aria-label="Confident wrong figures of 92: v1 46, v2 0, v3 1">
-    <text x="0" y="11" font-size="9.5" font-weight="600">Confident wrong figures (of 92)</text>
+  <svg width="220" height="96" viewBox="0 0 220 96" role="img" aria-label="Confident wrong figures of 92: v1 48, v2 0, v3 1">
+    <text x="0" y="11" font-size="9.5" font-weight="600">Confident wrong figures (of 92 answers)</text>
     <text x="0" y="35" font-size="9.5">v1</text><text x="0" y="59" font-size="9.5">v2</text><text x="0" y="83" font-size="9.5">v3</text>
     <line x1="24" y1="20" x2="24" y2="92" stroke="#bbbbbb" stroke-width="1"/>
-    <rect x="24" y="24" width="72" height="14" rx="3" fill="#257de0"/>
+    <rect x="24" y="24" width="75.1" height="14" rx="3" fill="#257de0"/>
     <rect x="24" y="72" width="2" height="14" rx="1" fill="#257de0"/>
-    <text x="101" y="35" font-size="9.5" font-weight="600">46</text>
+    <text x="104" y="35" font-size="9.5" font-weight="600">48</text>
     <text x="30" y="59" font-size="9.5" font-weight="600">0</text>
     <text x="30" y="83" font-size="9.5" font-weight="600">1</text>
   </svg>
   <!-- Panel 3: input tokens per question. Bar scale: 144px = 6,000. -->
-  <svg width="220" height="96" viewBox="0 0 220 96" role="img" aria-label="Input tokens per question: v1 1,917, v2 5,383, v3 2,849">
+  <svg width="220" height="96" viewBox="0 0 220 96" role="img" aria-label="Input tokens per question: v1 2,943, v2 5,383, v3 2,849">
     <text x="0" y="11" font-size="9.5" font-weight="600">Input tokens per question</text>
     <text x="0" y="35" font-size="9.5">v1</text><text x="0" y="59" font-size="9.5">v2</text><text x="0" y="83" font-size="9.5">v3</text>
     <line x1="24" y1="20" x2="24" y2="92" stroke="#bbbbbb" stroke-width="1"/>
-    <rect x="24" y="24" width="46" height="14" rx="3" fill="#257de0"/>
+    <rect x="24" y="24" width="70.6" height="14" rx="3" fill="#257de0"/>
     <rect x="24" y="48" width="129.2" height="14" rx="3" fill="#257de0"/>
     <rect x="24" y="72" width="68.4" height="14" rx="3" fill="#257de0"/>
-    <text x="75" y="35" font-size="9.5" font-weight="600">1,917</text>
+    <text x="100" y="35" font-size="9.5" font-weight="600">2,943</text>
     <text x="158" y="59" font-size="9.5" font-weight="600">5,383</text>
     <text x="97" y="83" font-size="9.5" font-weight="600">2,849</text>
   </svg>
 </div>
 
 <ul>
-  <li><b>Definitions drive accuracy.</b> Without them the agent gave 46 confident wrong figures,
-  45 of them from adding up amounts in different currencies.</li>
+  <li><b>A data dictionary is not enough.</b> 13 of 78 right and 48 confident wrong figures. It says
+  what columns hold, not which payments count, what must be converted to USD or what FX margin is.</li>
   <li><b>The view matches the text on accuracy</b> (74 against 75 of 78, within the variation between
-  runs) <b>at about half the input tokens</b>, and its correct queries are 5 lines against 22.</li>
+  runs) <b>at about half the input tokens</b>, about as many as the data dictionary, and its correct
+  queries are 5 lines against 22.</li>
   <li><b>Only the view makes each answer checkable.</b> Code confirms the figure comes from the
   tested metric column it claims. With definitions as text, the LLM rewrites the conversion in every
   query and nothing checks it.</li>

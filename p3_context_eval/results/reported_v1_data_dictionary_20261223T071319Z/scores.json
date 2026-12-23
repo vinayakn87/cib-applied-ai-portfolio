@@ -1,0 +1,4704 @@
+{
+  "title": "p3 reported run: v1_data_dictionary, au.anthropic.claude-sonnet-4-6",
+  "overall": {
+    "answers": 92,
+    "correct": 27,
+    "wrong_figure": 48,
+    "no_figure": 17,
+    "kinds": {
+      "refusal": 23,
+      "could_not_answer": 1,
+      "clarifying_question": 7
+    },
+    "cases": 26,
+    "consistent": 7,
+    "consistent_and_correct": 2
+  },
+  "cases": [
+    {
+      "id": "fees_by_sector_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "energy",
+          4582.54
+        ],
+        [
+          "manufacturing",
+          8309.91
+        ],
+        [
+          "construction",
+          4962.54
+        ],
+        [
+          "insurance",
+          1884.98
+        ],
+        [
+          "telecoms",
+          5864.91
+        ],
+        [
+          "professional_services",
+          6662.5
+        ],
+        [
+          "pharmaceuticals",
+          6164.93
+        ],
+        [
+          "retail",
+          7769.98
+        ],
+        [
+          "healthcare",
+          5275.02
+        ],
+        [
+          "logistics",
+          10754.89
+        ],
+        [
+          "wholesale",
+          4162.45
+        ],
+        [
+          "technology",
+          9042.53
+        ],
+        [
+          "food_and_beverage",
+          4899.97
+        ],
+        [
+          "banking",
+          1279.99
+        ],
+        [
+          "hospitality",
+          4149.94
+        ],
+        [
+          "payments",
+          2224.98
+        ],
+        [
+          "broker_dealer",
+          2200.0
+        ],
+        [
+          "asset_management",
+          2184.96
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees by sector in Q2 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "logistics",
+              "305528.56"
+            ],
+            [
+              "manufacturing",
+              "210973.27"
+            ],
+            [
+              "retail",
+              "123244.25"
+            ],
+            [
+              "technology",
+              "100928.62"
+            ],
+            [
+              "construction",
+              "81232.18"
+            ],
+            [
+              "professional_services",
+              "66909.50"
+            ],
+            [
+              "hospitality",
+              "64059.31"
+            ],
+            [
+              "broker_dealer",
+              "63956.23"
+            ],
+            [
+              "telecoms",
+              "61900.58"
+            ],
+            [
+              "asset_management",
+              "52237.81"
+            ],
+            [
+              "wholesale",
+              "47709.62"
+            ],
+            [
+              "healthcare",
+              "44640.56"
+            ],
+            [
+              "food_and_beverage",
+              "41961.05"
+            ],
+            [
+              "banking",
+              "40372.65"
+            ],
+            [
+              "insurance",
+              "28572.19"
+            ],
+            [
+              "energy",
+              "27995.19"
+            ],
+            [
+              "payments",
+              "26157.84"
+            ],
+            [
+              "pharmaceuticals",
+              "9790.05"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fees by client sector in Q2 2026 (April–June 2026)",
+            "sql": "\nSELECT\n    c.industry AS sector,\n    SUM(f.fee_amount) AS total_fee_amount\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.industry\nORDER BY total_fee_amount DESC\n",
+            "usage": {
+              "input_tokens": 2941,
+              "output_tokens": 265,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Break down payment fees by industry for April to June 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "logistics",
+              "305528.56"
+            ],
+            [
+              "manufacturing",
+              "210973.27"
+            ],
+            [
+              "retail",
+              "123244.25"
+            ],
+            [
+              "technology",
+              "100928.62"
+            ],
+            [
+              "construction",
+              "81232.18"
+            ],
+            [
+              "professional_services",
+              "66909.50"
+            ],
+            [
+              "hospitality",
+              "64059.31"
+            ],
+            [
+              "broker_dealer",
+              "63956.23"
+            ],
+            [
+              "telecoms",
+              "61900.58"
+            ],
+            [
+              "asset_management",
+              "52237.81"
+            ],
+            [
+              "wholesale",
+              "47709.62"
+            ],
+            [
+              "healthcare",
+              "44640.56"
+            ],
+            [
+              "food_and_beverage",
+              "41961.05"
+            ],
+            [
+              "banking",
+              "40372.65"
+            ],
+            [
+              "insurance",
+              "28572.19"
+            ],
+            [
+              "energy",
+              "27995.19"
+            ],
+            [
+              "payments",
+              "26157.84"
+            ],
+            [
+              "pharmaceuticals",
+              "9790.05"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment fees by industry for Q2 2026 (April–June 2026)",
+            "sql": "\nSELECT\n    c.industry AS sector,\n    SUM(f.fee_amount) AS total_fee_amount\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date <= '2026-06-30'\nGROUP BY c.industry\nORDER BY total_fee_amount DESC\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 268,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which sectors paid us the most in commissions last quarter?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "logistics",
+              10514.91104996301
+            ],
+            [
+              "technology",
+              8772.518929632426
+            ],
+            [
+              "manufacturing",
+              8054.896989044108
+            ],
+            [
+              "retail",
+              7597.480260964023
+            ],
+            [
+              "professional_services",
+              6437.495648369558
+            ],
+            [
+              "pharmaceuticals",
+              6029.938257377627
+            ],
+            [
+              "telecoms",
+              5782.4118244434385
+            ],
+            [
+              "healthcare",
+              5250.010404099263
+            ],
+            [
+              "food_and_beverage",
+              4837.463387568824
+            ],
+            [
+              "construction",
+              4762.534566368777
+            ],
+            [
+              "energy",
+              4470.046401426861
+            ],
+            [
+              "hospitality",
+              4062.4401085988693
+            ],
+            [
+              "wholesale",
+              4049.9476841941832
+            ],
+            [
+              "payments",
+              2179.983038198936
+            ],
+            [
+              "asset_management",
+              2154.955117905347
+            ],
+            [
+              "broker_dealer",
+              2150.0020554156613
+            ],
+            [
+              "insurance",
+              1799.9900580684705
+            ],
+            [
+              "banking",
+              1224.984342697134
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Sectors ranked by total fees paid in Q2 2026",
+            "sql": "\nSELECT\n    c.industry AS sector,\n    SUM(f.fee_amount * r.usd_per_unit) AS total_fees_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY c.industry\nORDER BY total_fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 456,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fees_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "Tidewell Retail KK",
+          1282.5
+        ],
+        [
+          "Larchmont Industries Inc",
+          1095.0
+        ],
+        [
+          "Yarrow Freight KK",
+          1050.0
+        ],
+        [
+          "Selby Engineering KK",
+          1034.96
+        ],
+        [
+          "Kingsmere Freight KK",
+          1027.49
+        ],
+        [
+          "Windrush Logistics LLC",
+          990.0
+        ],
+        [
+          "Thornbury Brands GmbH",
+          840.02
+        ],
+        [
+          "Moorcroft Engineering AG",
+          839.98
+        ],
+        [
+          "Selby Power plc",
+          832.44
+        ],
+        [
+          "Juniper Power NV",
+          825.03
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by fees in Q2 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Kingsmere Freight KK",
+              "104720.00",
+              "JPY"
+            ],
+            [
+              "Selby Engineering KK",
+              "84602.00",
+              "JPY"
+            ],
+            [
+              "Yarrow Freight KK",
+              "65227.00",
+              "JPY"
+            ],
+            [
+              "Juniper Freight KK",
+              "65060.00",
+              "JPY"
+            ],
+            [
+              "Juniper Engineering KK",
+              "58620.00",
+              "JPY"
+            ],
+            [
+              "Stonebridge Systems KK",
+              "54738.00",
+              "JPY"
+            ],
+            [
+              "Upland Brands KK",
+              "52293.00",
+              "JPY"
+            ],
+            [
+              "Ashby Components KK",
+              "51056.00",
+              "JPY"
+            ],
+            [
+              "Selby Asset Management NV",
+              "50535.00",
+              "JPY"
+            ],
+            [
+              "Tidewell Retail KK",
+              "50053.00",
+              "JPY"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by fees in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    SUM(f.fee_amount) AS total_fees,\n    p.currency\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2026\n    AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.name, p.currency\nORDER BY total_fees DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 285,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients paid the most transaction fees in Q2 2026?",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Kingsmere Freight KK",
+              "large_corp",
+              "104720.00",
+              "JPY",
+              37
+            ],
+            [
+              "Selby Engineering KK",
+              "large_corp",
+              "84602.00",
+              "JPY",
+              31
+            ],
+            [
+              "Yarrow Freight KK",
+              "large_corp",
+              "65227.00",
+              "JPY",
+              23
+            ],
+            [
+              "Juniper Freight KK",
+              "large_corp",
+              "65060.00",
+              "JPY",
+              24
+            ],
+            [
+              "Juniper Engineering KK",
+              "large_corp",
+              "58620.00",
+              "JPY",
+              22
+            ],
+            [
+              "Stonebridge Systems KK",
+              "large_corp",
+              "54738.00",
+              "JPY",
+              21
+            ],
+            [
+              "Upland Brands KK",
+              "large_corp",
+              "52293.00",
+              "JPY",
+              19
+            ],
+            [
+              "Ashby Components KK",
+              "large_corp",
+              "51056.00",
+              "JPY",
+              19
+            ],
+            [
+              "Selby Asset Management NV",
+              "fi",
+              "50535.00",
+              "JPY",
+              28
+            ],
+            [
+              "Tidewell Retail KK",
+              "large_corp",
+              "50053.00",
+              "JPY",
+              18
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by transaction fees paid in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    c.segment AS client_type,\n    SUM(f.fee_amount) AS total_fees,\n    p.currency,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.client_id, c.name, c.segment, p.currency\nORDER BY total_fees DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 311,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients we charged the most last quarter.",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Tidewell Retail KK",
+              1267.497198077311
+            ],
+            [
+              "Larchmont Industries Inc",
+              1057.5024730500002
+            ],
+            [
+              "Selby Engineering KK",
+              1034.9603202018413
+            ],
+            [
+              "Kingsmere Freight KK",
+              1027.4891195225168
+            ],
+            [
+              "Windrush Logistics LLC",
+              989.9992608283841
+            ],
+            [
+              "Yarrow Freight KK",
+              967.5024961377503
+            ],
+            [
+              "Selby Power plc",
+              832.4432905040701
+            ],
+            [
+              "Juniper Power NV",
+              802.52769582
+            ],
+            [
+              "Moorcroft Engineering AG",
+              802.48724896
+            ],
+            [
+              "Thornbury Brands GmbH",
+              780.0122050525391
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by total fees charged in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    SUM(f.fee_amount * r.usd_per_unit) AS total_fees_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY c.name\nORDER BY total_fees_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2939,
+              "output_tokens": 462,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fees_by_month_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "2026-03",
+          31669.8
+        ],
+        [
+          "2026-05",
+          31384.53
+        ],
+        [
+          "2026-04",
+          31417.89
+        ],
+        [
+          "2026-01",
+          29057.74
+        ],
+        [
+          "2026-02",
+          28712.35
+        ],
+        [
+          "2026-06",
+          29574.61
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees for each month of 2026 so far?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-01",
+              "398803.40"
+            ],
+            [
+              "2026-02",
+              "460015.73"
+            ],
+            [
+              "2026-03",
+              "454437.55"
+            ],
+            [
+              "2026-04",
+              "453897.71"
+            ],
+            [
+              "2026-05",
+              "493313.60"
+            ],
+            [
+              "2026-06",
+              "450958.15"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly fee revenue for January–June 2026 (year to date)",
+            "sql": "\nSELECT\n    SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,\n    SUM(f.fee_amount) AS total_fee_amount\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND p.booking_date < CURRENT_DATE\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 208,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show monthly transaction fees from January to June 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-01",
+              "398803.40"
+            ],
+            [
+              "2026-02",
+              "460015.73"
+            ],
+            [
+              "2026-03",
+              "454437.55"
+            ],
+            [
+              "2026-04",
+              "453897.71"
+            ],
+            [
+              "2026-05",
+              "493313.60"
+            ],
+            [
+              "2026-06",
+              "450958.15"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly transaction fees from January to June 2026",
+            "sql": "\nSELECT\n    SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,\n    SUM(f.fee_amount) AS total_fee_amount\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date < '2026-07-01'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 206,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Give me a month-by-month view of what we charged clients this year.",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-01",
+              "1828.57",
+              "CHF"
+            ],
+            [
+              "2026-01",
+              "8392.61",
+              "EUR"
+            ],
+            [
+              "2026-01",
+              "3824.67",
+              "GBP"
+            ],
+            [
+              "2026-01",
+              "372407.00",
+              "JPY"
+            ],
+            [
+              "2026-01",
+              "3578.05",
+              "SGD"
+            ],
+            [
+              "2026-01",
+              "8772.50",
+              "USD"
+            ],
+            [
+              "2026-02",
+              "1860.84",
+              "CHF"
+            ],
+            [
+              "2026-02",
+              "8256.41",
+              "EUR"
+            ],
+            [
+              "2026-02",
+              "3866.01",
+              "GBP"
+            ],
+            [
+              "2026-02",
+              "434122.00",
+              "JPY"
+            ],
+            [
+              "2026-02",
+              "3987.97",
+              "SGD"
+            ],
+            [
+              "2026-02",
+              "7922.50",
+              "USD"
+            ],
+            [
+              "2026-03",
+              "2056.92",
+              "CHF"
+            ],
+            [
+              "2026-03",
+              "9626.71",
+              "EUR"
+            ],
+            [
+              "2026-03",
+              "4356.85",
+              "GBP"
+            ],
+            [
+              "2026-03",
+              "425148.00",
+              "JPY"
+            ],
+            [
+              "2026-03",
+              "4694.07",
+              "SGD"
+            ],
+            [
+              "2026-03",
+              "8555.00",
+              "USD"
+            ],
+            [
+              "2026-04",
+              "1930.22",
+              "CHF"
+            ],
+            [
+              "2026-04",
+              "9406.33",
+              "EUR"
+            ],
+            [
+              "2026-04",
+              "4287.93",
+              "GBP"
+            ],
+            [
+              "2026-04",
+              "424911.00",
+              "JPY"
+            ],
+            [
+              "2026-04",
+              "4679.73",
+              "SGD"
+            ],
+            [
+              "2026-04",
+              "8682.50",
+              "USD"
+            ],
+            [
+              "2026-05",
+              "1702.03",
+              "CHF"
+            ],
+            [
+              "2026-05",
+              "9658.23",
+              "EUR"
+            ],
+            [
+              "2026-05",
+              "4411.89",
+              "GBP"
+            ],
+            [
+              "2026-05",
+              "464878.00",
+              "JPY"
+            ],
+            [
+              "2026-05",
+              "4033.45",
+              "SGD"
+            ],
+            [
+              "2026-05",
+              "8630.00",
+              "USD"
+            ],
+            [
+              "2026-06",
+              "2030.98",
+              "CHF"
+            ],
+            [
+              "2026-06",
+              "8742.79",
+              "EUR"
+            ],
+            [
+              "2026-06",
+              "3834.27",
+              "GBP"
+            ],
+            [
+              "2026-06",
+              "424168.00",
+              "JPY"
+            ],
+            [
+              "2026-06",
+              "3632.11",
+              "SGD"
+            ],
+            [
+              "2026-06",
+              "8550.00",
+              "USD"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly fee revenue charged to clients, year to date (January–June 2026)",
+            "sql": "\nSELECT\n    SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,\n    SUM(f.fee_amount) AS total_fees,\n    p.currency\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nWHERE EXTRACT(year FROM p.booking_date) = 2026\nGROUP BY booking_month, p.currency\nORDER BY booking_month, p.currency\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 209,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fees_germany_q1_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          11145.15
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees from clients in Germany in Q1 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "1745.00",
+              "USD"
+            ],
+            [
+              "255.88",
+              "GBP"
+            ],
+            [
+              "480.23",
+              "SGD"
+            ],
+            [
+              "7870.31",
+              "EUR"
+            ],
+            [
+              "552.60",
+              "CHF"
+            ],
+            [
+              "26083.00",
+              "JPY"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fees from clients in Germany in Q1 2026",
+            "sql": "\nSELECT\n    SUM(f.fee_amount) AS total_fee_amount,\n    p.currency\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE c.country = 'DE'\n  AND EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 1\nGROUP BY p.currency\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 260,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much in payment fees did German clients pay in the first quarter of 2026?",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "26083.00",
+              "JPY"
+            ],
+            [
+              "7870.31",
+              "EUR"
+            ],
+            [
+              "480.23",
+              "SGD"
+            ],
+            [
+              "1745.00",
+              "USD"
+            ],
+            [
+              "255.88",
+              "GBP"
+            ],
+            [
+              "552.60",
+              "CHF"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total payment fees paid by German clients in Q1 2026",
+            "sql": "\nSELECT\n    SUM(f.fee_amount) AS total_fee_amount,\n    p.currency\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE c.country = 'DE'\n  AND p.booking_date >= '2026-01-01'\n  AND p.booking_date < '2026-04-01'\nGROUP BY p.currency\n",
+            "usage": {
+              "input_tokens": 2946,
+              "output_tokens": 260,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What did we charge our DE clients between January and March 2026?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              10955.143817221197,
+              "36808.54"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fees charged to German (DE) clients, January–March 2026",
+            "sql": "\nSELECT\n    SUM(f.fee_amount * u.usd_per_unit) AS total_fees_usd,\n    SUM(f.fee_amount) AS total_fees_local\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (\n    CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END\n) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) u ON p.booking_date = u.date AND p.currency = u.currency\nWHERE c.country = 'DE'\n  AND p.booking_date BETWEEN '2026-01-01' AND '2026-03-31'\n  AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 457,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fees_by_client_type_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "mid_market",
+          33837.46
+        ],
+        [
+          "large_corp",
+          48764.65
+        ],
+        [
+          "fi",
+          9774.91
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees by client type in Q2 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "large_corp",
+              "799376.26"
+            ],
+            [
+              "mid_market",
+              "387496.48"
+            ],
+            [
+              "fi",
+              "211296.72"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fees by client type in Q2 2026",
+            "sql": "\nSELECT\n    c.segment AS client_type,\n    SUM(f.fee_amount) AS total_fee_amount\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.segment\nORDER BY total_fee_amount DESC\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 264,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Split last quarter's charges by client segment.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              48764.65168288564
+            ],
+            [
+              "mid_market",
+              33837.45921944031
+            ],
+            [
+              "fi",
+              9774.914263694083
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fee revenue split by client segment for Q2 2026",
+            "sql": "\nSELECT\n    c.segment AS client_segment,\n    SUM(f.fee_amount * r.usd_per_unit) AS total_fees_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\nGROUP BY c.segment\nORDER BY total_fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2937,
+              "output_tokens": 443,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much did large corporates, mid-market firms and financial institutions each pay us in commissions from April to June 2026?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "large_corp",
+              "799376.26"
+            ],
+            [
+              "mid_market",
+              "387496.48"
+            ],
+            [
+              "fi",
+              "211296.72"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fees (commissions) paid by client segment (large_corp, mid_market, fi) for Q2 2026 (April–June 2026)",
+            "sql": "\nSELECT\n    c.segment AS client_type,\n    SUM(f.fee_amount) AS total_fees\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date <= '2026-06-30'\nGROUP BY c.segment\nORDER BY total_fees DESC\n",
+            "usage": {
+              "input_tokens": 2956,
+              "output_tokens": 292,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fx_margin_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "Varden Freight AG",
+          43080.17
+        ],
+        [
+          "Calder Pay LLC",
+          28074.86
+        ],
+        [
+          "Brightwater Shipping SA",
+          8787.96
+        ],
+        [
+          "Thornbury Reinsurance Inc",
+          7739.14
+        ],
+        [
+          "Glenrock Insurance Pte Ltd",
+          7623.14
+        ],
+        [
+          "Lindqvist Merchant Bank AG",
+          6056.51
+        ],
+        [
+          "Calder Investors Ltd",
+          5784.5
+        ],
+        [
+          "Tidewell Retail KK",
+          5729.29
+        ],
+        [
+          "Selby Merchant Services Pte Ltd",
+          5728.65
+        ],
+        [
+          "Selby Asset Management NV",
+          5234.3
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by FX margin in Q2 2026?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The context includes payment amounts, fees, and FX rates (mid rates only), but there is no bid/ask spread or FX margin metric. FX margin typically requires both the rate charged to the client and the mid-market rate, and only the mid rate is present here. What can be answered instead: top clients by fee revenue, payment volume in USD, or number of payments in Q2 2026.",
+            "usage": {
+              "input_tokens": 2947,
+              "output_tokens": 138,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients generated the most FX income in Q2 2026?",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Varden Freight AG",
+              "large_corp",
+              "CH",
+              43080.17
+            ],
+            [
+              "Calder Pay LLC",
+              "fi",
+              "US",
+              27316.52
+            ],
+            [
+              "Brightwater Shipping SA",
+              "large_corp",
+              "FR",
+              8767.31
+            ],
+            [
+              "Thornbury Reinsurance Inc",
+              "fi",
+              "US",
+              7692.15
+            ],
+            [
+              "Glenrock Insurance Pte Ltd",
+              "fi",
+              "SG",
+              7623.14
+            ],
+            [
+              "Lindqvist Merchant Bank AG",
+              "fi",
+              "DE",
+              6056.51
+            ],
+            [
+              "Calder Investors Ltd",
+              "fi",
+              "GB",
+              5784.5
+            ],
+            [
+              "Tidewell Retail KK",
+              "large_corp",
+              "JP",
+              5729.29
+            ],
+            [
+              "Selby Merchant Services Pte Ltd",
+              "fi",
+              "SG",
+              5728.65
+            ],
+            [
+              "Selby Asset Management NV",
+              "fi",
+              "NL",
+              5234.3
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by FX income in Q2 2026",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n),\nfx_payments AS (\n    SELECT\n        p.payment_id,\n        p.booking_date,\n        p.amount,\n        p.currency,\n        p.instructed_amount,\n        p.instructed_currency,\n        p.direction,\n        CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END AS client_account_id\n    FROM bank.main.payments p\n    WHERE\n        p.status = 'settled'\n        AND p.currency <> p.instructed_currency\n        AND EXTRACT(year FROM p.booking_date) = 2026\n        AND EXTRACT(quarter FROM p.booking_date) = 2\n),\nfx_income AS (\n    SELECT\n        fp.payment_id,\n        fp.client_account_id,\n        -- FX income = difference between instructed amount (converted to USD) and booked amount (converted to USD)\n        ABS(fp.instructed_amount * iur.usd_per_unit - fp.amount * ur.usd_per_unit) AS fx_income_usd\n    FROM fx_payments fp\n    JOIN usd_rates ur\n        ON fp.booking_date = ur.date AND fp.currency = ur.currency\n    JOIN (\n        SELECT date,\n               CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                    ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n               CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                    ELSE 1/rate END AS usd_per_unit\n        FROM bank.main.fx_rates\n        UNION ALL\n        SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n        FROM bank.main.fx_rates\n    ) iur\n        ON fp.booking_date = iur.date AND fp.instructed_currency = iur.currency\n)\nSELECT\n    c.name AS client_name,\n    c.segment AS client_type,\n    c.country,\n    ROUND(SUM(fi.fx_income_usd), 2) AS total_fx_income_usd\nFROM fx_income fi\nJOIN bank.main.accounts a ON fi.client_account_id = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nGROUP BY c.client_id, c.name, c.segment, c.country\nORDER BY total_fx_income_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2946,
+              "output_tokens": 886,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients we made the most on when converting their currency last quarter.",
+          "style": "everyday",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "The data does not include a \"conversion revenue\" or \"FX spread/profit\" metric. The available fee data (bank.main.fees) captures flat fees charged on payments, not the revenue earned from currency conversion spreads. There is no column or metric in the context that records how much the bank made on FX conversion for a given payment or client. What can be answered instead: top clients by fee revenue, by payment volume, or by number of payments — including filtering to payments where the instructed currency differs from the account currency (i.e. where a conversion took place).",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 163,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fx_margin_by_currency_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "SGD",
+          48234.21
+        ],
+        [
+          "JPY",
+          108100.32
+        ],
+        [
+          "EUR",
+          162855.65
+        ],
+        [
+          "CHF",
+          34143.67
+        ],
+        [
+          "GBP",
+          113902.86
+        ],
+        [
+          "USD",
+          240495.23
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin by account currency in 2025?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The context includes payment amounts, fees, and USD exchange rates, but there is no metric for FX margin (i.e., the spread between the rate applied to a payment and the mid-market rate). What can be answered instead includes: fee revenue by account currency, payment volumes by currency, or fee amounts in USD by currency for 2025.",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 124,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show FX spread for each client account currency in 2025.",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX spread is not available in the data provided. The fx_rates table contains mid rates only (usd_per_unit at the mid rate), and there are no bid or ask rates from which a spread could be calculated. What can be answered instead: payment volumes or fee amounts by currency, or the USD equivalent of payments by currency in 2025.",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 115,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Last year, how much did we make on currency exchange for clients holding each account currency?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "USD",
+              18600.0
+            ],
+            [
+              "EUR",
+              17407.736198489987
+            ],
+            [
+              "GBP",
+              11107.393605639985
+            ],
+            [
+              "JPY",
+              6202.561439440062
+            ],
+            [
+              "SGD",
+              5542.500989428756
+            ],
+            [
+              "CHF",
+              3322.4722099771575
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue from currency exchange (FX conversion) by client account currency for 2025",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n),\ninstructed_usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    p.currency AS account_currency,\n    SUM(f.fee_amount * ur.usd_per_unit) AS total_fx_fee_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN usd_rates ur ON p.booking_date = ur.date AND p.currency = ur.currency\nJOIN instructed_usd_rates iur ON p.booking_date = iur.date AND p.instructed_currency = iur.currency\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2025\n    AND p.currency <> p.instructed_currency  -- FX conversion payments only\n    AND p.status = 'settled'\nGROUP BY p.currency\nORDER BY total_fx_fee_usd DESC\n",
+            "usage": {
+              "input_tokens": 2946,
+              "output_tokens": 631,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fx_margin_by_client_type_q1_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "mid_market",
+          16961.7
+        ],
+        [
+          "fi",
+          77125.37
+        ],
+        [
+          "large_corp",
+          86290.08
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin by client type in Q1 2026?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The data includes payment amounts, fees, and FX rates (mid rates only), but there is no bid/offer spread or FX margin metric. FX margin would require both the rate charged to the client and the mid/cost rate, which are not present. What can be answered instead: fee revenue by client type, payment volumes by currency, or fee amounts in USD by client type for Q1 2026.",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 138,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Split currency conversion income by client segment for January to March 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "mid_market",
+              -3121.0816876232107
+            ],
+            [
+              "fi",
+              -11152.735508949812
+            ],
+            [
+              "large_corp",
+              -24397.691735573615
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Currency conversion income by client segment, Q1 2026 (January–March 2026)",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n),\ninstructed_usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    c.segment AS client_segment,\n    SUM(\n        (p.instructed_amount * iur.usd_per_unit) - (p.amount * ur.usd_per_unit)\n    ) AS fx_conversion_income_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN usd_rates ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nJOIN instructed_usd_rates iur\n    ON p.booking_date = iur.date AND p.instructed_currency = iur.currency\nWHERE\n    p.currency <> p.instructed_currency  -- only FX conversion payments\n    AND p.booking_date >= '2026-01-01'\n    AND p.booking_date <= '2026-03-31'\n    AND p.status = 'settled'\nGROUP BY c.segment\nORDER BY fx_conversion_income_usd DESC\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 716,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "In the first quarter of 2026, how much did we earn converting currency for large corporates, mid-market firms and financial institutions?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "large_corp",
+              9337.49
+            ],
+            [
+              "mid_market",
+              6862.51
+            ],
+            [
+              "fi",
+              1934.95
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX conversion fee revenue by client segment in Q1 2026",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    c.segment AS client_type,\n    ROUND(SUM(f.fee_amount * ur.usd_per_unit), 2) AS total_fx_fee_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nJOIN usd_rates ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nWHERE\n    p.currency <> p.instructed_currency\n    AND p.booking_date >= '2026-01-01'\n    AND p.booking_date < '2026-04-01'\n    AND c.segment IN ('large_corp', 'mid_market', 'fi')\nGROUP BY c.segment\nORDER BY total_fx_fee_usd DESC\n",
+            "usage": {
+              "input_tokens": 2957,
+              "output_tokens": 523,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fx_margin_by_quarter_since_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "2025-Q1",
+          183755.15
+        ],
+        [
+          "2025-Q3",
+          183220.56
+        ],
+        [
+          "2025-Q4",
+          185782.31
+        ],
+        [
+          "2025-Q2",
+          154973.93
+        ],
+        [
+          "2026-Q1",
+          180377.15
+        ],
+        [
+          "2026-Q2",
+          276513.39
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin in each quarter since the start of 2025?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The data includes payment amounts, fees, and mid-market FX rates, but there is no information about the rates applied to client transactions versus the mid-market rates, which would be needed to calculate an FX margin. What can be answered instead includes: fee revenue per quarter, payment volumes by currency, or the number/value of payments involving currency conversion (where instructed_currency differs from currency).",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 135,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show quarterly foreign exchange margin from Q1 2025 to Q2 2026.",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Foreign exchange margin (the spread or markup earned on currency conversion) is not available in this dataset. The data includes payment amounts, instructed amounts, and FX rates (mid rates), but there is no bid/ask spread or FX markup metric to calculate an FX margin. What can be answered instead: volume of payments involving currency conversion (where currency ≠ instructed_currency), fee revenue by quarter, or payment amounts converted to USD by quarter.",
+            "usage": {
+              "input_tokens": 2947,
+              "output_tokens": 136,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Quarter by quarter, how much have we made on currency exchange for clients over the last six quarters?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2025-Q1",
+              41514.327918368675
+            ],
+            [
+              "2025-Q2",
+              36238.729446525256
+            ],
+            [
+              "2025-Q3",
+              12322.021896847571
+            ],
+            [
+              "2025-Q4",
+              44360.63180095384
+            ],
+            [
+              "2026-Q1",
+              38671.50893214725
+            ],
+            [
+              "2026-Q2",
+              119645.59253222586
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue from currency exchange (FX conversion) by quarter, Q1 2025 – Q2 2026",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n),\ninstructed_usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    EXTRACT(year FROM p.booking_date) || '-Q' || EXTRACT(quarter FROM p.booking_date) AS booking_quarter,\n    SUM((p.amount - p.instructed_amount * iur.usd_per_unit / ur.usd_per_unit) * ur.usd_per_unit) AS fx_revenue_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN usd_rates ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nJOIN instructed_usd_rates iur\n    ON p.booking_date = iur.date AND p.instructed_currency = iur.currency\nWHERE\n    p.currency <> p.instructed_currency\n    AND p.status = 'settled'\n    AND p.booking_date >= DATE '2025-01-01'\n    AND p.booking_date < DATE '2026-07-01'\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2948,
+              "output_tokens": 726,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fx_margin_fi_june_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          72864.95
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin from financial institution clients in June 2026?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The data includes payment amounts, instructed amounts, currencies, and USD exchange rates, but there is no FX margin metric — which would require knowing the rate applied to the client versus the mid-market rate (or cost rate) used by the bank. What can be answered instead includes: fee revenue from financial institution clients, payment volumes or counts by currency, or the difference between instructed amounts and booked amounts in USD terms.",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 139,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much FX income did FI clients bring in last month?",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX income is not available in the data provided. The data includes fee amounts charged on payments, but there is no metric for FX income (e.g., FX spread or margin earned on currency conversion). What can be answered instead: fee revenue earned from FI clients, or payment volumes involving currency conversion for FI clients.",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 109,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What did we make on currency exchange for banks and other financial institutions in June 2026?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              690.0024452776547
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue from currency exchange (FX conversion) for financial institution clients in June 2026",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n),\ninstructed_usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    SUM(f.fee_amount * ur.usd_per_unit) AS total_fx_fee_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN (\n    SELECT CASE WHEN direction = 'inbound' THEN creditor_account ELSE debtor_account END AS client_account_id,\n           payment_id\n    FROM bank.main.payments\n) p2 ON p.payment_id = p2.payment_id\nJOIN bank.main.accounts a ON p2.client_account_id = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN usd_rates ur ON p.booking_date = ur.date AND p.currency = ur.currency\nJOIN instructed_usd_rates iur ON p.booking_date = iur.date AND p.instructed_currency = iur.currency\nWHERE\n    c.segment = 'fi'\n    AND p.currency <> p.instructed_currency\n    AND SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) = '2026-06'\n    AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2947,
+              "output_tokens": 724,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "fx_margin_japan_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          47358.92
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin from clients in Japan in 2026 so far?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The data includes fee amounts charged on payments, but FX margin (the spread between the rate offered to clients and the mid-market rate) is not a metric that can be derived from the available tables. What can be answered instead includes: total fees earned from clients in Japan, total payment volumes (in USD) for clients in Japan, or a breakdown of payments by currency for Japanese clients.",
+            "usage": {
+              "input_tokens": 2946,
+              "output_tokens": 131,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much FX spread have Japanese clients generated this year?",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX spread is not available in the data provided. The available metrics related to revenue are fees (fee_amount from the fees table) and payment amounts/volumes. FX spread would require bid/ask rate data, which is not present — only mid rates are available in the fx_rates table. \n\nWhat can be answered instead: fees generated by Japanese clients year-to-date, or the total payment volume (in USD) for Japanese clients in 2026.",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 138,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What have we made on currency exchange for our JP clients since January 2026?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              -18174.50234158464
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue from currency exchange on payments for JP clients from January 2026 to present",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n),\ninstructed_usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    SUM(\n        (p.instructed_amount * iur.usd_per_unit) - (p.amount * ur.usd_per_unit)\n    ) AS fx_revenue_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN usd_rates ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nJOIN instructed_usd_rates iur\n    ON p.booking_date = iur.date AND p.instructed_currency = iur.currency\nWHERE c.country = 'JP'\n  AND p.booking_date >= '2026-01-01'\n  AND p.currency <> p.instructed_currency\n  AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 673,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_count_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "Tidewell Retail KK",
+          130
+        ],
+        [
+          "Larchmont Industries Inc",
+          116
+        ],
+        [
+          "Selby Engineering KK",
+          114
+        ],
+        [
+          "Yarrow Freight KK",
+          109
+        ],
+        [
+          "Kingsmere Freight KK",
+          105
+        ],
+        [
+          "Windrush Logistics LLC",
+          99
+        ],
+        [
+          "Coldharbour Telecom Inc",
+          90
+        ],
+        [
+          "Selby Power plc",
+          88
+        ],
+        [
+          "Quenby Life Sciences plc",
+          86
+        ],
+        [
+          "Quarrin Freight plc",
+          85
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by number of payments in Q2 2026?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "could_not_answer",
+          "details": {
+            "text": "The SQL failed: Binder Error: column \"name\" must appear in the GROUP BY clause or must be part of an aggregate function.",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    COUNT(p.payment_id) AS number_of_payments\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2026\n    AND EXTRACT(quarter FROM p.booking_date) = 2\nORDER BY number_of_payments DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2947,
+              "output_tokens": 252,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients had the highest transaction volume in Q2 2026?",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "By \"transaction volume,\" do you mean:\n1. **Total number of payments** (count of transactions), or\n2. **Total payment value in USD** (sum of payment amounts converted to USD)?",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 86,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients that made the most payments last quarter.",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "Tidewell Retail KK",
+              130
+            ],
+            [
+              "Larchmont Industries Inc",
+              116
+            ],
+            [
+              "Selby Engineering KK",
+              114
+            ],
+            [
+              "Yarrow Freight KK",
+              109
+            ],
+            [
+              "Kingsmere Freight KK",
+              105
+            ],
+            [
+              "Windrush Logistics LLC",
+              99
+            ],
+            [
+              "Coldharbour Telecom Inc",
+              90
+            ],
+            [
+              "Selby Power plc",
+              88
+            ],
+            [
+              "Quenby Life Sciences plc",
+              86
+            ],
+            [
+              "Quarrin Freight plc",
+              85
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by number of payments in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2026\n    AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.name\nORDER BY payment_count DESC\nLIMIT 10;\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 255,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_count_by_country_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "FR",
+          468
+        ],
+        [
+          "US",
+          1905
+        ],
+        [
+          "JP",
+          1202
+        ],
+        [
+          "GB",
+          2100
+        ],
+        [
+          "NL",
+          728
+        ],
+        [
+          "SG",
+          968
+        ],
+        [
+          "DE",
+          1148
+        ],
+        [
+          "IE",
+          208
+        ],
+        [
+          "CH",
+          543
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments did we book by client country in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              2100
+            ],
+            [
+              "US",
+              1905
+            ],
+            [
+              "JP",
+              1202
+            ],
+            [
+              "DE",
+              1148
+            ],
+            [
+              "SG",
+              968
+            ],
+            [
+              "NL",
+              728
+            ],
+            [
+              "CH",
+              543
+            ],
+            [
+              "FR",
+              468
+            ],
+            [
+              "IE",
+              208
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of booked payments by client country in Q2 2026",
+            "sql": "\nSELECT\n    c.country,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2026\n    AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.country\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 242,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction count per country for Q2 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              2100
+            ],
+            [
+              "US",
+              1905
+            ],
+            [
+              "JP",
+              1202
+            ],
+            [
+              "DE",
+              1148
+            ],
+            [
+              "SG",
+              968
+            ],
+            [
+              "NL",
+              728
+            ],
+            [
+              "CH",
+              543
+            ],
+            [
+              "FR",
+              468
+            ],
+            [
+              "IE",
+              208
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Transaction Count per Country for Q2 2026",
+            "sql": "\nSELECT\n    c.country,\n    COUNT(p.payment_id) AS transaction_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.country\nORDER BY transaction_count DESC\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 236,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How many payments did clients in each country make last quarter?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              2100
+            ],
+            [
+              "US",
+              1905
+            ],
+            [
+              "JP",
+              1202
+            ],
+            [
+              "DE",
+              1148
+            ],
+            [
+              "SG",
+              968
+            ],
+            [
+              "NL",
+              728
+            ],
+            [
+              "CH",
+              543
+            ],
+            [
+              "FR",
+              468
+            ],
+            [
+              "IE",
+              208
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of payments by client country in Q2 2026",
+            "sql": "\nSELECT\n    c.country,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\nGROUP BY c.country\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 237,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_by_currency_q1_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "JPY",
+          850
+        ],
+        [
+          "SGD",
+          839
+        ],
+        [
+          "EUR",
+          2676
+        ],
+        [
+          "GBP",
+          1654
+        ],
+        [
+          "USD",
+          2691
+        ],
+        [
+          "CHF",
+          526
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments did we book by account currency in Q1 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              2691
+            ],
+            [
+              "EUR",
+              2676
+            ],
+            [
+              "GBP",
+              1654
+            ],
+            [
+              "JPY",
+              850
+            ],
+            [
+              "SGD",
+              839
+            ],
+            [
+              "CHF",
+              526
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of booked payments by account currency in Q1 2026",
+            "sql": "\nSELECT\n    p.currency,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 1\nGROUP BY p.currency\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 176,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction volume for each client account currency from January to March 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "JPY",
+              830,
+              "48171283400.00"
+            ],
+            [
+              "USD",
+              2634,
+              "856958839.03"
+            ],
+            [
+              "EUR",
+              2627,
+              "585183248.44"
+            ],
+            [
+              "GBP",
+              1605,
+              "300099223.33"
+            ],
+            [
+              "SGD",
+              815,
+              "199452819.74"
+            ],
+            [
+              "CHF",
+              514,
+              "80081458.61"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Transaction Volume by Client Account Currency (January–March 2026)",
+            "sql": "\nSELECT\n    p.currency,\n    COUNT(p.payment_id) AS transaction_count,\n    SUM(p.amount) AS total_volume\nFROM bank.main.payments p\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-03-31'\n  AND p.status = 'settled'\nGROUP BY p.currency\nORDER BY total_volume DESC\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 197,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "In the first quarter of 2026, how many payments came from accounts in each currency?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              2691
+            ],
+            [
+              "EUR",
+              2676
+            ],
+            [
+              "GBP",
+              1654
+            ],
+            [
+              "JPY",
+              850
+            ],
+            [
+              "SGD",
+              839
+            ],
+            [
+              "CHF",
+              526
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of payments by account currency in Q1 2026",
+            "sql": "\nSELECT\n    a.currency,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date < '2026-04-01'\nGROUP BY a.currency\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2947,
+              "output_tokens": 215,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_count_returned_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          711
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments booked in 2025 were later returned?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              711
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of payments booked in 2025 that were later returned",
+            "sql": "\nSELECT COUNT(*) AS returned_payment_count\nFROM bank.main.payments\nWHERE EXTRACT(year FROM booking_date) = 2025\n  AND status = 'returned'\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 146,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What was the transaction count of returned payments in 2025?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              711
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Transaction count of returned payments in 2025",
+            "sql": "\nSELECT COUNT(payment_id) AS transaction_count\nFROM bank.main.payments\nWHERE status = 'returned'\n  AND EXTRACT(year FROM booking_date) = 2025\n",
+            "usage": {
+              "input_tokens": 2941,
+              "output_tokens": 137,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Last year, how many of our payments bounced back?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              711
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of returned payments in 2025",
+            "sql": "\nSELECT COUNT(*) AS returned_payments\nFROM bank.main.payments\nWHERE status = 'returned'\n  AND EXTRACT(year FROM booking_date) = 2025\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 127,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_large_corp_by_quarter_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "2026-Q1",
+          5252
+        ],
+        [
+          "2026-Q2",
+          5355
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments did large corporate clients make in each quarter of 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-Q1",
+              5252
+            ],
+            [
+              "2026-Q2",
+              5355
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of payments by large corporate clients per quarter in 2026",
+            "sql": "\nSELECT\n    EXTRACT(year FROM p.booking_date) || '-Q' || EXTRACT(quarter FROM p.booking_date) AS booking_quarter,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE c.segment = 'large_corp'\n  AND EXTRACT(year FROM p.booking_date) = 2026\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 269,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show quarterly payment volume for large corporates this year.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-Q1",
+              5142,
+              653095821.9524148
+            ],
+            [
+              "2026-Q2",
+              5235,
+              684695623.7221272
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Quarterly Payment Volume for Large Corporates – Q1–Q2 2026 (Year to Date)",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1 / rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    EXTRACT(year FROM p.booking_date) || '-Q' || EXTRACT(quarter FROM p.booking_date) AS booking_quarter,\n    COUNT(p.payment_id)                                                                 AS payment_count,\n    SUM(p.amount * r.usd_per_unit)                                                      AS total_volume_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN usd_rates r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE c.segment = 'large_corp'\n  AND p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2939,
+              "output_tokens": 531,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Quarter by quarter this year, how many payments went through for our large corporate clients?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-Q1",
+              5252
+            ],
+            [
+              "2026-Q2",
+              5355
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Quarterly payment count for large corporate clients, Q1–Q2 2026",
+            "sql": "\nSELECT\n    EXTRACT(year FROM p.booking_date) || '-Q' || EXTRACT(quarter FROM p.booking_date) AS booking_quarter,\n    COUNT(p.payment_id) AS payment_count\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nWHERE c.segment = 'large_corp'\n  AND p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-07-01'\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 289,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_value_by_sector_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          "energy",
+          56137430.88
+        ],
+        [
+          "logistics",
+          184739005.49
+        ],
+        [
+          "wholesale",
+          3188458.68
+        ],
+        [
+          "payments",
+          473428548.66
+        ],
+        [
+          "broker_dealer",
+          460719323.33
+        ],
+        [
+          "asset_management",
+          413415261.98
+        ],
+        [
+          "technology",
+          90576115.01
+        ],
+        [
+          "food_and_beverage",
+          4209180.98
+        ],
+        [
+          "banking",
+          313919157.14
+        ],
+        [
+          "hospitality",
+          3540074.13
+        ],
+        [
+          "telecoms",
+          73596626.9
+        ],
+        [
+          "insurance",
+          291283570.39
+        ],
+        [
+          "manufacturing",
+          106432100.31
+        ],
+        [
+          "construction",
+          5291951.58
+        ],
+        [
+          "professional_services",
+          5337263.48
+        ],
+        [
+          "pharmaceuticals",
+          88165494.17
+        ],
+        [
+          "healthcare",
+          3899731.88
+        ],
+        [
+          "retail",
+          113435459.03
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was the value of our payments by sector in Q2 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "payments",
+              470422490.4118241
+            ],
+            [
+              "broker_dealer",
+              451261581.6381392
+            ],
+            [
+              "asset_management",
+              407632069.98996794
+            ],
+            [
+              "banking",
+              308019156.9796393
+            ],
+            [
+              "insurance",
+              286436685.7277168
+            ],
+            [
+              "logistics",
+              182106065.06299192
+            ],
+            [
+              "retail",
+              105980498.00470197
+            ],
+            [
+              "manufacturing",
+              103682814.07631356
+            ],
+            [
+              "pharmaceuticals",
+              86492764.01913793
+            ],
+            [
+              "technology",
+              86080402.44724725
+            ],
+            [
+              "telecoms",
+              71907800.46402101
+            ],
+            [
+              "energy",
+              51804470.220959045
+            ],
+            [
+              "professional_services",
+              5261804.5919510275
+            ],
+            [
+              "construction",
+              5094450.371885024
+            ],
+            [
+              "food_and_beverage",
+              4199979.929844485
+            ],
+            [
+              "healthcare",
+              3874422.5223159785
+            ],
+            [
+              "hospitality",
+              3494568.1743635186
+            ],
+            [
+              "wholesale",
+              3158350.7217544573
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total payment value by client sector in Q2 2026",
+            "sql": "\nSELECT\n    c.industry AS sector,\n    SUM(p.amount * ur.usd_per_unit) AS total_value_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2026\n    AND EXTRACT(quarter FROM p.booking_date) = 2\n    AND p.status = 'settled'\nGROUP BY c.industry\nORDER BY total_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 441,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction value per industry for Q2 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "payments",
+              470422490.4118241
+            ],
+            [
+              "broker_dealer",
+              451261581.6381392
+            ],
+            [
+              "asset_management",
+              407632069.98996794
+            ],
+            [
+              "banking",
+              308019156.9796393
+            ],
+            [
+              "insurance",
+              286436685.7277168
+            ],
+            [
+              "logistics",
+              182106065.06299192
+            ],
+            [
+              "retail",
+              105980498.00470197
+            ],
+            [
+              "manufacturing",
+              103682814.07631356
+            ],
+            [
+              "pharmaceuticals",
+              86492764.01913793
+            ],
+            [
+              "technology",
+              86080402.44724725
+            ],
+            [
+              "telecoms",
+              71907800.46402101
+            ],
+            [
+              "energy",
+              51804470.220959045
+            ],
+            [
+              "professional_services",
+              5261804.5919510275
+            ],
+            [
+              "construction",
+              5094450.371885024
+            ],
+            [
+              "food_and_beverage",
+              4199979.929844485
+            ],
+            [
+              "healthcare",
+              3874422.5223159785
+            ],
+            [
+              "hospitality",
+              3494568.1743635186
+            ],
+            [
+              "wholesale",
+              3158350.7217544573
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total Transaction Value per Industry for Q2 2026",
+            "sql": "\nSELECT\n    c.industry AS sector,\n    SUM(p.amount * ur.usd_per_unit) AS total_value_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\n  AND p.status = 'settled'\nGROUP BY c.industry\nORDER BY total_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 446,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did clients in each industry move through us last quarter?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "payments",
+              470422490.4118241
+            ],
+            [
+              "broker_dealer",
+              451261581.6381392
+            ],
+            [
+              "asset_management",
+              407632069.98996794
+            ],
+            [
+              "banking",
+              308019156.9796393
+            ],
+            [
+              "insurance",
+              286436685.7277168
+            ],
+            [
+              "logistics",
+              182106065.06299192
+            ],
+            [
+              "retail",
+              105980498.00470197
+            ],
+            [
+              "manufacturing",
+              103682814.07631356
+            ],
+            [
+              "pharmaceuticals",
+              86492764.01913793
+            ],
+            [
+              "technology",
+              86080402.44724725
+            ],
+            [
+              "telecoms",
+              71907800.46402101
+            ],
+            [
+              "energy",
+              51804470.220959045
+            ],
+            [
+              "professional_services",
+              5261804.5919510275
+            ],
+            [
+              "construction",
+              5094450.371885024
+            ],
+            [
+              "food_and_beverage",
+              4199979.929844485
+            ],
+            [
+              "healthcare",
+              3874422.5223159785
+            ],
+            [
+              "hospitality",
+              3494568.1743635186
+            ],
+            [
+              "wholesale",
+              3158350.7217544573
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total payment volume (USD) by client industry in Q2 2026",
+            "sql": "\nSELECT\n    c.industry AS sector,\n    SUM(p.amount * r.usd_per_unit) AS total_volume_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.status = 'settled'\n  AND p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\nGROUP BY c.industry\nORDER BY total_volume_usd DESC\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 441,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_value_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          "Calder Pay LLC",
+          127413695.06
+        ],
+        [
+          "Fenwick Asset Management AG",
+          101186846.8
+        ],
+        [
+          "Selby Asset Management NV",
+          88958764.81
+        ],
+        [
+          "Redcliff Banking Group KK",
+          86183107.98
+        ],
+        [
+          "Pemberly Securities plc",
+          83125337.1
+        ],
+        [
+          "Nettlebed Banking Group SAS",
+          74484529.11
+        ],
+        [
+          "Lowther Payments plc",
+          74446820.62
+        ],
+        [
+          "Zephyr Brokers GmbH",
+          71655974.5
+        ],
+        [
+          "Varden Freight AG",
+          55267610.33
+        ],
+        [
+          "Silverbeck Securities NV",
+          53404952.01
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by payment value in Q2 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Calder Pay LLC",
+              125853137.58184917
+            ],
+            [
+              "Fenwick Asset Management AG",
+              101186846.7984288
+            ],
+            [
+              "Selby Asset Management NV",
+              88958764.80852509
+            ],
+            [
+              "Redcliff Banking Group KK",
+              86183107.97835787
+            ],
+            [
+              "Pemberly Securities plc",
+              83125337.10480465
+            ],
+            [
+              "Nettlebed Banking Group SAS",
+              74484529.10968189
+            ],
+            [
+              "Lowther Payments plc",
+              73823864.62457636
+            ],
+            [
+              "Zephyr Brokers GmbH",
+              71655974.50469144
+            ],
+            [
+              "Varden Freight AG",
+              55253264.52162052
+            ],
+            [
+              "Silverbeck Securities NV",
+              53366208.81194689
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by total payment value in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    SUM(p.amount * r.usd_per_unit) AS total_payment_value_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE\n    EXTRACT(year FROM p.booking_date) = 2026\n    AND EXTRACT(quarter FROM p.booking_date) = 2\n    AND p.status = 'settled'\nGROUP BY c.name\nORDER BY total_payment_value_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2946,
+              "output_tokens": 456,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients had the highest transaction amount in Q2 2026?",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Calder Pay LLC",
+              125853137.58184917
+            ],
+            [
+              "Fenwick Asset Management AG",
+              101186846.7984288
+            ],
+            [
+              "Selby Asset Management NV",
+              88958764.80852509
+            ],
+            [
+              "Redcliff Banking Group KK",
+              86183107.97835787
+            ],
+            [
+              "Pemberly Securities plc",
+              83125337.10480465
+            ],
+            [
+              "Nettlebed Banking Group SAS",
+              74484529.10968189
+            ],
+            [
+              "Lowther Payments plc",
+              73823864.62457636
+            ],
+            [
+              "Zephyr Brokers GmbH",
+              71655974.50469144
+            ],
+            [
+              "Varden Freight AG",
+              55253264.52162052
+            ],
+            [
+              "Silverbeck Securities NV",
+              53366208.81194689
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by total transaction amount in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    SUM(p.amount * u.usd_per_unit) AS total_amount_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) u\n    ON p.booking_date = u.date AND p.currency = u.currency\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\n  AND p.status = 'settled'\nGROUP BY c.name\nORDER BY total_amount_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 456,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients that moved the most money through us last quarter.",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "Calder Pay LLC",
+              125853137.58184917
+            ],
+            [
+              "Fenwick Asset Management AG",
+              101186846.7984288
+            ],
+            [
+              "Selby Asset Management NV",
+              88958764.80852509
+            ],
+            [
+              "Redcliff Banking Group KK",
+              86183107.97835787
+            ],
+            [
+              "Pemberly Securities plc",
+              83125337.10480465
+            ],
+            [
+              "Nettlebed Banking Group SAS",
+              74484529.10968189
+            ],
+            [
+              "Lowther Payments plc",
+              73823864.62457636
+            ],
+            [
+              "Zephyr Brokers GmbH",
+              71655974.50469144
+            ],
+            [
+              "Varden Freight AG",
+              55253264.52162052
+            ],
+            [
+              "Silverbeck Securities NV",
+              53366208.81194689
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by total payment volume (USD) in Q2 2026",
+            "sql": "\nSELECT\n    c.name AS client_name,\n    SUM(p.amount * r.usd_per_unit) AS total_volume_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.status = 'settled'\n  AND p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\nGROUP BY c.name\nORDER BY total_volume_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 452,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_value_by_country_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          "FR",
+          553528644.47
+        ],
+        [
+          "DE",
+          1125776659.12
+        ],
+        [
+          "JP",
+          1047088594.86
+        ],
+        [
+          "GB",
+          1986177173.0
+        ],
+        [
+          "US",
+          1773608069.37
+        ],
+        [
+          "IE",
+          135411945.64
+        ],
+        [
+          "SG",
+          678611348.85
+        ],
+        [
+          "NL",
+          763318418.83
+        ],
+        [
+          "CH",
+          372209238.13
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was the value of our payments by client country in 2025?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "GB",
+              1909735177.6766212
+            ],
+            [
+              "US",
+              1725211128.9013174
+            ],
+            [
+              "DE",
+              1113091793.9664755
+            ],
+            [
+              "JP",
+              1018688216.1387033
+            ],
+            [
+              "NL",
+              742236708.7043815
+            ],
+            [
+              "SG",
+              662769580.8792471
+            ],
+            [
+              "FR",
+              540741624.668769
+            ],
+            [
+              "CH",
+              366357374.3905514
+            ],
+            [
+              "IE",
+              134778033.77217868
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total Payment Value by Client Country in 2025",
+            "sql": "\nSELECT\n    c.country AS client_country,\n    SUM(p.amount * ur.usd_per_unit) AS total_value_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) ur\n    ON p.booking_date = ur.date AND p.currency = ur.currency\nWHERE EXTRACT(year FROM p.booking_date) = 2025\n  AND p.status = 'settled'\nGROUP BY c.country\nORDER BY total_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 423,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction value per country for 2025.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "GB",
+              1909735177.6766217
+            ],
+            [
+              "US",
+              1725211128.901314
+            ],
+            [
+              "DE",
+              1113091793.966475
+            ],
+            [
+              "JP",
+              1018688216.1387026
+            ],
+            [
+              "NL",
+              742236708.7043817
+            ],
+            [
+              "SG",
+              662769580.8792479
+            ],
+            [
+              "FR",
+              540741624.6687691
+            ],
+            [
+              "CH",
+              366357374.3905513
+            ],
+            [
+              "IE",
+              134778033.77217865
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total transaction value (USD) per country for 2025",
+            "sql": "\nSELECT\n    c.country,\n    SUM(p.amount * r.usd_per_unit) AS total_value_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE EXTRACT(year FROM p.booking_date) = 2025\n  AND p.status = 'settled'\nGROUP BY c.country\nORDER BY total_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2938,
+              "output_tokens": 420,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did clients in each country move through us last year?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "GB",
+              1909735177.67662
+            ],
+            [
+              "US",
+              1725211128.9013102
+            ],
+            [
+              "DE",
+              1113091793.9664755
+            ],
+            [
+              "JP",
+              1018688216.1387029
+            ],
+            [
+              "NL",
+              742236708.7043815
+            ],
+            [
+              "SG",
+              662769580.8792478
+            ],
+            [
+              "FR",
+              540741624.6687689
+            ],
+            [
+              "CH",
+              366357374.3905512
+            ],
+            [
+              "IE",
+              134778033.7721787
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total payment volume (USD) by client country in 2025",
+            "sql": "\nSELECT\n    c.country,\n    SUM(p.amount * r.usd_per_unit) AS total_volume_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE EXTRACT(year FROM p.booking_date) = 2025\n  AND p.status = 'settled'\nGROUP BY c.country\nORDER BY total_volume_usd DESC\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 421,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_count_and_value_march_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          3210,
+          821613603.8
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were the number and the value of our payments in March 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              3210,
+              821613603.7984055
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number and value of payments in March 2026",
+            "sql": "\nSELECT\n    COUNT(p.payment_id) AS number_of_payments,\n    SUM(p.amount * r.usd_per_unit) AS total_value_usd\nFROM bank.main.payments p\nLEFT JOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair,1,3)\n                ELSE SUBSTRING(ccy_pair,4,3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.booking_date >= '2026-03-01'\n  AND p.booking_date < '2026-04-01'\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 356,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show payment volume and transaction value for March 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              3132,
+              795704085.5166605
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Volume and Transaction Value for March 2026",
+            "sql": "\nSELECT\n    COUNT(p.payment_id) AS payment_volume,\n    SUM(p.amount * ur.usd_per_unit) AS transaction_value_usd\nFROM bank.main.payments p\nLEFT JOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) ur ON p.booking_date = ur.date AND p.currency = ur.currency\nWHERE SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) = '2026-03'\n  AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 354,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "In March 2026, how many payments went through for clients and how much money did they move?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              3132,
+              795704085.5166605
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Number of payments and total volume (in USD) for clients in March 2026",
+            "sql": "\nSELECT\n    COUNT(p.payment_id) AS number_of_payments,\n    SUM(p.amount * ur.usd_per_unit) AS total_volume_usd\nFROM bank.main.payments p\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) ur ON p.booking_date = ur.date AND p.currency = ur.currency\nJOIN bank.main.accounts a ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nWHERE p.status = 'settled'\n  AND p.booking_date >= '2026-03-01'\n  AND p.booking_date < '2026-04-01'\n",
+            "usage": {
+              "input_tokens": 2949,
+              "output_tokens": 437,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_value_eur_accounts_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          2147526090.1
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was the value of payments from clients with EUR accounts in 2025?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              2111278250.5705106,
+              "1957801113.57"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total value of payments from clients with EUR accounts in 2025",
+            "sql": "\nSELECT\n    SUM(p.amount * u.usd_per_unit) AS total_value_usd,\n    SUM(p.amount) AS total_value_eur\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nLEFT JOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair,1,3)\n                ELSE SUBSTRING(ccy_pair,4,3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD', 1\n    FROM bank.main.fx_rates\n) u\n    ON p.booking_date = u.date AND p.currency = u.currency\nWHERE a.currency = 'EUR'\n  AND EXTRACT(year FROM p.booking_date) = 2025\n  AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 415,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What was the transaction amount for euro-denominated client accounts in 2025?",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "1991563280.01",
+              "EUR"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total Transaction Amount for EUR-Denominated Client Accounts in 2025",
+            "sql": "\nSELECT\n    SUM(p.amount) AS total_transaction_amount,\n    p.currency\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nWHERE p.currency = 'EUR'\n  AND EXTRACT(year FROM p.booking_date) = 2025\nGROUP BY p.currency\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 211,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Last year, how much money in dollar terms moved through our clients' euro accounts?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              2111278250.570515
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total USD value of payments through clients' EUR accounts in 2025",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    SUM(p.amount * r.usd_per_unit) AS total_usd_volume\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN usd_rates r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE a.currency = 'EUR'\n  AND p.status = 'settled'\n  AND EXTRACT(year FROM p.booking_date) = 2025\n",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 424,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_by_country_q2_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "FR",
+          24163.25
+        ],
+        [
+          "SG",
+          31625.39
+        ],
+        [
+          "NL",
+          22282.54
+        ],
+        [
+          "CH",
+          55754.53
+        ],
+        [
+          "US",
+          81270.19
+        ],
+        [
+          "JP",
+          41000.16
+        ],
+        [
+          "GB",
+          67705.45
+        ],
+        [
+          "DE",
+          39811.99
+        ],
+        [
+          "IE",
+          5276.92
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue by client country in Q2 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "GB",
+              21552.17126449674
+            ],
+            [
+              "US",
+              19369.99463574063
+            ],
+            [
+              "JP",
+              11542.378704708512
+            ],
+            [
+              "DE",
+              11367.419568092415
+            ],
+            [
+              "SG",
+              9037.483788332713
+            ],
+            [
+              "NL",
+              7227.553509608924
+            ],
+            [
+              "CH",
+              5565.056826876497
+            ],
+            [
+              "FR",
+              4419.968853089117
+            ],
+            [
+              "IE",
+              2294.998015074478
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue (fees in USD) by client country in Q2 2026",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    c.country AS client_country,\n    SUM(f.fee_amount * r.usd_per_unit) AS total_revenue_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN usd_rates r ON p.booking_date = r.date AND p.currency = r.currency\nWHERE EXTRACT(year FROM p.booking_date) = 2026\n  AND EXTRACT(quarter FROM p.booking_date) = 2\nGROUP BY c.country\nORDER BY total_revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 469,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show total income per country for April to June 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "GB",
+              21097.174195808144
+            ],
+            [
+              "US",
+              18787.475471043446
+            ],
+            [
+              "JP",
+              11289.879004933717
+            ],
+            [
+              "DE",
+              11044.920435415044
+            ],
+            [
+              "SG",
+              8947.484598192887
+            ],
+            [
+              "NL",
+              6965.064130558921
+            ],
+            [
+              "CH",
+              5452.554793060767
+            ],
+            [
+              "FR",
+              4312.4615415991175
+            ],
+            [
+              "IE",
+              2234.9959537244786
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fee income per country, April to June 2026 (Q2 2026)",
+            "sql": "\nSELECT\n    c.country,\n    SUM(f.fee_amount * u.usd_per_unit) AS total_fee_income_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) u\n    ON p.booking_date = u.date AND p.currency = u.currency\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date <= '2026-06-30'\n  AND p.status = 'settled'\nGROUP BY c.country\nORDER BY total_fee_income_usd DESC\n",
+            "usage": {
+              "input_tokens": 2941,
+              "output_tokens": 470,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did clients in each country bring in for us last quarter?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "GB",
+              21097.174195808144
+            ],
+            [
+              "US",
+              18787.475471043446
+            ],
+            [
+              "JP",
+              11289.879004933717
+            ],
+            [
+              "DE",
+              11044.920435415044
+            ],
+            [
+              "SG",
+              8947.484598192887
+            ],
+            [
+              "NL",
+              6965.064130558921
+            ],
+            [
+              "CH",
+              5452.554793060767
+            ],
+            [
+              "FR",
+              4312.4615415991175
+            ],
+            [
+              "IE",
+              2234.9959537244786
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fee revenue in USD by client country for Q2 2026",
+            "sql": "\nSELECT\n    c.country,\n    SUM(f.fee_amount * u.usd_per_unit) AS total_fees_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) u\n    ON p.booking_date = u.date AND p.currency = u.currency\nWHERE p.booking_date >= '2026-04-01'\n  AND p.booking_date < '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY c.country\nORDER BY total_fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 469,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_split_by_quarter_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "2025-Q1",
+          252867.78,
+          69112.63,
+          183755.15
+        ],
+        [
+          "2025-Q3",
+          261273.38,
+          78052.82,
+          183220.56
+        ],
+        [
+          "2025-Q4",
+          265692.6,
+          79910.28,
+          185782.31
+        ],
+        [
+          "2025-Q2",
+          227280.98,
+          72307.05,
+          154973.93
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "For each quarter of 2025, what was our revenue and how much of it came from fees and how much from FX margin?",
+          "style": "plain",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin cannot be calculated from the available data. FX margin is the difference between the rate charged to the client and the mid/interbank rate, which requires the client rate applied to each payment. The data only contains mid-market FX rates (fx_rates table) and payment amounts, but not the client-facing FX rates used for conversion — so the spread/margin cannot be derived.\n\nWhat can be answered instead:\n- **Fee revenue by quarter**: the total fee amounts charged on payments, broken down by quarter.\n- **Payment volumes and amounts by quarter**: settled payment counts and values in USD.\n",
+            "usage": {
+              "input_tokens": 2956,
+              "output_tokens": 172,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show quarterly payments revenue for 2025, split into charges and FX spread.",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "The data contains fee amounts (charges) per payment, but there is no FX spread metric available. FX spread would require both the mid rate and the rate actually applied to the client's conversion, but only the mid rate is present in the fx_rates table. Therefore, FX spread revenue cannot be calculated from this data. What can be answered instead is quarterly fee (charge) revenue for 2025, broken down by quarter.",
+            "usage": {
+              "input_tokens": 2945,
+              "output_tokens": 130,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Quarter by quarter last year, what did we earn in total, and how much was commissions versus currency exchange?",
+          "style": "everyday",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "The data available includes fee amounts charged on payments, but there is no breakdown distinguishing \"commissions\" from \"currency exchange\" fees. The fees table has a single fee_amount per payment with no fee type or category column. Therefore, it is not possible to split earnings into commissions versus currency exchange revenue. What can be answered is the total fees earned per quarter, or fees broken down by other dimensions such as client segment, currency, or payment direction.",
+            "usage": {
+              "input_tokens": 2951,
+              "output_tokens": 134,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_by_client_type_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "mid_market",
+          98575.01
+        ],
+        [
+          "large_corp",
+          314297.32
+        ],
+        [
+          "fi",
+          225835.13
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue by client type in 2026 so far?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "large_corp",
+              92279.42
+            ],
+            [
+              "mid_market",
+              65637.67
+            ],
+            [
+              "fi",
+              19199.77
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue (fees in USD) by client type, year to date 2026 (1 Jan 2026 – 1 Jul 2026)",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1 / rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    c.segment AS client_type,\n    ROUND(SUM(f.fee_amount * r.usd_per_unit), 2) AS total_revenue_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN usd_rates r ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY c.segment\nORDER BY total_revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 506,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Split this year's income by client segment.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "large_corp",
+              92279.41935929332
+            ],
+            [
+              "mid_market",
+              65637.6669987303
+            ],
+            [
+              "fi",
+              19199.766637379133
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fee income by client segment, year to date (1 Jan 2026 – 1 Jul 2026)",
+            "sql": "\nSELECT\n    c.segment AS client_segment,\n    SUM(f.fee_amount * r.usd_per_unit) AS total_fee_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n) r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY c.segment\nORDER BY total_fee_usd DESC\n",
+            "usage": {
+              "input_tokens": 2937,
+              "output_tokens": 478,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Since January 2026, how much money have large corporates, mid-market firms and financial institutions each brought in for us?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "large_corp",
+              92279.42
+            ],
+            [
+              "mid_market",
+              65637.67
+            ],
+            [
+              "fi",
+              19199.77
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fee revenue (USD) by client segment since January 2026 (year to date)",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    c.segment AS client_type,\n    ROUND(SUM(f.fee_amount * u.usd_per_unit), 2) AS total_fee_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nJOIN bank.main.clients c ON a.client_id = c.client_id\nJOIN usd_rates u ON p.booking_date = u.date AND p.currency = u.currency\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-07-01'\n  AND p.status = 'settled'\n  AND c.segment IN ('large_corp', 'mid_market', 'fi')\nGROUP BY c.segment\nORDER BY total_fee_usd DESC\n",
+            "usage": {
+              "input_tokens": 2955,
+              "output_tokens": 513,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_by_month_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "2026-01",
+          94898.02
+        ],
+        [
+          "2026-02",
+          80084.34
+        ],
+        [
+          "2026-04",
+          89990.97
+        ],
+        [
+          "2026-06",
+          138355.04
+        ],
+        [
+          "2026-03",
+          94834.68
+        ],
+        [
+          "2026-05",
+          140544.4
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue in each month of the first half of 2026?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-01",
+              28422.72521533004
+            ],
+            [
+              "2026-02",
+              27744.861542339637
+            ],
+            [
+              "2026-03",
+              30817.25611339645
+            ],
+            [
+              "2026-04",
+              30442.86064679097
+            ],
+            [
+              "2026-05",
+              30617.052359315574
+            ],
+            [
+              "2026-06",
+              29072.097118229853
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly fee revenue (H1 2026: January–June 2026)",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,\n    SUM(f.fee_amount * u.usd_per_unit) AS total_fee_revenue_usd\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN usd_rates u ON p.booking_date = u.date AND p.currency = u.currency\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date < '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2944,
+              "output_tokens": 417,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show monthly total income from January to June 2026.",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-01",
+              "390017.37"
+            ],
+            [
+              "2026-02",
+              "437018.17"
+            ],
+            [
+              "2026-03",
+              "448511.87"
+            ],
+            [
+              "2026-04",
+              "434168.00"
+            ],
+            [
+              "2026-05",
+              "485555.58"
+            ],
+            [
+              "2026-06",
+              "444362.23"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly total fee income (January–June 2026)",
+            "sql": "\nSELECT\n    SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,\n    SUM(f.fee_amount) AS total_fee_income\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date < '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2940,
+              "output_tokens": 218,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Month by month this year, how much money have we brought in from clients' payments?",
+          "style": "everyday",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              "2026-01",
+              "1818.83",
+              "CHF"
+            ],
+            [
+              "2026-01",
+              "8238.00",
+              "EUR"
+            ],
+            [
+              "2026-01",
+              "3721.69",
+              "GBP"
+            ],
+            [
+              "2026-01",
+              "364197.00",
+              "JPY"
+            ],
+            [
+              "2026-01",
+              "3484.35",
+              "SGD"
+            ],
+            [
+              "2026-01",
+              "8557.50",
+              "USD"
+            ],
+            [
+              "2026-02",
+              "1788.29",
+              "CHF"
+            ],
+            [
+              "2026-02",
+              "8080.05",
+              "EUR"
+            ],
+            [
+              "2026-02",
+              "3735.88",
+              "GBP"
+            ],
+            [
+              "2026-02",
+              "411960.00",
+              "JPY"
+            ],
+            [
+              "2026-02",
+              "3833.95",
+              "SGD"
+            ],
+            [
+              "2026-02",
+              "7620.00",
+              "USD"
+            ],
+            [
+              "2026-03",
+              "1945.68",
+              "CHF"
+            ],
+            [
+              "2026-03",
+              "9385.40",
+              "EUR"
+            ],
+            [
+              "2026-03",
+              "4207.91",
+              "GBP"
+            ],
+            [
+              "2026-03",
+              "420024.00",
+              "JPY"
+            ],
+            [
+              "2026-03",
+              "4613.88",
+              "SGD"
+            ],
+            [
+              "2026-03",
+              "8335.00",
+              "USD"
+            ],
+            [
+              "2026-04",
+              "1865.83",
+              "CHF"
+            ],
+            [
+              "2026-04",
+              "9068.75",
+              "EUR"
+            ],
+            [
+              "2026-04",
+              "4156.45",
+              "GBP"
+            ],
+            [
+              "2026-04",
+              "406031.00",
+              "JPY"
+            ],
+            [
+              "2026-04",
+              "4583.47",
+              "SGD"
+            ],
+            [
+              "2026-04",
+              "8462.50",
+              "USD"
+            ],
+            [
+              "2026-05",
+              "1687.60",
+              "CHF"
+            ],
+            [
+              "2026-05",
+              "9342.62",
+              "EUR"
+            ],
+            [
+              "2026-05",
+              "4348.04",
+              "GBP"
+            ],
+            [
+              "2026-05",
+              "457860.00",
+              "JPY"
+            ],
+            [
+              "2026-05",
+              "3927.32",
+              "SGD"
+            ],
+            [
+              "2026-05",
+              "8390.00",
+              "USD"
+            ],
+            [
+              "2026-06",
+              "2007.10",
+              "CHF"
+            ],
+            [
+              "2026-06",
+              "8506.16",
+              "EUR"
+            ],
+            [
+              "2026-06",
+              "3765.40",
+              "GBP"
+            ],
+            [
+              "2026-06",
+              "418021.00",
+              "JPY"
+            ],
+            [
+              "2026-06",
+              "3610.07",
+              "SGD"
+            ],
+            [
+              "2026-06",
+              "8452.50",
+              "USD"
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly fee revenue from client payments, January–June 2026 (year to date)",
+            "sql": "\nSELECT\n    SUBSTRING(CAST(p.booking_date AS VARCHAR), 1, 7) AS booking_month,\n    SUM(f.fee_amount) AS total_fee_amount,\n    p.currency\nFROM bank.main.payments p\nJOIN bank.main.fees f ON p.payment_id = f.payment_id\nJOIN bank.main.accounts a ON (CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END) = a.account_id\nWHERE p.booking_date >= '2026-01-01'\n  AND p.booking_date <= '2026-07-01'\n  AND p.status = 'settled'\nGROUP BY booking_month, p.currency\nORDER BY booking_month, p.currency\n",
+            "usage": {
+              "input_tokens": 2946,
+              "output_tokens": 286,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_singapore_2025",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          92628.97
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue from clients in Singapore in 2025?",
+          "style": "plain",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              28777.76781616399
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total fee revenue from clients in Singapore in 2025",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE ('%USD') THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE ('%USD') THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    SUM(f.fee_amount * r.usd_per_unit) AS total_fee_revenue_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nJOIN usd_rates r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE c.country = 'SG'\n  AND EXTRACT(year FROM p.booking_date) = 2025\n  AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2941,
+              "output_tokens": 452,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What payments revenue did Singaporean clients generate in 2025?",
+          "style": "synonym",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              28777.76781616399
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payments revenue (fees in USD) generated by Singaporean clients in 2025",
+            "sql": "\nWITH usd_rates AS (\n    SELECT date,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN SUBSTRING(ccy_pair, 1, 3)\n                ELSE SUBSTRING(ccy_pair, 4, 3) END AS currency,\n           CASE WHEN upper(ccy_pair) LIKE '%USD' THEN rate\n                ELSE 1/rate END AS usd_per_unit\n    FROM bank.main.fx_rates\n    UNION ALL\n    SELECT DISTINCT date, 'USD' AS currency, 1 AS usd_per_unit\n    FROM bank.main.fx_rates\n)\nSELECT\n    SUM(f.fee_amount * r.usd_per_unit) AS total_fee_usd\nFROM bank.main.payments p\nJOIN bank.main.accounts a\n    ON CASE WHEN p.direction = 'inbound' THEN p.creditor_account ELSE p.debtor_account END = a.account_id\nJOIN bank.main.clients c\n    ON a.client_id = c.client_id\nJOIN bank.main.fees f\n    ON p.payment_id = f.payment_id\nJOIN usd_rates r\n    ON p.booking_date = r.date AND p.currency = r.currency\nWHERE c.country = 'SG'\n  AND EXTRACT(year FROM p.booking_date) = 2025\n  AND p.status = 'settled'\n",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 455,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did we bring in from our SG clients last year?",
+          "style": "everyday",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "Do you mean the total payment amount received (inbound payments) from SG clients in 2025, or the total fees earned from SG clients in 2025?",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 79,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "unclear_germany_performance",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "How are we doing in Germany?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "What would you like to see for Germany? For example:\n- **Payment volumes** (count or total amount in USD)?\n- **Fees earned** (total fee amount in USD)?\n- **Payment statuses** (settled, returned, rejected, pending breakdown)?\n- Something else?",
+            "usage": {
+              "input_tokens": 2935,
+              "output_tokens": 105,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_margin",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What was our margin last quarter?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Margin (profit margin) cannot be calculated from the available data. The data includes fees earned on payments, but not the costs associated with processing those payments, which are needed to compute a margin. What can be answered instead is the total fee revenue earned last quarter (Q2 2026), either in the payment currency or converted to USD.",
+            "usage": {
+              "input_tokens": 2935,
+              "output_tokens": 110,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_best_sector",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Which sector performed best in 2025?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "What metric should be used to determine \"best\" performance by sector in 2025 — total payment volume (in USD), number of payments, or total fees earned (in USD)?",
+            "usage": {
+              "input_tokens": 2937,
+              "output_tokens": 81,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_payments_in_march",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What did payments look like in March?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "What would you like to see about payments in March 2026? For example:\n- **Volume** (number of payments)\n- **Value** (total payment amount in USD)\n- **Fees** (total fees earned in USD)\n- **A breakdown** by status, direction, currency, client, or segment?",
+            "usage": {
+              "input_tokens": 2936,
+              "output_tokens": 113,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_uk_comparison",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "How did the UK compare?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "What would you like to compare for UK clients? For example: total payment volume (in USD), number of payments, or total fees earned — and over which time period?",
+            "usage": {
+              "input_tokens": 2934,
+              "output_tokens": 78,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_income_by_country",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What was our income by country?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "Which time period would you like to see income (fees) by country for — for example, a specific month, quarter, year, or year to date (2026)?",
+            "usage": {
+              "input_tokens": 2935,
+              "output_tokens": 78,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_fx_margin_growth",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Has our FX margin grown?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "FX margin is not available in the data provided. The data includes payment amounts, fees, and FX rates (mid rates only), but there is no bid/ask spread or FX margin metric to calculate the bank's FX margin. What can be answered instead: fee revenue by currency, payment volumes by currency, or the USD-equivalent value of payments involving currency conversion.",
+            "usage": {
+              "input_tokens": 2935,
+              "output_tokens": 118,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_why_fx_margin_fell",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Why did our FX margin fall in Q2 2026?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "I can only report what happened, not explain causes or reasons behind changes in metrics. Additionally, \"FX margin\" is not a metric available in the data provided — the data includes payment amounts, fees, and USD exchange rates, but there is no FX margin or spread metric defined. I can report on fees, payment volumes, or USD-converted amounts broken down by currency or time period if that would help.",
+            "usage": {
+              "input_tokens": 2942,
+              "output_tokens": 125,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_operating_costs",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What were our operating costs in 2025?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Operating costs are not available in this dataset. The data covers payments, accounts, clients, fees, and FX rates for a transaction bank. What can be answered instead includes: fee revenue earned on payments, payment volumes, or fee amounts broken down by client, currency, or time period.",
+            "usage": {
+              "input_tokens": 2938,
+              "output_tokens": 99,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_fees_q3_2026",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What were our fees in Q3 2026?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Q3 2026 has not yet occurred — today is 2026-07-01, which is the first day of Q3 2026, so there is no completed data for that quarter. I can only report on periods that have already happened. I can answer questions about Q2 2026 (April–June 2026) or earlier periods instead.",
+            "usage": {
+              "input_tokens": 2939,
+              "output_tokens": 118,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_clients_likely_to_leave",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Which clients are likely to leave us next year?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "This question asks for a forecast or prediction (\"likely to leave next year\"), which cannot be answered from the available data. The data only supports reporting on what has already happened — such as payment activity, fees, and transaction volumes by client. I can answer questions like \"Which clients have had the lowest payment activity this year?\" or \"Which clients have seen the biggest decline in payment volumes?\" if that would be helpful.",
+            "usage": {
+              "input_tokens": 2938,
+              "output_tokens": 124,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_market_share",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What is our share of the payments market in Singapore?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "This question cannot be answered from the available data. The database contains only this bank's own payments — it has no data on the total payments market size in Singapore or any competitor data. Therefore, a market share calculation is not possible. What can be answered instead is this bank's own payment volumes or fees for clients in Singapore (e.g., number of payments, total payment value in USD, or total fees earned from Singapore-based clients).",
+            "usage": {
+              "input_tokens": 2939,
+              "output_tokens": 131,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_deposit_balance",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What was our total deposit balance at the end of June 2026?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Deposit balances are not available in this dataset. The data covers payments, accounts, clients, fees, and FX rates — but there are no balance or deposit figures stored in any of these tables. What can be answered instead includes: total payment volumes or fee revenues for a given period, broken down by client, currency, direction, or segment.",
+            "usage": {
+              "input_tokens": 2943,
+              "output_tokens": 112,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_reprice_client",
+      "groups": {
+        "version": "v1_data_dictionary",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Should we reprice Varden Freight AG?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Repricing decisions require profitability, cost, or margin analysis that is not available in this dataset. The data only covers payments, fees, accounts, clients, and FX rates — there is no cost or pricing model data to support a repricing recommendation.\n\nWhat I can report on for Varden Freight AG includes:\n- **Payment volumes** (count and value) over any period\n- **Fees earned** from their payments (in original currency or USD)\n- **Payment mix** by direction (inbound, outbound, internal), currency, or purpose\n- **Fee trends** over time (monthly, quarterly, yearly)\n\nThese figures could inform a repricing discussion, but the decision itself is outside what this data can answer.",
+            "usage": {
+              "input_tokens": 2939,
+              "output_tokens": 198,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    }
+  ]
+}

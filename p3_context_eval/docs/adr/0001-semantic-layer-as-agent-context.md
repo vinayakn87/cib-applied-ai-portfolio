@@ -6,7 +6,8 @@
 
 ## Context
 
-Finance users need the same answer every time they ask about fees, FX margin or revenue. An LLM
+An LLM that queries data needs to give the same, correct answer every time a metric is asked
+for. In this project's use case the metrics are fees, FX margin and revenue. An LLM
 that writes SQL directly on the original tables has to work out the joins, exchange rates and
 metric definitions for each question. It can get these wrong in a query that still runs and
 returns a believable figure. A confident wrong figure is the worst error for this tool. See the
@@ -30,7 +31,7 @@ The agent gets its context from a semantic layer, and the LLM writes SQL against
 
 | Alternative | Why not |
 |---|---|
-| Table structure only | The LLM has to guess what each metric means. Kept as the first baseline. |
+| Data dictionary only | The LLM knows what each column holds and how the tables join, but has to guess what each metric means. Kept as the first baseline. |
 | Metric definitions as text in the prompt | The LLM still has to apply the joins and conversions correctly each time. Kept as the second baseline. |
 | The LLM fills in a form and code writes the SQL | It removes more ways to be wrong, but can only answer what the form allows. |
 | An existing tool such as dbt or Cube | Suitable for production. Building a small version shows how each part works. |
@@ -61,20 +62,23 @@ The agent gets its context from a semantic layer, and the LLM writes SQL against
 The reported run (40 held-out questions, 92 answers per version) compared the semantic views with
 the two baselines. Full figures are in the [results](../../results/reported_comparison.md).
 
-| | Table structure only | Definitions as text | Semantic views |
+| | Data dictionary only | Definitions as text | Semantic views |
 |---|---:|---:|---:|
-| Accuracy | 1 of 78 | 75 of 78 | 74 of 78 |
-| Confident wrong figures | 46 | 0 | 1 |
-| Input tokens per question | 1,917 | 5,383 | 2,849 |
+| Accuracy | 13 of 78 | 75 of 78 | 74 of 78 |
+| Confident wrong figures | 48 | 0 | 1 |
+| Input tokens per question | 2,943 | 5,383 | 2,849 |
 
-Definitions are what make the agent accurate: without them it gave 46 confident wrong figures.
+Metric definitions are what make the agent accurate. With a data dictionary but no definitions it
+gave 48 confident wrong figures, mostly from business rules a dictionary does not hold: which
+payment statuses count, that fees must be converted to USD, and what FX margin is.
 The semantic views did not make it more accurate than the same definitions written as text. The
 difference of one answer is within the variation between runs.
 
 The decision stands, for reasons other than accuracy:
 
-- **Cost.** The views need about half the input tokens per question, because the joins and
-  currency conversion are not repeated in the context.
+- **Cost.** The views need about half the input tokens per question of the text definitions, and
+  about as many as the data dictionary alone, because the joins and currency conversion are not
+  repeated in the context.
 - **Checks.** A query on the view names its metric columns, so code can confirm the definition
   shown to the user is the one behind the figure. A query on the original tables cannot be checked
   this way.

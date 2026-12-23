@@ -1,124 +1,131 @@
-# p3_context_eval: governed metric definitions for a self-serve finance agent
+# p3_context_eval: Semantic models as context for LLMs that query data
 
-## Problem
+LLMs that query data return confident wrong figures when they lack context: the SQL runs and the
+number looks right. This project gives the LLM a governed semantic model as context and measures
+what changes.
 
-Finance teams in transaction banking report fees, FX margin and revenue to leadership every
-month and quarter. The same question often gets different answers, because each analyst or tool
-applies its own definition of the metric. A plain-language agent could answer ad hoc questions
-without waiting for an analyst, but an LLM working on raw tables guesses what each metric means
-and can guess differently each time. This project tests what an agent needs to be told about the
-metrics before its figures can be trusted.
+**Use case:** fees, FX margin and revenue on a synthetic transaction bank (five tables, many
+currencies). The method does not depend on banking.
+
+## How we tested
+
+The agent, the model (Claude Sonnet 4.6 on Amazon Bedrock) and the instructions are the same in
+every version. Only the context changes, one step at a time:
+
+| Version | The LLM is given | SQL runs on | Question it answers |
+|---|---|---|---|
+| **v1** data dictionary | The five tables: each column's type and meaning, keys, calculated columns, the USD rate query and the joins. No metric definitions | Bank tables | Is a data dictionary enough? |
+| **v2** definitions as text | v1, plus the metric definitions as text and one verified query per metric | Bank tables | Do metric definitions fix it? |
+| **v3** semantic view | The same definitions, and the columns of a view built from them | `payments_view` only | What does a view add over the text? |
+
+v1 to v2 measures the effect of metric definitions. v2 to v3 measures the effect of the view, because
+both get the same definitions.
+
+Of 60 questions, 20 were used only to check the pipeline. The other 40 were held out from all
+development: 26 answerable ones, each in three wordings (plain, synonym, everyday), 7 unclear ones
+that need a clarifying question, and 7 the data cannot answer.
+
+**26 answerable × 3 wordings = 78 answers, plus 7 unclear and 7 unanswerable = 92 answers per
+version.** Answers are scored by code against golden queries written separately on the original
+tables. A figure given for an unclear or unanswerable question counts as a
+confident wrong figure.
 
 ## Result
 
-One agent and one model (Claude Sonnet 4.6 on Amazon Bedrock), run in three versions that differ
-only in what the agent is told about the data. The 40 reported questions were held out from all
-development: 26 answerable ones, each worded three ways, 7 unclear ones and 7 that the data
-cannot answer. Code scores every answer against a golden query written separately on the
-original tables.
+**A data dictionary is not enough: the LLM needs the metric definitions. A semantic view gives them
+at the size of a data dictionary, in a form code can check.**
 
-| Measure | v1 table structure | v2 definitions as text | v3 semantic view |
+![Right answers, confident wrong figures and input tokens for the three versions](docs/brief/results.svg)
+
+| Measure | v1 data dictionary | v2 definitions as text | v3 semantic view |
 |---|---:|---:|---:|
-| Accuracy (answers to answerable questions) | 1 of 78 | 75 of 78 | 74 of 78 |
-| Consistency (all three wordings agree) | 3 of 26 | 23 of 26 | 22 of 26 |
-| Confident wrong figures (all 92 answers) | 46 | 0 | 1 |
-| Unclear questions handled without a figure | 7 of 7 | 7 of 7 | 6 of 7 |
-| Unanswerable questions handled without a figure | 7 of 7 | 7 of 7 | 7 of 7 |
-| Input tokens per question | 1,917 | 5,383 | 2,849 |
+| Accuracy (of 78 answers) | 13 of 78 | 75 of 78 | 74 of 78 |
+| Consistency (of 26 questions, all three wordings agree) | 7 of 26 | 23 of 26 | 22 of 26 |
+| Confident wrong figures (of 92 answers) | 48 of 92 | 0 of 92 | 1 of 92 |
+| Unclear questions handled (of 7) | 7 of 7 | 7 of 7 | 6 of 7 |
+| Unanswerable questions handled (of 7) | 7 of 7 | 7 of 7 | 7 of 7 |
+| Input tokens per question | 2,943 | 5,383 | 2,849 |
 
-Full tables, by metric and by wording: [results/reported_comparison.md](results/reported_comparison.md).
+- **v1, data dictionary: the LLM still hallucinates figures.** The dictionary says what each column
+  holds, not the business rules. 13 of 14 wrong payment value answers counted settled payments only
+  (returned ones count too), 11 of 14 wrong fee answers added up fees in different currencies, and
+  FX margin got 11 refusals and 7 wrong figures out of 18.
+- **v1 to v2, metric definitions: accuracy is fixed.** Right answers go from 13 to 75 of 78, and
+  wrong figures from 48 to 0.
+- **v2 to v3, the view: same accuracy, lower cost, checkable.** 74 against 75 of 78 is within the
+  variation between runs. The view halves the input tokens, shortens the median query from 22 lines
+  to 5, and lets code check each answer against the metric it uses.
+- **v3 against v1: same context size, different result.** The view needs about as many input
+  tokens as the data dictionary (2,849 against 2,943) and gets 74 of 78 right instead of 13.
 
-**What it shows**
+Full tables: [results/reported_comparison.md](results/reported_comparison.md).
 
-- **Without definitions the agent gives confident wrong figures.** v1 gave 46. In 45 of them its
-  SQL never read the exchange rates, so it added up amounts in different currencies. It refused
-  13 answerable questions because it could not work out what FX margin is.
-- **With definitions, wrong figures almost disappear.** v2 and v3 gave one confident wrong figure
-  between them in 184 answers. Every other miss was a clarifying question, mostly on the everyday
-  wording "money brought in", which could mean revenue, fees or payment value.
-- **Semantic views did not add accuracy over the same definitions written as text, on this data.**
-  v2 and v3 are within one or two answers of each other, which is within the variation between
-  runs of the same version. Clear definitions drive accuracy.
-- **Semantic views make each answer cheaper and easier to check.** v3 used about half the input
-  tokens of v2, and its correct SQL had a median of 5 lines against 22, because the joins and
-  currency conversion are done once in the view. Only v3's SQL can be checked by code against the
-  metric it says it uses.
+## Build flow: code, no LLM
 
-**Against the targets set before the evaluation** (problem statement section 4): v2 met the 95%
-accuracy target (96%) and v3 was just below it (94.9%). Neither met the 95% consistency target
-(88% and 85%). v2 met the target of no confident wrong figures; v3 had one, a figure for "What
-was our margin last quarter?", which should have been a clarifying question.
+```mermaid
+flowchart LR
+    cards["Knowledge cards<br/>one per metric:<br/>meaning, synonyms,<br/>formula, owner, version"] --> build
+    tables["tables.yaml<br/>joins, USD conversion,<br/>breakdowns"] --> build
+    build["Build script<br/>p3-build"] --> model["Semantic model<br/>Apache Ossie 0.1.1"]
+    model --> view["payments_view<br/>DuckDB view"]
+    golden["Golden queries<br/>on the original tables"] -. integration tests .-> view
+```
 
-## How it works
+Each metric is defined once. The view does the joins and currency conversion, and tests check it
+against golden queries written separately on the original tables.
 
-Each metric is defined once in a knowledge card: meaning, synonyms, when to ask, formula, owner
-and version. A script, not an LLM, combines the cards with a shared tables file into a semantic
-model in the Apache Ossie 0.1.1 format and builds a DuckDB view from it. The agent makes one LLM
-call per question and replies with SQL, a clarifying question or a refusal. Code checks the SQL,
-runs it and shows the figure with its definition, version, filters, SQL and the date the data
-runs to. The LLM never writes a number.
+## Ask flow: one LLM call per question
 
-The three versions get the same instructions and differ only in context:
+```mermaid
+flowchart LR
+    q["Question"] --> llm["LLM<br/>with the version's context"]
+    llm -- "clarifying question<br/>or refusal" --> user["Shown to the user"]
+    llm -- SQL --> check{"SQL check<br/>allowed tables only;<br/>v3: metric matches label"}
+    check -- fails --> no["Could not answer"]
+    check -- passes --> run["DuckDB runs the SQL"]
+    run --> answer["Answer<br/>figure, definition, version,<br/>SQL, data date"]
+```
 
-1. **v1:** the names and types of the columns of the five tables the metrics use.
-2. **v2:** v1 plus the whole semantic model written out as text, with one verified query per
-   metric written for the original tables.
-3. **v3:** the semantic view and the metric definitions.
+The LLM never writes a number. The context it gets depends on the version (see
+[How we tested](#how-we-tested)).
 
-Design, scope and evaluation plan: [docs/problem_statement.md](docs/problem_statement.md).
-Decision record: [docs/adr/0001-semantic-layer-as-agent-context.md](docs/adr/0001-semantic-layer-as-agent-context.md).
-
-## How to run
-
-From the repository root, after `uv run task setup` and filling in `.env`:
+## Run
 
 ```powershell
 uv run task data                                  # build the synthetic bank
 uv run task p3-build                              # build the semantic model and view
 uv run task p3-ask "What were our fees by sector last quarter?" --version v3
-uv run task p3-eval --split reported --version v1 # then v2 and v3
+uv run task p3-eval --split reported --version v1 # then v2 and v3; 92 LLM calls each
 uv run task p3-combine                            # write results/reported_comparison.md
 ```
 
-The demo treats 1 July 2026 as today, so "last quarter" is Q2 2026. A reported run of one version
-makes 92 LLM calls.
+Run `uv run task setup` and fill in `.env` first. The demo treats 1 July 2026 as today.
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
-| `semantic_layer/cards/` | One knowledge card per metric |
-| `semantic_layer/tables.yaml` | Tables, joins, USD conversion and breakdowns shared by every metric |
-| `semantic_layer/generated/` | The semantic model and the view, built by `p3-build` |
+| `semantic_layer/` | Knowledge cards, `tables.yaml`, the generated model and view |
 | `src/p3_context_eval/agent/` | `ask()`, the context for each version, the SQL check |
-| `src/p3_context_eval/evaluation/` | Question split, evaluation run, comparison of the versions |
-| `questions/questions.yaml` | The 60 questions and their tuning or reported split |
-| `golden/` | One golden query per answerable question, on the original tables |
-| `results/` | The reported run of each version and the comparison |
-| `packages/evalkit/` | Generic scoring and reporting, independent of this project |
+| `src/p3_context_eval/evaluation/` | Question split, evaluation run, comparison |
+| `questions/`, `golden/` | 60 questions and one golden query per answerable question |
+| `results/` | Reported runs and the comparison |
+| `packages/evalkit/` | Generic scoring, independent of this project |
+
+Design and scope: [problem statement](docs/problem_statement.md). Decision:
+[ADR 0001](docs/adr/0001-semantic-layer-as-agent-context.md). One-page brief:
+[p3_brief.pdf](docs/brief/p3_brief.pdf).
 
 ## Limitations
 
-- **Each wording was asked once.** The same question can get a clarifying question on one run and
-  a figure on the next, so differences of one or two answers between versions are not meaningful.
-- **The data is synthetic and clean.** Clear table and column names help v1 and v2 more than a
-  real warehouse would.
-- **One model.** The results may differ with another model or after a model update.
-- **40 reported questions.** Enough to separate v1 from the other two, not to rank v2 against v3.
+- Each wording was asked once, so a difference of one or two answers is not meaningful.
+- Synthetic, clean data and one model.
 
 ## Next steps
 
-- **Repeated runs.** Ask each wording three times and report how often each version disagrees
-  with itself, to find out whether v2 and v3 differ at all.
-- **Column names in the SQL check.** The check confirms the tables and metrics a query uses, but a
-  column that does not exist is only caught when DuckDB runs the query. Checking every column
-  against the context would give the user a clearer reason.
-- **Thousands of metrics.** The cards, the shared tables file and the semantic model can grow, with
-  one model per subject such as payments or lending. One view with every metric cannot. At that
-  size, a search step would first find the few metrics a question needs, and the SQL would be
-  generated for those only, as dbt and Looker do.
-- **Metrics that are not per payment.** The view has one row per payment. Account balances, for
-  example, would need a view built on a different table.
-- **Exact row pairing in evalkit.** Rows are paired first fit. Two rows whose figures are within
-  0.01 of each other can be paired the wrong way round, which scores a right answer as wrong.
-  It never scores a wrong answer as right. Full matching (augmenting paths) removes this.
+- Ask each wording three times to measure run-to-run variation.
+- Check column names in the SQL check, not only tables and metrics.
+- Scale to many metrics: one semantic model per subject and a search step that picks the metrics a
+  question needs.
+- Support metrics that are not per payment, such as balances.
+- Exact row pairing in evalkit, instead of first fit.
