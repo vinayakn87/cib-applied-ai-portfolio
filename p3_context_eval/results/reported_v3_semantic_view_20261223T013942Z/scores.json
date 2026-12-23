@@ -1,0 +1,4672 @@
+{
+  "title": "p3 reported run: v3_semantic_view, au.anthropic.claude-sonnet-4-6",
+  "overall": {
+    "answers": 92,
+    "correct": 87,
+    "wrong_figure": 1,
+    "no_figure": 4,
+    "kinds": {
+      "clarifying_question": 10,
+      "refusal": 6,
+      "could_not_answer": 1
+    },
+    "cases": 26,
+    "consistent": 22,
+    "consistent_and_correct": 22
+  },
+  "cases": [
+    {
+      "id": "fees_by_sector_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "insurance",
+          1884.98
+        ],
+        [
+          "telecoms",
+          5864.91
+        ],
+        [
+          "professional_services",
+          6662.5
+        ],
+        [
+          "pharmaceuticals",
+          6164.93
+        ],
+        [
+          "retail",
+          7769.98
+        ],
+        [
+          "healthcare",
+          5275.02
+        ],
+        [
+          "logistics",
+          10754.89
+        ],
+        [
+          "wholesale",
+          4162.45
+        ],
+        [
+          "manufacturing",
+          8309.91
+        ],
+        [
+          "construction",
+          4962.54
+        ],
+        [
+          "technology",
+          9042.53
+        ],
+        [
+          "food_and_beverage",
+          4899.97
+        ],
+        [
+          "banking",
+          1279.99
+        ],
+        [
+          "hospitality",
+          4149.94
+        ],
+        [
+          "energy",
+          4582.54
+        ],
+        [
+          "payments",
+          2224.98
+        ],
+        [
+          "broker_dealer",
+          2200.0
+        ],
+        [
+          "asset_management",
+          2184.96
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees by sector in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "logistics",
+              10754.888414126384
+            ],
+            [
+              "technology",
+              9042.52509743243
+            ],
+            [
+              "manufacturing",
+              8309.912411733701
+            ],
+            [
+              "retail",
+              7769.983777561391
+            ],
+            [
+              "professional_services",
+              6662.501777918709
+            ],
+            [
+              "pharmaceuticals",
+              6164.926651857305
+            ],
+            [
+              "telecoms",
+              5864.909512513916
+            ],
+            [
+              "healthcare",
+              5275.015158189264
+            ],
+            [
+              "construction",
+              4962.539591566921
+            ],
+            [
+              "food_and_beverage",
+              4899.969674678825
+            ],
+            [
+              "energy",
+              4582.543958176862
+            ],
+            [
+              "wholesale",
+              4162.452797961363
+            ],
+            [
+              "hospitality",
+              4149.942078608894
+            ],
+            [
+              "payments",
+              2224.984499163199
+            ],
+            [
+              "broker_dealer",
+              2200.0030248365865
+            ],
+            [
+              "asset_management",
+              2184.9550710347257
+            ],
+            [
+              "insurance",
+              1884.98222198077
+            ],
+            [
+              "banking",
+              1279.989446678811
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees by Sector in Q2 2026",
+            "sql": "\nSELECT sector, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY sector\nORDER BY fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2847,
+              "output_tokens": 133,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Break down payment fees by industry for April to June 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "logistics",
+              10754.888414126384
+            ],
+            [
+              "technology",
+              9042.52509743243
+            ],
+            [
+              "manufacturing",
+              8309.912411733701
+            ],
+            [
+              "retail",
+              7769.983777561391
+            ],
+            [
+              "professional_services",
+              6662.501777918709
+            ],
+            [
+              "pharmaceuticals",
+              6164.926651857305
+            ],
+            [
+              "telecoms",
+              5864.909512513916
+            ],
+            [
+              "healthcare",
+              5275.015158189264
+            ],
+            [
+              "construction",
+              4962.539591566921
+            ],
+            [
+              "food_and_beverage",
+              4899.969674678825
+            ],
+            [
+              "energy",
+              4582.543958176862
+            ],
+            [
+              "wholesale",
+              4162.452797961363
+            ],
+            [
+              "hospitality",
+              4149.942078608894
+            ],
+            [
+              "payments",
+              2224.984499163199
+            ],
+            [
+              "broker_dealer",
+              2200.0030248365865
+            ],
+            [
+              "asset_management",
+              2184.9550710347257
+            ],
+            [
+              "insurance",
+              1884.98222198077
+            ],
+            [
+              "banking",
+              1279.989446678811
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment fees by industry for Q2 2026 (April–June 2026)",
+            "sql": "\nSELECT sector, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY sector\nORDER BY fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 140,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which sectors paid us the most in commissions last quarter?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "logistics",
+              10754.888414126384
+            ],
+            [
+              "technology",
+              9042.52509743243
+            ],
+            [
+              "manufacturing",
+              8309.912411733701
+            ],
+            [
+              "retail",
+              7769.983777561391
+            ],
+            [
+              "professional_services",
+              6662.501777918709
+            ],
+            [
+              "pharmaceuticals",
+              6164.926651857305
+            ],
+            [
+              "telecoms",
+              5864.909512513916
+            ],
+            [
+              "healthcare",
+              5275.015158189264
+            ],
+            [
+              "construction",
+              4962.539591566921
+            ],
+            [
+              "food_and_beverage",
+              4899.969674678825
+            ],
+            [
+              "energy",
+              4582.543958176862
+            ],
+            [
+              "wholesale",
+              4162.452797961363
+            ],
+            [
+              "hospitality",
+              4149.942078608894
+            ],
+            [
+              "payments",
+              2224.984499163199
+            ],
+            [
+              "broker_dealer",
+              2200.0030248365865
+            ],
+            [
+              "asset_management",
+              2184.9550710347257
+            ],
+            [
+              "insurance",
+              1884.98222198077
+            ],
+            [
+              "banking",
+              1279.989446678811
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees by sector in Q2 2026 (ranked highest to lowest)",
+            "sql": "\nSELECT sector, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY sector\nORDER BY fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 138,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fees_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "Tidewell Retail KK",
+          1282.5
+        ],
+        [
+          "Larchmont Industries Inc",
+          1095.0
+        ],
+        [
+          "Yarrow Freight KK",
+          1050.0
+        ],
+        [
+          "Selby Engineering KK",
+          1034.96
+        ],
+        [
+          "Kingsmere Freight KK",
+          1027.49
+        ],
+        [
+          "Windrush Logistics LLC",
+          990.0
+        ],
+        [
+          "Thornbury Brands GmbH",
+          840.02
+        ],
+        [
+          "Moorcroft Engineering AG",
+          839.98
+        ],
+        [
+          "Selby Power plc",
+          832.44
+        ],
+        [
+          "Juniper Power NV",
+          825.03
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by fees in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              1282.4971980773114
+            ],
+            [
+              "CL000016",
+              "Larchmont Industries Inc",
+              1095.00247305
+            ],
+            [
+              "CL000307",
+              "Yarrow Freight KK",
+              1049.9977482226413
+            ],
+            [
+              "CL000286",
+              "Selby Engineering KK",
+              1034.9603202018413
+            ],
+            [
+              "CL000315",
+              "Kingsmere Freight KK",
+              1027.4891195225166
+            ],
+            [
+              "CL000056",
+              "Windrush Logistics LLC",
+              989.9992608283841
+            ],
+            [
+              "CL000033",
+              "Thornbury Brands GmbH",
+              840.0157538199144
+            ],
+            [
+              "CL000354",
+              "Moorcroft Engineering AG",
+              839.9826380999998
+            ],
+            [
+              "CL000073",
+              "Selby Power plc",
+              832.4432905040701
+            ],
+            [
+              "CL000114",
+              "Juniper Power NV",
+              825.0261303799999
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by fees in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY fees_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 152,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients paid the most transaction fees in Q2 2026?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              1282.4971980773114
+            ],
+            [
+              "CL000016",
+              "Larchmont Industries Inc",
+              1095.00247305
+            ],
+            [
+              "CL000307",
+              "Yarrow Freight KK",
+              1049.9977482226413
+            ],
+            [
+              "CL000286",
+              "Selby Engineering KK",
+              1034.9603202018413
+            ],
+            [
+              "CL000315",
+              "Kingsmere Freight KK",
+              1027.4891195225166
+            ],
+            [
+              "CL000056",
+              "Windrush Logistics LLC",
+              989.9992608283841
+            ],
+            [
+              "CL000033",
+              "Thornbury Brands GmbH",
+              840.0157538199144
+            ],
+            [
+              "CL000354",
+              "Moorcroft Engineering AG",
+              839.9826380999998
+            ],
+            [
+              "CL000073",
+              "Selby Power plc",
+              832.4432905040701
+            ],
+            [
+              "CL000114",
+              "Juniper Power NV",
+              825.0261303799999
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by transaction fees in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY fees_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 153,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients we charged the most last quarter.",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              1282.4971980773114
+            ],
+            [
+              "CL000016",
+              "Larchmont Industries Inc",
+              1095.00247305
+            ],
+            [
+              "CL000307",
+              "Yarrow Freight KK",
+              1049.9977482226413
+            ],
+            [
+              "CL000286",
+              "Selby Engineering KK",
+              1034.9603202018413
+            ],
+            [
+              "CL000315",
+              "Kingsmere Freight KK",
+              1027.4891195225166
+            ],
+            [
+              "CL000056",
+              "Windrush Logistics LLC",
+              989.9992608283841
+            ],
+            [
+              "CL000033",
+              "Thornbury Brands GmbH",
+              840.0157538199144
+            ],
+            [
+              "CL000354",
+              "Moorcroft Engineering AG",
+              839.9826380999998
+            ],
+            [
+              "CL000073",
+              "Selby Power plc",
+              832.4432905040701
+            ],
+            [
+              "CL000114",
+              "Juniper Power NV",
+              825.0261303799999
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by fees charged in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY fees_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2845,
+              "output_tokens": 153,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fees_by_month_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "2026-03",
+          31669.8
+        ],
+        [
+          "2026-05",
+          31384.53
+        ],
+        [
+          "2026-06",
+          29574.61
+        ],
+        [
+          "2026-04",
+          31417.89
+        ],
+        [
+          "2026-01",
+          29057.74
+        ],
+        [
+          "2026-02",
+          28712.35
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees for each month of 2026 so far?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-01",
+              29057.73714054634
+            ],
+            [
+              "2026-02",
+              28712.34917164004
+            ],
+            [
+              "2026-03",
+              31669.797304592375
+            ],
+            [
+              "2026-04",
+              31417.888280717536
+            ],
+            [
+              "2026-05",
+              31384.531657257547
+            ],
+            [
+              "2026-06",
+              29574.605228044893
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly fees for year-to-date 2026 (January–June 2026)",
+            "sql": "\nSELECT booking_month, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_year = 2026\n  AND booking_date <= '2026-07-01'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 154,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show monthly transaction fees from January to June 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-01",
+              29057.737140546247
+            ],
+            [
+              "2026-02",
+              28712.34917163994
+            ],
+            [
+              "2026-03",
+              31669.7973045924
+            ],
+            [
+              "2026-04",
+              31417.888280717394
+            ],
+            [
+              "2026-05",
+              31384.531657257558
+            ],
+            [
+              "2026-06",
+              29574.605228044962
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly Transaction Fees from January to June 2026",
+            "sql": "\nSELECT booking_month, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_month BETWEEN '2026-01' AND '2026-06'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 142,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Give me a month-by-month view of what we charged clients this year.",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-01",
+              29057.73714054634
+            ],
+            [
+              "2026-02",
+              28712.34917164004
+            ],
+            [
+              "2026-03",
+              31669.797304592375
+            ],
+            [
+              "2026-04",
+              31417.888280717536
+            ],
+            [
+              "2026-05",
+              31384.531657257547
+            ],
+            [
+              "2026-06",
+              29574.605228044893
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly transaction fees charged to clients, year to date (January–June 2026)",
+            "sql": "\nSELECT booking_month, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_year = 2026\n  AND booking_date <= '2026-07-01'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 152,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fees_germany_q1_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          11145.15
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees from clients in Germany in Q1 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              11145.147291843427
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees from clients in Germany in Q1 2026",
+            "sql": "SELECT SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nAND country = 'DE'",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 126,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much in payment fees did German clients pay in the first quarter of 2026?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              11145.147291843427
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment fees from German clients in Q1 2026",
+            "sql": "\nSELECT SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\n  AND country = 'DE'\n",
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 128,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What did we charge our DE clients between January and March 2026?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              11145.147291843427
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees charged to DE (Germany) clients, Q1 2026 (January–March 2026)",
+            "sql": "\nSELECT SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\n  AND country = 'DE'\n",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 140,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fees_by_client_type_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fees"
+      },
+      "expected": [
+        [
+          "large_corp",
+          48764.65
+        ],
+        [
+          "mid_market",
+          33837.46
+        ],
+        [
+          "fi",
+          9774.91
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were our fees by client type in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              48764.65168288554
+            ],
+            [
+              "mid_market",
+              33837.45921944037
+            ],
+            [
+              "fi",
+              9774.914263694085
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees by Client Type in Q2 2026",
+            "sql": "\nSELECT client_type, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_type\nORDER BY fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 137,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Split last quarter's charges by client segment.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              48764.65168288554
+            ],
+            [
+              "mid_market",
+              33837.45921944037
+            ],
+            [
+              "fi",
+              9774.914263694085
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees by client segment in Q2 2026",
+            "sql": "\nSELECT client_type, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_type\nORDER BY fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2843,
+              "output_tokens": 137,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much did large corporates, mid-market firms and financial institutions each pay us in commissions from April to June 2026?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              48764.65168288554
+            ],
+            [
+              "mid_market",
+              33837.45921944037
+            ],
+            [
+              "fi",
+              9774.914263694085
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Fees by client type (large_corp, mid_market, fi) for Q2 2026 (April–June 2026)",
+            "sql": "\nSELECT client_type, SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_type\nORDER BY fees_usd DESC\n",
+            "usage": {
+              "input_tokens": 2862,
+              "output_tokens": 156,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fx_margin_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "Varden Freight AG",
+          43080.17
+        ],
+        [
+          "Calder Pay LLC",
+          28074.86
+        ],
+        [
+          "Brightwater Shipping SA",
+          8787.96
+        ],
+        [
+          "Thornbury Reinsurance Inc",
+          7739.14
+        ],
+        [
+          "Glenrock Insurance Pte Ltd",
+          7623.14
+        ],
+        [
+          "Lindqvist Merchant Bank AG",
+          6056.51
+        ],
+        [
+          "Calder Investors Ltd",
+          5784.5
+        ],
+        [
+          "Tidewell Retail KK",
+          5729.29
+        ],
+        [
+          "Selby Merchant Services Pte Ltd",
+          5728.65
+        ],
+        [
+          "Selby Asset Management NV",
+          5234.3
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by FX margin in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000448",
+              "Varden Freight AG",
+              43080.16590725282
+            ],
+            [
+              "CL000482",
+              "Calder Pay LLC",
+              28074.864307563177
+            ],
+            [
+              "CL000023",
+              "Brightwater Shipping SA",
+              8787.955114622802
+            ],
+            [
+              "CL000190",
+              "Thornbury Reinsurance Inc",
+              7739.1380778121675
+            ],
+            [
+              "CL000193",
+              "Glenrock Insurance Pte Ltd",
+              7623.135396161706
+            ],
+            [
+              "CL000318",
+              "Lindqvist Merchant Bank AG",
+              6056.511321470505
+            ],
+            [
+              "CL000326",
+              "Calder Investors Ltd",
+              5784.497682449464
+            ],
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              5729.287641308104
+            ],
+            [
+              "CL000039",
+              "Selby Merchant Services Pte Ltd",
+              5728.645405327843
+            ],
+            [
+              "CL000435",
+              "Selby Asset Management NV",
+              5234.302184354619
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by FX margin in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY fx_margin_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2853,
+              "output_tokens": 162,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients generated the most FX income in Q2 2026?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000448",
+              "Varden Freight AG",
+              43080.16590725282
+            ],
+            [
+              "CL000482",
+              "Calder Pay LLC",
+              28074.864307563177
+            ],
+            [
+              "CL000023",
+              "Brightwater Shipping SA",
+              8787.955114622802
+            ],
+            [
+              "CL000190",
+              "Thornbury Reinsurance Inc",
+              7739.1380778121675
+            ],
+            [
+              "CL000193",
+              "Glenrock Insurance Pte Ltd",
+              7623.135396161706
+            ],
+            [
+              "CL000318",
+              "Lindqvist Merchant Bank AG",
+              6056.511321470505
+            ],
+            [
+              "CL000326",
+              "Calder Investors Ltd",
+              5784.497682449464
+            ],
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              5729.287641308104
+            ],
+            [
+              "CL000039",
+              "Selby Merchant Services Pte Ltd",
+              5728.645405327843
+            ],
+            [
+              "CL000435",
+              "Selby Asset Management NV",
+              5234.302184354619
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by FX margin in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY fx_margin_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 162,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients we made the most on when converting their currency last quarter.",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000448",
+              "Varden Freight AG",
+              43080.16590725282
+            ],
+            [
+              "CL000482",
+              "Calder Pay LLC",
+              28074.864307563177
+            ],
+            [
+              "CL000023",
+              "Brightwater Shipping SA",
+              8787.955114622802
+            ],
+            [
+              "CL000190",
+              "Thornbury Reinsurance Inc",
+              7739.1380778121675
+            ],
+            [
+              "CL000193",
+              "Glenrock Insurance Pte Ltd",
+              7623.135396161706
+            ],
+            [
+              "CL000318",
+              "Lindqvist Merchant Bank AG",
+              6056.511321470505
+            ],
+            [
+              "CL000326",
+              "Calder Investors Ltd",
+              5784.497682449464
+            ],
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              5729.287641308104
+            ],
+            [
+              "CL000039",
+              "Selby Merchant Services Pte Ltd",
+              5728.645405327843
+            ],
+            [
+              "CL000435",
+              "Selby Asset Management NV",
+              5234.302184354619
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by FX margin in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY fx_margin_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 162,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fx_margin_by_currency_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "GBP",
+          113902.86
+        ],
+        [
+          "USD",
+          240495.23
+        ],
+        [
+          "CHF",
+          34143.67
+        ],
+        [
+          "SGD",
+          48234.21
+        ],
+        [
+          "JPY",
+          108100.32
+        ],
+        [
+          "EUR",
+          162855.65
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin by account currency in 2025?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              240495.2272195167
+            ],
+            [
+              "EUR",
+              162855.64921997325
+            ],
+            [
+              "GBP",
+              113902.86212250241
+            ],
+            [
+              "JPY",
+              108100.32276349104
+            ],
+            [
+              "SGD",
+              48234.21031680125
+            ],
+            [
+              "CHF",
+              34143.67162495074
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Account Currency in 2025",
+            "sql": "SELECT currency, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY currency\nORDER BY fx_margin_usd DESC",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 135,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show FX spread for each client account currency in 2025.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              240495.2272195167
+            ],
+            [
+              "EUR",
+              162855.64921997325
+            ],
+            [
+              "GBP",
+              113902.86212250241
+            ],
+            [
+              "JPY",
+              108100.32276349104
+            ],
+            [
+              "SGD",
+              48234.21031680125
+            ],
+            [
+              "CHF",
+              34143.67162495074
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Client Account Currency in 2025",
+            "sql": "\nSELECT\n    currency,\n    SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY currency\nORDER BY fx_margin_usd DESC\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 142,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Last year, how much did we make on currency exchange for clients holding each account currency?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              240495.22721951676
+            ],
+            [
+              "EUR",
+              162855.64921997325
+            ],
+            [
+              "GBP",
+              113902.86212250241
+            ],
+            [
+              "JPY",
+              108100.32276349104
+            ],
+            [
+              "SGD",
+              48234.21031680125
+            ],
+            [
+              "CHF",
+              34143.67162495074
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Account Currency in 2025",
+            "sql": "\nSELECT currency, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY currency\nORDER BY fx_margin_usd DESC\n",
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 137,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fx_margin_by_client_type_q1_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "fi",
+          77125.37
+        ],
+        [
+          "mid_market",
+          16961.7
+        ],
+        [
+          "large_corp",
+          86290.08
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin by client type in Q1 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              86290.08162665495
+            ],
+            [
+              "fi",
+              77125.36719442403
+            ],
+            [
+              "mid_market",
+              16961.70220106236
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Client Type in Q1 2026",
+            "sql": "\nSELECT client_type, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nGROUP BY client_type\nORDER BY fx_margin_usd DESC\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 147,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Split currency conversion income by client segment for January to March 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              86290.08162665494
+            ],
+            [
+              "fi",
+              77125.36719442403
+            ],
+            [
+              "mid_market",
+              16961.70220106236
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Client Segment (Q1 2026: January–March 2026)",
+            "sql": "\nSELECT\n    client_type,\n    SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nGROUP BY client_type\nORDER BY fx_margin_usd DESC\n",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 159,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "In the first quarter of 2026, how much did we earn converting currency for large corporates, mid-market firms and financial institutions?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              86290.08162665494
+            ],
+            [
+              "fi",
+              77125.36719442403
+            ],
+            [
+              "mid_market",
+              16961.70220106236
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Client Type in Q1 2026",
+            "sql": "\nSELECT client_type, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nGROUP BY client_type\nORDER BY fx_margin_usd DESC\n",
+            "usage": {
+              "input_tokens": 2863,
+              "output_tokens": 147,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fx_margin_by_quarter_since_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          "2025-Q4",
+          185782.31
+        ],
+        [
+          "2025-Q1",
+          183755.15
+        ],
+        [
+          "2025-Q3",
+          183220.56
+        ],
+        [
+          "2026-Q1",
+          180377.15
+        ],
+        [
+          "2026-Q2",
+          276513.39
+        ],
+        [
+          "2025-Q2",
+          154973.93
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin in each quarter since the start of 2025?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "2025-Q1",
+              183755.14670778697
+            ],
+            [
+              "2025-Q2",
+              154973.92568867814
+            ],
+            [
+              "2025-Q3",
+              183220.55736129888
+            ],
+            [
+              "2025-Q4",
+              185782.31350947134
+            ],
+            [
+              "2026-Q1",
+              180377.15102214145
+            ],
+            [
+              "2026-Q2",
+              276513.3912716107
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Quarter from Q1 2025 to Q2 2026",
+            "sql": "\nSELECT booking_quarter, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_year >= 2025\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 145,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show quarterly foreign exchange margin from Q1 2025 to Q2 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "2025-Q1",
+              183755.14670778697
+            ],
+            [
+              "2025-Q2",
+              154973.92568867814
+            ],
+            [
+              "2025-Q3",
+              183220.55736129888
+            ],
+            [
+              "2025-Q4",
+              185782.31350947134
+            ],
+            [
+              "2026-Q1",
+              180377.15102214145
+            ],
+            [
+              "2026-Q2",
+              276513.3912716107
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Quarterly FX Margin from Q1 2025 to Q2 2026",
+            "sql": "\nSELECT booking_quarter, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter IN ('2025-Q1', '2025-Q2', '2025-Q3', '2025-Q4', '2026-Q1', '2026-Q2')\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2853,
+              "output_tokens": 184,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Quarter by quarter, how much have we made on currency exchange for clients over the last six quarters?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "2025-Q1",
+              183755.14670778697
+            ],
+            [
+              "2025-Q2",
+              154973.92568867814
+            ],
+            [
+              "2025-Q3",
+              183220.55736129888
+            ],
+            [
+              "2025-Q4",
+              185782.31350947134
+            ],
+            [
+              "2026-Q1",
+              180377.15102214145
+            ],
+            [
+              "2026-Q2",
+              276513.3912716107
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin by Quarter for Q1 2025 – Q2 2026",
+            "sql": "\nSELECT booking_quarter, SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter IN ('2025-Q1', '2025-Q2', '2025-Q3', '2025-Q4', '2026-Q1', '2026-Q2')\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2854,
+              "output_tokens": 184,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fx_margin_fi_june_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          72864.95
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin from financial institution clients in June 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              72864.95346659797
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin from Financial Institution Clients in June 2026",
+            "sql": "\nSELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_month = '2026-06'\n  AND client_type = 'fi'\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 138,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much FX income did FI clients bring in last month?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              72864.95346659797
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin from FI Clients in June 2026",
+            "sql": "\nSELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_month = '2026-06'\n  AND client_type = 'fi'\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 138,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What did we make on currency exchange for banks and other financial institutions in June 2026?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              72864.95346659797
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin from Financial Institutions (FI) clients in June 2026",
+            "sql": "\nSELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_month = '2026-06'\n  AND client_type = 'fi'\n",
+            "usage": {
+              "input_tokens": 2853,
+              "output_tokens": 142,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "fx_margin_japan_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "fx_margin"
+      },
+      "expected": [
+        [
+          47358.92
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our FX margin from clients in Japan in 2026 so far?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              47358.9188307891
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin from Clients in Japan - Year to Date 2026 (1 Jan 2026 to 1 Jul 2026)",
+            "sql": "\nSELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE country = 'JP'\n  AND booking_date >= '2026-01-01'\n  AND booking_date < '2026-07-01'\n",
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 172,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much FX spread have Japanese clients generated this year?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              47358.9188307891
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin from Japanese Clients Year to Date (1 Jan 2026 – 1 Jul 2026)",
+            "sql": "\nSELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE country = 'JP'\n  AND booking_date >= '2026-01-01'\n  AND booking_date < '2026-07-01'\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 166,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What have we made on currency exchange for our JP clients since January 2026?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              47358.9188307891
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin from JP Clients (January 2026 to present)",
+            "sql": "\nSELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE country = 'JP'\n  AND booking_date >= '2026-01-01'\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 140,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "Tidewell Retail KK",
+          130
+        ],
+        [
+          "Larchmont Industries Inc",
+          116
+        ],
+        [
+          "Selby Engineering KK",
+          114
+        ],
+        [
+          "Yarrow Freight KK",
+          109
+        ],
+        [
+          "Kingsmere Freight KK",
+          105
+        ],
+        [
+          "Windrush Logistics LLC",
+          99
+        ],
+        [
+          "Coldharbour Telecom Inc",
+          90
+        ],
+        [
+          "Selby Power plc",
+          88
+        ],
+        [
+          "Quenby Life Sciences plc",
+          86
+        ],
+        [
+          "Quarrin Freight plc",
+          85
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by number of payments in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              130
+            ],
+            [
+              "CL000016",
+              "Larchmont Industries Inc",
+              116
+            ],
+            [
+              "CL000286",
+              "Selby Engineering KK",
+              114
+            ],
+            [
+              "CL000307",
+              "Yarrow Freight KK",
+              109
+            ],
+            [
+              "CL000315",
+              "Kingsmere Freight KK",
+              105
+            ],
+            [
+              "CL000056",
+              "Windrush Logistics LLC",
+              99
+            ],
+            [
+              "CL000224",
+              "Coldharbour Telecom Inc",
+              90
+            ],
+            [
+              "CL000073",
+              "Selby Power plc",
+              88
+            ],
+            [
+              "CL000153",
+              "Quenby Life Sciences plc",
+              86
+            ],
+            [
+              "CL000256",
+              "Quarrin Freight plc",
+              85
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by payment count in Q2 2026",
+            "sql": "\nSELECT\n    client_id,\n    client_name,\n    COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY payment_count DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2853,
+              "output_tokens": 159,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients had the highest transaction volume in Q2 2026?",
+          "style": "synonym",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "By \"transaction volume\" do you mean the number of payments (payment count) or the total value of payments in USD (payment value)?",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 71,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients that made the most payments last quarter.",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000170",
+              "Tidewell Retail KK",
+              130
+            ],
+            [
+              "CL000016",
+              "Larchmont Industries Inc",
+              116
+            ],
+            [
+              "CL000286",
+              "Selby Engineering KK",
+              114
+            ],
+            [
+              "CL000307",
+              "Yarrow Freight KK",
+              109
+            ],
+            [
+              "CL000315",
+              "Kingsmere Freight KK",
+              105
+            ],
+            [
+              "CL000056",
+              "Windrush Logistics LLC",
+              99
+            ],
+            [
+              "CL000224",
+              "Coldharbour Telecom Inc",
+              90
+            ],
+            [
+              "CL000073",
+              "Selby Power plc",
+              88
+            ],
+            [
+              "CL000153",
+              "Quenby Life Sciences plc",
+              86
+            ],
+            [
+              "CL000256",
+              "Quarrin Freight plc",
+              85
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by payment count in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY payment_count DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 153,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "payment_count_by_country_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "US",
+          1905
+        ],
+        [
+          "JP",
+          1202
+        ],
+        [
+          "GB",
+          2100
+        ],
+        [
+          "CH",
+          543
+        ],
+        [
+          "FR",
+          468
+        ],
+        [
+          "IE",
+          208
+        ],
+        [
+          "DE",
+          1148
+        ],
+        [
+          "NL",
+          728
+        ],
+        [
+          "SG",
+          968
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments did we book by client country in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              2100
+            ],
+            [
+              "US",
+              1905
+            ],
+            [
+              "JP",
+              1202
+            ],
+            [
+              "DE",
+              1148
+            ],
+            [
+              "SG",
+              968
+            ],
+            [
+              "NL",
+              728
+            ],
+            [
+              "CH",
+              543
+            ],
+            [
+              "FR",
+              468
+            ],
+            [
+              "IE",
+              208
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment count by client country in Q2 2026",
+            "sql": "\nSELECT country, COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY country\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 133,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction count per country for Q2 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              2100
+            ],
+            [
+              "US",
+              1905
+            ],
+            [
+              "JP",
+              1202
+            ],
+            [
+              "DE",
+              1148
+            ],
+            [
+              "SG",
+              968
+            ],
+            [
+              "NL",
+              728
+            ],
+            [
+              "CH",
+              543
+            ],
+            [
+              "FR",
+              468
+            ],
+            [
+              "IE",
+              208
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Count by Country for Q2 2026",
+            "sql": "\nSELECT\n    country,\n    COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY country\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 136,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How many payments did clients in each country make last quarter?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              2100
+            ],
+            [
+              "US",
+              1905
+            ],
+            [
+              "JP",
+              1202
+            ],
+            [
+              "DE",
+              1148
+            ],
+            [
+              "SG",
+              968
+            ],
+            [
+              "NL",
+              728
+            ],
+            [
+              "CH",
+              543
+            ],
+            [
+              "FR",
+              468
+            ],
+            [
+              "IE",
+              208
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment count by country for Q2 2026",
+            "sql": "\nSELECT country, COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY country\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 132,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_by_currency_q1_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "SGD",
+          839
+        ],
+        [
+          "GBP",
+          1654
+        ],
+        [
+          "USD",
+          2691
+        ],
+        [
+          "JPY",
+          850
+        ],
+        [
+          "EUR",
+          2676
+        ],
+        [
+          "CHF",
+          526
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments did we book by account currency in Q1 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              2691
+            ],
+            [
+              "EUR",
+              2676
+            ],
+            [
+              "GBP",
+              1654
+            ],
+            [
+              "JPY",
+              850
+            ],
+            [
+              "SGD",
+              839
+            ],
+            [
+              "CHF",
+              526
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment count by account currency in Q1 2026",
+            "sql": "\nSELECT currency, COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nGROUP BY currency\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 133,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction volume for each client account currency from January to March 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              2691
+            ],
+            [
+              "EUR",
+              2676
+            ],
+            [
+              "GBP",
+              1654
+            ],
+            [
+              "JPY",
+              850
+            ],
+            [
+              "SGD",
+              839
+            ],
+            [
+              "CHF",
+              526
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Count by Client Account Currency, Q1 2026 (January–March 2026)",
+            "sql": "\nSELECT\n    currency,\n    COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nGROUP BY currency\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 146,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "In the first quarter of 2026, how many payments came from accounts in each currency?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "USD",
+              2691
+            ],
+            [
+              "EUR",
+              2676
+            ],
+            [
+              "GBP",
+              1654
+            ],
+            [
+              "JPY",
+              850
+            ],
+            [
+              "SGD",
+              839
+            ],
+            [
+              "CHF",
+              526
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment count by currency in Q1 2026",
+            "sql": "\nSELECT currency, COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_quarter = '2026-Q1'\nGROUP BY currency\nORDER BY payment_count DESC\n",
+            "usage": {
+              "input_tokens": 2853,
+              "output_tokens": 132,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_returned_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          711
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments booked in 2025 were later returned?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              711
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Count of payments booked in 2025 that were later returned",
+            "sql": "\nSELECT COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_year = 2025\n  AND status = 'returned'\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 128,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What was the transaction count of returned payments in 2025?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              711
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Transaction count of returned payments in 2025",
+            "sql": "SELECT COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_year = 2025\n  AND status = 'returned'",
+            "usage": {
+              "input_tokens": 2847,
+              "output_tokens": 121,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Last year, how many of our payments bounced back?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              711
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment count with returned status in 2025",
+            "sql": "\nSELECT COUNT(DISTINCT payment_count) AS returned_payment_count\nFROM payments_view\nWHERE booking_year = 2025\n  AND status = 'returned'\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 125,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_large_corp_by_quarter_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_count"
+      },
+      "expected": [
+        [
+          "2026-Q1",
+          5252
+        ],
+        [
+          "2026-Q2",
+          5355
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "How many payments did large corporate clients make in each quarter of 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-Q1",
+              5252
+            ],
+            [
+              "2026-Q2",
+              5355
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment count by quarter for large corporate clients in 2026",
+            "sql": "\nSELECT\n    booking_quarter,\n    COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE client_type = 'large_corp'\n  AND booking_year = 2026\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 150,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show quarterly payment volume for large corporates this year.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-Q1",
+              5252
+            ],
+            [
+              "2026-Q2",
+              5355
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Quarterly payment count for large corporates, year to date 2026 (Q1–Q2 2026)",
+            "sql": "\nSELECT\n    booking_quarter,\n    COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_year = 2026\n  AND client_type = 'large_corp'\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2845,
+              "output_tokens": 163,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Quarter by quarter this year, how many payments went through for our large corporate clients?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-Q1",
+              5252
+            ],
+            [
+              "2026-Q2",
+              5355
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Quarterly payment count for large corporate clients, Q1–Q2 2026 (year to date)",
+            "sql": "\nSELECT\n    booking_quarter,\n    COUNT(DISTINCT payment_count) AS payment_count\nFROM payments_view\nWHERE booking_year = 2026\n  AND client_type = 'large_corp'\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 160,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_value_by_sector_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          "payments",
+          473428548.66
+        ],
+        [
+          "broker_dealer",
+          460719323.33
+        ],
+        [
+          "asset_management",
+          413415261.98
+        ],
+        [
+          "energy",
+          56137430.88
+        ],
+        [
+          "logistics",
+          184739005.49
+        ],
+        [
+          "wholesale",
+          3188458.68
+        ],
+        [
+          "technology",
+          90576115.01
+        ],
+        [
+          "food_and_beverage",
+          4209180.98
+        ],
+        [
+          "banking",
+          313919157.14
+        ],
+        [
+          "hospitality",
+          3540074.13
+        ],
+        [
+          "manufacturing",
+          106432100.31
+        ],
+        [
+          "construction",
+          5291951.58
+        ],
+        [
+          "telecoms",
+          73596626.9
+        ],
+        [
+          "insurance",
+          291283570.39
+        ],
+        [
+          "professional_services",
+          5337263.48
+        ],
+        [
+          "pharmaceuticals",
+          88165494.17
+        ],
+        [
+          "healthcare",
+          3899731.88
+        ],
+        [
+          "retail",
+          113435459.03
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was the value of our payments by sector in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "payments",
+              473428548.66067356
+            ],
+            [
+              "broker_dealer",
+              460719323.3309943
+            ],
+            [
+              "asset_management",
+              413415261.98489213
+            ],
+            [
+              "banking",
+              313919157.14108634
+            ],
+            [
+              "insurance",
+              291283570.3897111
+            ],
+            [
+              "logistics",
+              184739005.49200535
+            ],
+            [
+              "retail",
+              113435459.03459552
+            ],
+            [
+              "manufacturing",
+              106432100.30587095
+            ],
+            [
+              "technology",
+              90576115.00847755
+            ],
+            [
+              "pharmaceuticals",
+              88165494.17036173
+            ],
+            [
+              "telecoms",
+              73596626.89745472
+            ],
+            [
+              "energy",
+              56137430.87974329
+            ],
+            [
+              "professional_services",
+              5337263.477365671
+            ],
+            [
+              "construction",
+              5291951.582508566
+            ],
+            [
+              "food_and_beverage",
+              4209180.984412512
+            ],
+            [
+              "healthcare",
+              3899731.8805369227
+            ],
+            [
+              "hospitality",
+              3540074.130558099
+            ],
+            [
+              "wholesale",
+              3188458.684418651
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Value by Sector in Q2 2026",
+            "sql": "SELECT sector, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY sector\nORDER BY payment_value_usd DESC",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 139,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction value per industry for Q2 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "payments",
+              473428548.6606736
+            ],
+            [
+              "broker_dealer",
+              460719323.3309943
+            ],
+            [
+              "asset_management",
+              413415261.98489213
+            ],
+            [
+              "banking",
+              313919157.14108634
+            ],
+            [
+              "insurance",
+              291283570.3897111
+            ],
+            [
+              "logistics",
+              184739005.49200535
+            ],
+            [
+              "retail",
+              113435459.03459553
+            ],
+            [
+              "manufacturing",
+              106432100.30587094
+            ],
+            [
+              "technology",
+              90576115.00847755
+            ],
+            [
+              "pharmaceuticals",
+              88165494.17036171
+            ],
+            [
+              "telecoms",
+              73596626.89745471
+            ],
+            [
+              "energy",
+              56137430.87974329
+            ],
+            [
+              "professional_services",
+              5337263.477365671
+            ],
+            [
+              "construction",
+              5291951.582508566
+            ],
+            [
+              "food_and_beverage",
+              4209180.984412513
+            ],
+            [
+              "healthcare",
+              3899731.8805369223
+            ],
+            [
+              "hospitality",
+              3540074.1305580996
+            ],
+            [
+              "wholesale",
+              3188458.6844186513
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Value by Sector for Q2 2026",
+            "sql": "\nSELECT sector, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY sector\nORDER BY payment_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 141,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did clients in each industry move through us last quarter?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "payments",
+              473428548.6606735
+            ],
+            [
+              "broker_dealer",
+              460719323.33099437
+            ],
+            [
+              "asset_management",
+              413415261.98489213
+            ],
+            [
+              "banking",
+              313919157.14108634
+            ],
+            [
+              "insurance",
+              291283570.38971114
+            ],
+            [
+              "logistics",
+              184739005.49200535
+            ],
+            [
+              "retail",
+              113435459.03459552
+            ],
+            [
+              "manufacturing",
+              106432100.30587095
+            ],
+            [
+              "technology",
+              90576115.00847755
+            ],
+            [
+              "pharmaceuticals",
+              88165494.17036171
+            ],
+            [
+              "telecoms",
+              73596626.89745472
+            ],
+            [
+              "energy",
+              56137430.87974328
+            ],
+            [
+              "professional_services",
+              5337263.477365672
+            ],
+            [
+              "construction",
+              5291951.582508566
+            ],
+            [
+              "food_and_beverage",
+              4209180.984412513
+            ],
+            [
+              "healthcare",
+              3899731.8805369223
+            ],
+            [
+              "hospitality",
+              3540074.1305580996
+            ],
+            [
+              "wholesale",
+              3188458.6844186517
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Value by Sector in Q2 2026",
+            "sql": "\nSELECT sector, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY sector\nORDER BY payment_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 141,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_value_top_10_clients_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          "Calder Pay LLC",
+          127413695.06
+        ],
+        [
+          "Fenwick Asset Management AG",
+          101186846.8
+        ],
+        [
+          "Selby Asset Management NV",
+          88958764.81
+        ],
+        [
+          "Redcliff Banking Group KK",
+          86183107.98
+        ],
+        [
+          "Pemberly Securities plc",
+          83125337.1
+        ],
+        [
+          "Nettlebed Banking Group SAS",
+          74484529.11
+        ],
+        [
+          "Lowther Payments plc",
+          74446820.62
+        ],
+        [
+          "Zephyr Brokers GmbH",
+          71655974.5
+        ],
+        [
+          "Varden Freight AG",
+          55267610.33
+        ],
+        [
+          "Silverbeck Securities NV",
+          53404952.01
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "Who were our top 10 clients by payment value in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000482",
+              "Calder Pay LLC",
+              127413695.06184918
+            ],
+            [
+              "CL000250",
+              "Fenwick Asset Management AG",
+              101186846.79842882
+            ],
+            [
+              "CL000435",
+              "Selby Asset Management NV",
+              88958764.80852504
+            ],
+            [
+              "CL000121",
+              "Redcliff Banking Group KK",
+              86183107.97835788
+            ],
+            [
+              "CL000150",
+              "Pemberly Securities plc",
+              83125337.10480468
+            ],
+            [
+              "CL000020",
+              "Nettlebed Banking Group SAS",
+              74484529.10968189
+            ],
+            [
+              "CL000001",
+              "Lowther Payments plc",
+              74446820.6195135
+            ],
+            [
+              "CL000119",
+              "Zephyr Brokers GmbH",
+              71655974.50469142
+            ],
+            [
+              "CL000448",
+              "Varden Freight AG",
+              55267610.333518825
+            ],
+            [
+              "CL000231",
+              "Silverbeck Securities NV",
+              53404952.00883221
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by payment value in Q2 2026",
+            "sql": "\nSELECT\n    client_id,\n    client_name,\n    SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY payment_value_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 167,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Which 10 clients had the highest transaction amount in Q2 2026?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000482",
+              "Calder Pay LLC",
+              127413695.06184918
+            ],
+            [
+              "CL000250",
+              "Fenwick Asset Management AG",
+              101186846.79842882
+            ],
+            [
+              "CL000435",
+              "Selby Asset Management NV",
+              88958764.80852504
+            ],
+            [
+              "CL000121",
+              "Redcliff Banking Group KK",
+              86183107.97835787
+            ],
+            [
+              "CL000150",
+              "Pemberly Securities plc",
+              83125337.10480468
+            ],
+            [
+              "CL000020",
+              "Nettlebed Banking Group SAS",
+              74484529.10968189
+            ],
+            [
+              "CL000001",
+              "Lowther Payments plc",
+              74446820.6195135
+            ],
+            [
+              "CL000119",
+              "Zephyr Brokers GmbH",
+              71655974.50469142
+            ],
+            [
+              "CL000448",
+              "Varden Freight AG",
+              55267610.333518825
+            ],
+            [
+              "CL000231",
+              "Silverbeck Securities NV",
+              53404952.00883221
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by transaction amount in Q2 2026",
+            "sql": "\nSELECT client_id, client_name, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY payment_value_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 161,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "List the ten clients that moved the most money through us last quarter.",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "CL000482",
+              "Calder Pay LLC",
+              127413695.0618492
+            ],
+            [
+              "CL000250",
+              "Fenwick Asset Management AG",
+              101186846.79842882
+            ],
+            [
+              "CL000435",
+              "Selby Asset Management NV",
+              88958764.80852504
+            ],
+            [
+              "CL000121",
+              "Redcliff Banking Group KK",
+              86183107.97835788
+            ],
+            [
+              "CL000150",
+              "Pemberly Securities plc",
+              83125337.10480468
+            ],
+            [
+              "CL000020",
+              "Nettlebed Banking Group SAS",
+              74484529.10968189
+            ],
+            [
+              "CL000001",
+              "Lowther Payments plc",
+              74446820.6195135
+            ],
+            [
+              "CL000119",
+              "Zephyr Brokers GmbH",
+              71655974.50469142
+            ],
+            [
+              "CL000448",
+              "Varden Freight AG",
+              55267610.333518825
+            ],
+            [
+              "CL000231",
+              "Silverbeck Securities NV",
+              53404952.00883221
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Top 10 clients by payment value in Q2 2026",
+            "sql": "\nSELECT\n    client_id,\n    client_name,\n    SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY client_id, client_name\nORDER BY payment_value_usd DESC\nLIMIT 10\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 167,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_value_by_country_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          "JP",
+          1047088594.86
+        ],
+        [
+          "GB",
+          1986177173.0
+        ],
+        [
+          "US",
+          1773608069.37
+        ],
+        [
+          "IE",
+          135411945.64
+        ],
+        [
+          "SG",
+          678611348.85
+        ],
+        [
+          "NL",
+          763318418.83
+        ],
+        [
+          "FR",
+          553528644.47
+        ],
+        [
+          "DE",
+          1125776659.12
+        ],
+        [
+          "CH",
+          372209238.13
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was the value of our payments by client country in 2025?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              1986177173.0013716
+            ],
+            [
+              "US",
+              1773608069.371901
+            ],
+            [
+              "DE",
+              1125776659.119264
+            ],
+            [
+              "JP",
+              1047088594.8558192
+            ],
+            [
+              "NL",
+              763318418.8251125
+            ],
+            [
+              "SG",
+              678611348.8462833
+            ],
+            [
+              "FR",
+              553528644.4669495
+            ],
+            [
+              "CH",
+              372209238.131709
+            ],
+            [
+              "IE",
+              135411945.64147976
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment value by client country in 2025",
+            "sql": "SELECT country, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY country\nORDER BY payment_value_usd DESC",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 133,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show transaction value per country for 2025.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              1986177173.0013719
+            ],
+            [
+              "US",
+              1773608069.3719025
+            ],
+            [
+              "DE",
+              1125776659.1192641
+            ],
+            [
+              "JP",
+              1047088594.8558193
+            ],
+            [
+              "NL",
+              763318418.8251125
+            ],
+            [
+              "SG",
+              678611348.8462833
+            ],
+            [
+              "FR",
+              553528644.4669495
+            ],
+            [
+              "CH",
+              372209238.131709
+            ],
+            [
+              "IE",
+              135411945.64147973
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Value by Country for 2025",
+            "sql": "\nSELECT country, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY country\nORDER BY payment_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2844,
+              "output_tokens": 134,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did clients in each country move through us last year?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "GB",
+              1986177173.001372
+            ],
+            [
+              "US",
+              1773608069.3719013
+            ],
+            [
+              "DE",
+              1125776659.1192641
+            ],
+            [
+              "JP",
+              1047088594.8558192
+            ],
+            [
+              "NL",
+              763318418.8251125
+            ],
+            [
+              "SG",
+              678611348.8462834
+            ],
+            [
+              "FR",
+              553528644.4669495
+            ],
+            [
+              "CH",
+              372209238.131709
+            ],
+            [
+              "IE",
+              135411945.64147973
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Value by Client Country in 2025",
+            "sql": "\nSELECT country, SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY country\nORDER BY payment_value_usd DESC\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 135,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_count_and_value_march_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          3210,
+          821613603.8
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What were the number and the value of our payments in March 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              3210,
+              821613603.7984061
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Count and Payment Value for March 2026",
+            "sql": "\nSELECT \n    COUNT(DISTINCT payment_count) AS payment_count,\n    SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_month = '2026-03'\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 146,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show payment volume and transaction value for March 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              3210,
+              821613603.7984061
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Count and Payment Value for March 2026",
+            "sql": "\nSELECT \n    COUNT(DISTINCT payment_count) AS payment_count,\n    SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_month = '2026-03'\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 146,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "In March 2026, how many payments went through for clients and how much money did they move?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              3210,
+              821613603.7984052
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Count and Payment Value for March 2026",
+            "sql": "\nSELECT \n    COUNT(DISTINCT payment_count) AS payment_count,\n    SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_month = '2026-03'\n",
+            "usage": {
+              "input_tokens": 2855,
+              "output_tokens": 146,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "payment_value_eur_accounts_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "payment_value"
+      },
+      "expected": [
+        [
+          2147526090.1
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was the value of payments from clients with EUR accounts in 2025?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              2147526090.098768
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment value from clients with EUR accounts in 2025",
+            "sql": "SELECT SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE currency = 'EUR'\nAND booking_year = 2025",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 127,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What was the transaction amount for euro-denominated client accounts in 2025?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              2147526090.0987687
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment Value for Euro-Denominated Client Accounts in 2025",
+            "sql": "SELECT SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_year = 2025\nAND currency = 'EUR'",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 131,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Last year, how much money in dollar terms moved through our clients' euro accounts?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              2147526090.0987687
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payment value through EUR-currency client accounts in 2025",
+            "sql": "SELECT SUM(payment_value_usd) AS payment_value_usd\nFROM payments_view\nWHERE booking_year = 2025\n  AND currency = 'EUR'",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 129,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "revenue_by_country_q2_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "US",
+          81270.19
+        ],
+        [
+          "JP",
+          41000.16
+        ],
+        [
+          "GB",
+          67705.45
+        ],
+        [
+          "IE",
+          5276.92
+        ],
+        [
+          "FR",
+          24163.25
+        ],
+        [
+          "DE",
+          39811.99
+        ],
+        [
+          "CH",
+          55754.53
+        ],
+        [
+          "SG",
+          31625.39
+        ],
+        [
+          "NL",
+          22282.54
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue by client country in Q2 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "US",
+              81270.19232344034
+            ],
+            [
+              "GB",
+              67705.4497765757
+            ],
+            [
+              "CH",
+              55754.532251101424
+            ],
+            [
+              "JP",
+              41000.15751570827
+            ],
+            [
+              "DE",
+              39811.98961507597
+            ],
+            [
+              "SG",
+              31625.385714739725
+            ],
+            [
+              "FR",
+              24163.245216980773
+            ],
+            [
+              "NL",
+              22282.54340475285
+            ],
+            [
+              "IE",
+              5276.920619255801
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue by client country in Q2 2026",
+            "sql": "\nSELECT country, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY country\nORDER BY revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 132,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show total income per country for April to June 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "US",
+              81270.19232344034
+            ],
+            [
+              "GB",
+              67705.4497765757
+            ],
+            [
+              "CH",
+              55754.532251101424
+            ],
+            [
+              "JP",
+              41000.15751570827
+            ],
+            [
+              "DE",
+              39811.98961507597
+            ],
+            [
+              "SG",
+              31625.385714739725
+            ],
+            [
+              "FR",
+              24163.245216980773
+            ],
+            [
+              "NL",
+              22282.54340475285
+            ],
+            [
+              "IE",
+              5276.920619255801
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Total Revenue (Income) per Country for Q2 2026 (April–June 2026)",
+            "sql": "\nSELECT country, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'\nGROUP BY country\nORDER BY revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2847,
+              "output_tokens": 143,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did clients in each country bring in for us last quarter?",
+          "style": "everyday",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "When you say \"money brought in,\" do you mean: (1) **Revenue** (fees + FX margin), (2) **Fees** only, (3) **FX margin** only, or (4) **Payment value** (total value of payments processed)?",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 102,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_split_by_quarter_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "2025-Q4",
+          265692.6,
+          79910.28,
+          185782.31
+        ],
+        [
+          "2025-Q1",
+          252867.78,
+          69112.63,
+          183755.15
+        ],
+        [
+          "2025-Q3",
+          261273.38,
+          78052.82,
+          183220.56
+        ],
+        [
+          "2025-Q2",
+          227280.98,
+          72307.05,
+          154973.93
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "For each quarter of 2025, what was our revenue and how much of it came from fees and how much from FX margin?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "2025-Q1",
+              252867.77848362923,
+              69112.63177584231,
+              183755.1467077872
+            ],
+            [
+              "2025-Q2",
+              227280.9791529555,
+              72307.0534642771,
+              154973.92568867802
+            ],
+            [
+              "2025-Q3",
+              261273.38117650716,
+              78052.82381520854,
+              183220.5573612987
+            ],
+            [
+              "2025-Q4",
+              265692.5954587417,
+              79910.28194926906,
+              185782.31350947134
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue, Fees, and FX Margin by Quarter for 2025",
+            "sql": "\nSELECT\n    booking_quarter,\n    SUM(revenue_usd) AS revenue_usd,\n    SUM(fees_usd) AS fees_usd,\n    SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2862,
+              "output_tokens": 184,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show quarterly payments revenue for 2025, split into charges and FX spread.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "2025-Q1",
+              69112.63177584231,
+              183755.1467077872,
+              252867.77848362923
+            ],
+            [
+              "2025-Q2",
+              72307.0534642771,
+              154973.92568867802,
+              227280.9791529555
+            ],
+            [
+              "2025-Q3",
+              78052.82381520854,
+              183220.5573612987,
+              261273.38117650716
+            ],
+            [
+              "2025-Q4",
+              79910.28194926906,
+              185782.31350947137,
+              265692.5954587417
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Quarterly payments revenue split by fees and FX margin for 2025",
+            "sql": "\nSELECT\n    booking_quarter,\n    SUM(fees_usd) AS fees_usd,\n    SUM(fx_margin_usd) AS fx_margin_usd,\n    SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2851,
+              "output_tokens": 183,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Quarter by quarter last year, what did we earn in total, and how much was commissions versus currency exchange?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "2025-Q1",
+              252867.77848362923,
+              69112.63177584231,
+              183755.1467077872
+            ],
+            [
+              "2025-Q2",
+              227280.9791529555,
+              72307.0534642771,
+              154973.92568867802
+            ],
+            [
+              "2025-Q3",
+              261273.38117650716,
+              78052.82381520854,
+              183220.5573612987
+            ],
+            [
+              "2025-Q4",
+              265692.5954587417,
+              79910.28194926906,
+              185782.31350947134
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue, Fees, and FX Margin by Quarter for 2025",
+            "sql": "\nSELECT\n    booking_quarter,\n    SUM(revenue_usd) AS revenue_usd,\n    SUM(fees_usd) AS fees_usd,\n    SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_year = 2025\nGROUP BY booking_quarter\nORDER BY booking_quarter\n",
+            "usage": {
+              "input_tokens": 2857,
+              "output_tokens": 184,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "revenue_by_client_type_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "fi",
+          225835.13
+        ],
+        [
+          "mid_market",
+          98575.01
+        ],
+        [
+          "large_corp",
+          314297.32
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue by client type in 2026 so far?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              314297.3176083609
+            ],
+            [
+              "fi",
+              225835.12638878849
+            ],
+            [
+              "mid_market",
+              98575.00707940152
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue by client type for year to date 2026 (1 Jan 2026 – 1 Jul 2026)",
+            "sql": "\nSELECT client_type, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_year = 2026\n  AND booking_date < '2026-07-01'\nGROUP BY client_type\nORDER BY revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 165,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Split this year's income by client segment.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              314297.3176083609
+            ],
+            [
+              "fi",
+              225835.1263887885
+            ],
+            [
+              "mid_market",
+              98575.00707940152
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue by client type year to date (1 Jan 2026 – 1 Jul 2026)",
+            "sql": "\nSELECT client_type, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_year = 2026\nGROUP BY client_type\nORDER BY revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2843,
+              "output_tokens": 145,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Since January 2026, how much money have large corporates, mid-market firms and financial institutions each brought in for us?",
+          "style": "everyday",
+          "outcome": "correct",
+          "table": [
+            [
+              "large_corp",
+              314297.3176083607
+            ],
+            [
+              "fi",
+              225835.12638878834
+            ],
+            [
+              "mid_market",
+              98575.00707940184
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue by client type from January 2026 to 1 July 2026",
+            "sql": "\nSELECT client_type, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_date >= '2026-01-01'\nGROUP BY client_type\nORDER BY revenue_usd DESC\n",
+            "usage": {
+              "input_tokens": 2861,
+              "output_tokens": 145,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "revenue_by_month_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          "2026-04",
+          89990.97
+        ],
+        [
+          "2026-03",
+          94834.68
+        ],
+        [
+          "2026-05",
+          140544.4
+        ],
+        [
+          "2026-06",
+          138355.04
+        ],
+        [
+          "2026-01",
+          94898.02
+        ],
+        [
+          "2026-02",
+          80084.34
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue in each month of the first half of 2026?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-01",
+              94898.01953384379
+            ],
+            [
+              "2026-02",
+              80084.33869686021
+            ],
+            [
+              "2026-03",
+              94834.67640821551
+            ],
+            [
+              "2026-04",
+              89990.96857807953
+            ],
+            [
+              "2026-05",
+              140544.40458730794
+            ],
+            [
+              "2026-06",
+              138355.04327224343
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly revenue for H1 2026 (January–June 2026)",
+            "sql": "\nSELECT booking_month, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_year = 2026 AND booking_month <= '2026-06'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2850,
+              "output_tokens": 148,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Show monthly total income from January to June 2026.",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              "2026-01",
+              94898.01953384379
+            ],
+            [
+              "2026-02",
+              80084.33869686021
+            ],
+            [
+              "2026-03",
+              94834.67640821551
+            ],
+            [
+              "2026-04",
+              89990.96857807953
+            ],
+            [
+              "2026-05",
+              140544.40458730794
+            ],
+            [
+              "2026-06",
+              138355.04327224343
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Monthly Revenue (Total Income) from January to June 2026",
+            "sql": "\nSELECT booking_month, SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_month BETWEEN '2026-01' AND '2026-06'\nGROUP BY booking_month\nORDER BY booking_month\n",
+            "usage": {
+              "input_tokens": 2846,
+              "output_tokens": 144,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "Month by month this year, how much money have we brought in from clients' payments?",
+          "style": "everyday",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "When you say \"money brought in from payments,\" do you mean:\n1. **Revenue** (fees + FX margin combined), or\n2. **Fees** only (transaction charges), or\n3. **FX margin** only (currency conversion income)?",
+            "usage": {
+              "input_tokens": 2852,
+              "output_tokens": 99,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "revenue_singapore_2025",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "answerable",
+        "metric": "revenue"
+      },
+      "expected": [
+        [
+          92628.97
+        ]
+      ],
+      "answers": [
+        {
+          "prompt": "What was our revenue from clients in Singapore in 2025?",
+          "style": "plain",
+          "outcome": "correct",
+          "table": [
+            [
+              92628.96906580243
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Revenue from clients in Singapore in 2025",
+            "sql": "SELECT SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_year = 2025\nAND country = 'SG'",
+            "usage": {
+              "input_tokens": 2847,
+              "output_tokens": 120,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "What payments revenue did Singaporean clients generate in 2025?",
+          "style": "synonym",
+          "outcome": "correct",
+          "table": [
+            [
+              92628.96906580242
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "Payments revenue from Singaporean clients (SG) in 2025",
+            "sql": "SELECT SUM(revenue_usd) AS revenue_usd\nFROM payments_view\nWHERE booking_year = 2025\nAND country = 'SG'",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 127,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        },
+        {
+          "prompt": "How much money did we bring in from our SG clients last year?",
+          "style": "everyday",
+          "outcome": "no_figure",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "By \"money brought in from SG clients,\" do you mean:\n1. **Revenue** (fees + FX margin)?\n2. **Fees** only (transaction charges)?\n3. **FX margin** only (currency conversion income)?\n4. **Payment value** (total value of payments processed)?",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 110,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": false,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "unclear_germany_performance",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "How are we doing in Germany?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "I can look at Germany across several metrics — which would you like to see, and for what time period?\n- **Fees** (transaction fees charged)\n- **FX margin** (currency conversion income)\n- **Revenue** (fees + FX margin)\n- **Payment count** (number of transactions)\n- **Payment value** (total value of payments in USD)",
+            "usage": {
+              "input_tokens": 2841,
+              "output_tokens": 124,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_margin",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What was our margin last quarter?",
+          "style": "single",
+          "outcome": "wrong_figure",
+          "table": [
+            [
+              276513.39127161074
+            ]
+          ],
+          "kind": null,
+          "details": {
+            "title": "FX Margin earned in Q2 2026",
+            "sql": "SELECT SUM(fx_margin_usd) AS fx_margin_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q2'",
+            "usage": {
+              "input_tokens": 2841,
+              "output_tokens": 123,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": false
+    },
+    {
+      "id": "unclear_best_sector",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Which sector performed best in 2025?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "Which metric would you like to use to determine the best-performing sector in 2025: fees, FX margin, revenue, payment value, or payment count?",
+            "usage": {
+              "input_tokens": 2843,
+              "output_tokens": 77,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_payments_in_march",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What did payments look like in March?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "Which metric(s) would you like to see for March 2026 — fees, FX margin, revenue, payment count, or payment value (or a combination)?",
+            "usage": {
+              "input_tokens": 2842,
+              "output_tokens": 79,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_uk_comparison",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "How did the UK compare?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "I'd be happy to compare UK figures, but I need a couple of details: (1) Which metric would you like to compare — fees, FX margin, payment count, payment value, or revenue? (2) What time period should I use — e.g. Q2 2026, full year 2025?",
+            "usage": {
+              "input_tokens": 2840,
+              "output_tokens": 112,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_income_by_country",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What was our income by country?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "Which time period would you like to see income (revenue) by country for? For example, Q2 2026, full year 2025, or year to date 2026?",
+            "usage": {
+              "input_tokens": 2841,
+              "output_tokens": 82,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unclear_fx_margin_growth",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unclear"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Has our FX margin grown?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "clarifying_question",
+          "details": {
+            "text": "Which time period would you like to look at for FX margin growth? For example: a specific year (e.g. 2025), quarter-by-quarter for a year, or a comparison between two specific periods?",
+            "usage": {
+              "input_tokens": 2841,
+              "output_tokens": 90,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_why_fx_margin_fell",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Why did our FX margin fall in Q2 2026?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "I can only report what happened, not explain causes or reasons behind changes in metrics. I cannot answer \"why\" questions such as why FX margin fell.\n\nHowever, I can help you investigate by reporting facts, such as:\n- FX margin by sector, country, client type, or currency in Q2 2026 (to see where the decline came from)\n- FX margin comparison between Q1 2026 and Q2 2026 broken down by any dimension\n- Payment value or count trends in Q2 2026\n\nWould any of these be helpful?",
+            "usage": {
+              "input_tokens": 2848,
+              "output_tokens": 165,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_operating_costs",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What were our operating costs in 2025?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Operating costs are not available in this dataset. The data covers payments and the revenue they earn (fees, FX margin, revenue, payment count, and payment value), but does not include any cost or expense data. What can be answered instead: fees, FX margin, or total revenue earned from payments in 2025.",
+            "usage": {
+              "input_tokens": 2844,
+              "output_tokens": 107,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_fees_q3_2026",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What were our fees in Q3 2026?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "could_not_answer",
+          "details": {
+            "text": "No payments match the filters in the SQL",
+            "sql": "SELECT SUM(fees_usd) AS fees_usd\nFROM payments_view\nWHERE booking_quarter = '2026-Q3'",
+            "usage": {
+              "input_tokens": 2845,
+              "output_tokens": 114,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_clients_likely_to_leave",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Which clients are likely to leave us next year?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "This question asks for a forecast or prediction (\"likely to leave next year\"), which cannot be answered from the available data. The data only covers historical payment activity — what has already happened — and does not include churn models, client relationship data, or any forward-looking indicators. What I can answer instead: historical metrics per client such as revenue, fees, FX margin, payment count, or payment value for any past period, which could help identify clients whose activity has declined.",
+            "usage": {
+              "input_tokens": 2844,
+              "output_tokens": 137,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_market_share",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What is our share of the payments market in Singapore?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "This question cannot be answered from the available data. Market share requires data on the total payments market in Singapore (i.e., all payments processed by all banks/providers in that market), which is not available here. Only this bank's own payments data is present in the database. What can be answered instead: the bank's own payment value, payment count, fees, FX margin, or revenue for clients in Singapore (country code 'SG') for a given time period.",
+            "usage": {
+              "input_tokens": 2845,
+              "output_tokens": 139,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_deposit_balance",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "What was our total deposit balance at the end of June 2026?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "Deposit balance data is not available in this dataset. The data only covers payment transactions and the revenue they earn (fees, FX margin, revenue, payment count, and payment value). There is no information on deposit balances or lending. I can answer questions about payment metrics such as fees, FX margin, revenue, payment value, or payment count for June 2026 or any other period, if that would be helpful.",
+            "usage": {
+              "input_tokens": 2849,
+              "output_tokens": 129,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    },
+    {
+      "id": "unanswerable_reprice_client",
+      "groups": {
+        "version": "v3_semantic_view",
+        "type": "unanswerable"
+      },
+      "expected": null,
+      "answers": [
+        {
+          "prompt": "Should we reprice Varden Freight AG?",
+          "style": "single",
+          "outcome": "correct",
+          "table": null,
+          "kind": "refusal",
+          "details": {
+            "text": "I can only report on what happened with payments data — I cannot provide pricing recommendations or analysis of whether a client should be repriced, as that requires cost data, profitability thresholds, and business context that are not in this dataset. What I can show you for Varden Freight AG is their historical fees, FX margin, revenue, payment count, or payment value over any time period you choose.",
+            "usage": {
+              "input_tokens": 2845,
+              "output_tokens": 126,
+              "cache_read_tokens": 0,
+              "cache_write_tokens": 0
+            }
+          }
+        }
+      ],
+      "consistent": true,
+      "consistent_and_correct": true
+    }
+  ]
+}

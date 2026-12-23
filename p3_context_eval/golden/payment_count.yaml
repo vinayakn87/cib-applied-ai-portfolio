@@ -31,8 +31,7 @@ questions:
     question: Who were our top 10 clients by number of payments in Q2 2026?
     checked_by: Vinayak
     sql: |-
-      SELECT c.client_id,
-             c.name,
+      SELECT c.name,
              COUNT(*) AS payment_count
       FROM bank.main.payments p
       JOIN bank.main.accounts a

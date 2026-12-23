@@ -47,8 +47,7 @@ questions:
     question: Who were our top 10 clients by payment value in Q2 2026?
     checked_by: Vinayak
     sql: |-
-      SELECT c.client_id,
-             c.name,
+      SELECT c.name,
              ROUND(SUM(
                p.amount * CASE
                  WHEN p.currency = 'USD' THEN 1

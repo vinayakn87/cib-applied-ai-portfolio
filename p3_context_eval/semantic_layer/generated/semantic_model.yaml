@@ -83,6 +83,14 @@ semantic_model:
       dimension:
         is_time: true
       description: Quarter of the booking date, for example 2026-Q2
+    - name: booking_year
+      expression:
+        dialects:
+        - dialect: ANSI_SQL
+          expression: EXTRACT(year FROM booking_date)
+      dimension:
+        is_time: true
+      description: Year of the booking date, as a number, for example 2025
     - name: client_account_id
       expression:
         dialects:

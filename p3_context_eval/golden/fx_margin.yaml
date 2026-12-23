@@ -87,8 +87,7 @@ questions:
          AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
         WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
       )
-      SELECT c.client_id,
-             c.name,
+      SELECT c.name,
              ROUND(COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
                    + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS fx_margin_usd
       FROM converted v

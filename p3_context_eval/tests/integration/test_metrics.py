@@ -35,7 +35,7 @@ VIEW_QUERIES = {
         WHERE booking_quarter = '2026-Q2' AND {column} IS NOT NULL GROUP BY sector
     """,
     "top_10_clients_by_{name}_last_quarter": """
-        SELECT client_id, client_name, ROUND({value}, 2) AS total FROM payments_view
+        SELECT client_name, ROUND({value}, 2) AS total FROM payments_view
         WHERE booking_quarter = '2026-Q2' AND {column} IS NOT NULL
         GROUP BY client_id, client_name
         ORDER BY total DESC, client_id LIMIT 10

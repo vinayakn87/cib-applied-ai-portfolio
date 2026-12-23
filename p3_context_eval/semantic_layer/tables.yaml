@@ -34,6 +34,11 @@ tables:
         in_view: true
         is_time: true
         description: Quarter of the booking date, for example 2026-Q2
+      - name: booking_year
+        sql: EXTRACT(year FROM booking_date)
+        in_view: true
+        is_time: true
+        description: Year of the booking date, as a number, for example 2025
       # Assumption: a payment belongs to the client that receives it if it is inbound, and to
       # the client that pays it otherwise (outbound, or internal between two clients).
       - name: client_account_id

@@ -11,6 +11,7 @@ WITH payments AS (
         booking_date AS booking_date,
         SUBSTRING(CAST(booking_date AS VARCHAR), 1, 7) AS booking_month,
         EXTRACT(year FROM booking_date) || '-Q' || EXTRACT(quarter FROM booking_date) AS booking_quarter,
+        EXTRACT(year FROM booking_date) AS booking_year,
         CASE WHEN direction = 'inbound' THEN creditor_account ELSE debtor_account END AS client_account_id
     FROM bank.main.payments
 ),
@@ -76,6 +77,7 @@ SELECT
     payments.booking_date,
     payments.booking_month,
     payments.booking_quarter,
+    payments.booking_year,
     clients.client_id,
     clients.client_name,
     clients.client_type,

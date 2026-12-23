@@ -101,8 +101,7 @@ questions:
         LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id
         WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
       )
-      SELECT c.client_id,
-             c.name,
+      SELECT c.name,
              ROUND(COALESCE(SUM(fee_usd), 0)
                    + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
                    + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS revenue_usd

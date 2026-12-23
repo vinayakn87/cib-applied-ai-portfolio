@@ -46,8 +46,7 @@ questions:
     question: Who were our top 10 clients by fees in Q2 2026?
     checked_by: Vinayak
     sql: |-
-      SELECT c.client_id,
-             c.name,
+      SELECT c.name,
              ROUND(SUM(
                f.fee_amount * CASE
                  WHEN f.fee_currency = 'USD' THEN 1
