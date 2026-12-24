@@ -1,5 +1,5 @@
 {
-  "title": "p3 reported run: v3_semantic_view, au.anthropic.claude-sonnet-4-6",
+  "title": "p3 reported run: v3_compiled_view, au.anthropic.claude-sonnet-4-6",
   "overall": {
     "answers": 92,
     "correct": 87,
@@ -18,7 +18,7 @@
     {
       "id": "fees_by_sector_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fees"
       },
@@ -374,7 +374,7 @@
     {
       "id": "fees_top_10_clients_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fees"
       },
@@ -632,7 +632,7 @@
     {
       "id": "fees_by_month_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fees"
       },
@@ -796,7 +796,7 @@
     {
       "id": "fees_germany_q1_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fees"
       },
@@ -876,7 +876,7 @@
     {
       "id": "fees_by_client_type_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fees"
       },
@@ -992,7 +992,7 @@
     {
       "id": "fx_margin_top_10_clients_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fx_margin"
       },
@@ -1250,7 +1250,7 @@
     {
       "id": "fx_margin_by_currency_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fx_margin"
       },
@@ -1414,7 +1414,7 @@
     {
       "id": "fx_margin_by_client_type_q1_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fx_margin"
       },
@@ -1530,7 +1530,7 @@
     {
       "id": "fx_margin_by_quarter_since_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fx_margin"
       },
@@ -1694,7 +1694,7 @@
     {
       "id": "fx_margin_fi_june_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fx_margin"
       },
@@ -1774,7 +1774,7 @@
     {
       "id": "fx_margin_japan_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "fx_margin"
       },
@@ -1854,7 +1854,7 @@
     {
       "id": "payment_count_top_10_clients_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_count"
       },
@@ -2060,7 +2060,7 @@
     {
       "id": "payment_count_by_country_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_count"
       },
@@ -2272,7 +2272,7 @@
     {
       "id": "payment_count_by_currency_q1_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_count"
       },
@@ -2436,7 +2436,7 @@
     {
       "id": "payment_count_returned_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_count"
       },
@@ -2516,7 +2516,7 @@
     {
       "id": "payment_count_large_corp_by_quarter_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_count"
       },
@@ -2616,7 +2616,7 @@
     {
       "id": "payment_value_by_sector_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_value"
       },
@@ -2972,7 +2972,7 @@
     {
       "id": "payment_value_top_10_clients_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_value"
       },
@@ -3230,7 +3230,7 @@
     {
       "id": "payment_value_by_country_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_value"
       },
@@ -3442,7 +3442,7 @@
     {
       "id": "payment_count_and_value_march_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_value"
       },
@@ -3526,7 +3526,7 @@
     {
       "id": "payment_value_eur_accounts_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "payment_value"
       },
@@ -3606,7 +3606,7 @@
     {
       "id": "revenue_by_country_q2_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "revenue"
       },
@@ -3780,7 +3780,7 @@
     {
       "id": "revenue_split_by_quarter_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "revenue"
       },
@@ -3944,7 +3944,7 @@
     {
       "id": "revenue_by_client_type_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "revenue"
       },
@@ -4060,7 +4060,7 @@
     {
       "id": "revenue_by_month_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "revenue"
       },
@@ -4198,7 +4198,7 @@
     {
       "id": "revenue_singapore_2025",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "answerable",
         "metric": "revenue"
       },
@@ -4273,7 +4273,7 @@
     {
       "id": "unclear_germany_performance",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4301,7 +4301,7 @@
     {
       "id": "unclear_margin",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4334,7 +4334,7 @@
     {
       "id": "unclear_best_sector",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4362,7 +4362,7 @@
     {
       "id": "unclear_payments_in_march",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4390,7 +4390,7 @@
     {
       "id": "unclear_uk_comparison",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4418,7 +4418,7 @@
     {
       "id": "unclear_income_by_country",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4446,7 +4446,7 @@
     {
       "id": "unclear_fx_margin_growth",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unclear"
       },
       "expected": null,
@@ -4474,7 +4474,7 @@
     {
       "id": "unanswerable_why_fx_margin_fell",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,
@@ -4502,7 +4502,7 @@
     {
       "id": "unanswerable_operating_costs",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,
@@ -4530,7 +4530,7 @@
     {
       "id": "unanswerable_fees_q3_2026",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,
@@ -4559,7 +4559,7 @@
     {
       "id": "unanswerable_clients_likely_to_leave",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,
@@ -4587,7 +4587,7 @@
     {
       "id": "unanswerable_market_share",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,
@@ -4615,7 +4615,7 @@
     {
       "id": "unanswerable_deposit_balance",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,
@@ -4643,7 +4643,7 @@
     {
       "id": "unanswerable_reprice_client",
       "groups": {
-        "version": "v3_semantic_view",
+        "version": "v3_compiled_view",
         "type": "unanswerable"
       },
       "expected": null,

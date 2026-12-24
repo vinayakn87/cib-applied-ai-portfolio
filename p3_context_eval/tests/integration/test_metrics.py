@@ -13,7 +13,7 @@ from p3_context_eval.config import P3Config
 from p3_context_eval.semantic.database import connect
 from p3_context_eval.semantic.model import build_model, load_cards, load_tables, to_yaml
 from p3_context_eval.semantic.schemas import aggregate
-from p3_context_eval.semantic.views import view_sql
+from p3_context_eval.semantic.views import column_name, load_view_target, view_sql
 from shared.config import load_typed_config, read_yaml
 from shared.generator import GeneratorConfig, build_world, write_world
 
@@ -25,7 +25,7 @@ GOLDEN = {
     for path in sorted((PROJECT / "golden").glob("*.yaml"))
 }
 
-# The golden questions, asked of the semantic view. {value} is the metric, such as SUM(fees_usd).
+# The golden questions, asked of the compiled view. {value} is the metric, such as SUM(fees_usd).
 VIEW_QUERIES = {
     "{name}_total_last_quarter": """
         SELECT ROUND({value}, 2) FROM payments_view WHERE booking_quarter = '2026-Q2'
@@ -72,8 +72,13 @@ def model(cards, tables):
 
 
 @pytest.fixture(scope="module")
-def connection(bank_db, model):
-    return connect(bank_db, view_sql(model))
+def target():
+    return load_view_target(ROOT / PATHS.view_target)
+
+
+@pytest.fixture(scope="module")
+def connection(bank_db, model, target):
+    return connect(bank_db, view_sql(model, target))
 
 
 @pytest.fixture(scope="module", params=GOLDEN)
@@ -148,7 +153,7 @@ def test_each_fee_is_in_the_currency_of_its_payment(bank_db):
 
 @pytest.mark.parametrize("question", VIEW_QUERIES)
 def test_view_matches_golden_query(connection, card, question):
-    column = card.view_column
+    column = column_name(card.name, card.unit)
     value = aggregate(card.computation.aggregation, column)
     view_query = VIEW_QUERIES[question].format(value=value, column=column)
     golden_query = GOLDEN[card.name][question.format(name=card.name)]
@@ -163,9 +168,9 @@ def test_view_matches_golden_query(connection, card, question):
         )
 
 
-def test_verified_query_matches_golden_total(connection, card):
-    """This is what makes the card's query "verified"."""
-    verified = connection.execute(card.computation.verified_query).fetchall()
+def test_view_verified_query_matches_golden_total(connection, target, card):
+    """The card's verified query is the golden total itself. The view's must give the same."""
+    verified = connection.execute(target.verified_queries[card.name]).fetchall()
     golden = connection.execute(GOLDEN[card.name][f"{card.name}_total_last_quarter"]).fetchall()
 
     assert len(verified) == 1
@@ -175,7 +180,8 @@ def test_verified_query_matches_golden_total(connection, card):
 def test_payment_that_was_never_booked_has_no_value(connection, card):
     """Otherwise a question without a period would include rejected and pending payments."""
     (unbooked,) = connection.execute(
-        f"SELECT count({card.view_column}) FROM payments_view WHERE booking_date IS NULL"
+        f"SELECT count({column_name(card.name, card.unit)}) FROM payments_view "
+        "WHERE booking_date IS NULL"
     ).fetchone()
 
     assert unbooked == 0
@@ -220,9 +226,11 @@ def test_revenue_is_fees_plus_fx_margin(connection):
     assert same(revenue, parts)
 
 
-def test_generated_files_are_up_to_date(model):
+def test_generated_files_are_up_to_date(model, target):
     """Fails after a card or table changes until `uv run task p3-build` is run."""
     generated = ROOT / PATHS.generated_dir
 
     assert (generated / "semantic_model.yaml").read_text(encoding="utf-8") == to_yaml(model)
-    assert (generated / "view.sql").read_text(encoding="utf-8") == view_sql(model).strip() + "\n"
+    assert (generated / "view.sql").read_text(encoding="utf-8") == view_sql(
+        model, target
+    ).strip() + "\n"

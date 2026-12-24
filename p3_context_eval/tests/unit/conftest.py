@@ -1,4 +1,5 @@
-"""The real semantic model, on a tiny hand-made view so that expected figures are obvious."""
+"""The real semantic model and view target, on a tiny hand-made view so that expected figures
+are obvious. A tiny bank payments table gives the data date, as the real bank does."""
 
 from pathlib import Path
 
@@ -6,13 +7,20 @@ import duckdb
 import pytest
 
 from p3_context_eval.semantic.model import load_model
+from p3_context_eval.semantic.views import load_view_target
 
-GENERATED = Path(__file__).parents[2] / "semantic_layer" / "generated"
+SEMANTIC_LAYER = Path(__file__).parents[2] / "semantic_layer"
+GENERATED = SEMANTIC_LAYER / "generated"
 
 
 @pytest.fixture(scope="session")
 def semantic_model():
     return load_model(GENERATED / "semantic_model.yaml")
+
+
+@pytest.fixture(scope="session")
+def view_target():
+    return load_view_target(SEMANTIC_LAYER / "targets" / "duckdb_view.yaml")
 
 
 @pytest.fixture
@@ -26,5 +34,10 @@ def small_view():
                 ('P4', 'retail', NULL, NULL, NULL, NULL, NULL, NULL, NULL)
             ) AS t(payment_id, sector, booking_date, booking_quarter, fees_usd, fx_margin_usd,
                    revenue_usd, payment_value_usd, payment_count)
+        """)
+        connection.execute("ATTACH ':memory:' AS bank")
+        connection.execute("""
+            CREATE TABLE bank.main.payments AS
+            SELECT payment_id, booking_date, 'USD' AS currency FROM payments_view
         """)
         yield connection

@@ -1,4 +1,4 @@
-# Golden questions for fees. The SQL runs on the original tables, never on the semantic view, so
+# Golden questions for fees. The SQL runs on the original tables, never on the compiled view, so
 # a mistake in the view shows up as a difference.
 #
 # checked_by stays empty until Vinayak has read the SQL and agrees that it answers the question.

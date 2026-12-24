@@ -14,10 +14,9 @@ from p3_context_eval.agent.answer import to_text
 from p3_context_eval.agent.context import Version, build_context
 from p3_context_eval.agent.schemas import Result
 from p3_context_eval.config import DEFAULT_CONFIG, P3Config
-from p3_context_eval.evaluation.golden import load_golden, verified_queries
 from p3_context_eval.semantic.database import connect
 from p3_context_eval.semantic.model import load_model
-from p3_context_eval.semantic.views import view_sql
+from p3_context_eval.semantic.views import load_view_target, view_sql
 from shared.config import load_settings, load_typed_config
 from shared.llm import get_pydantic_ai_model, resolve_model
 
@@ -48,8 +47,8 @@ def main() -> None:
     config = load_typed_config(P3Config, args.config)
     model = load_model(config.semantic_layer.generated_dir / "semantic_model.yaml")
     settings = load_settings()
-    connection = connect(config.bank_db, view_sql(model))
-    verified = verified_queries(load_golden(config.golden_dir), model)
+    target = load_view_target(config.semantic_layer.view_target)
+    connection = connect(config.bank_db, view_sql(model, target))
 
     result = ask(
         args.question,
@@ -58,7 +57,7 @@ def main() -> None:
         llm=get_pydantic_ai_model(settings),
         instructions=instructions,
         today=config.reference_date,
-        context=build_context(args.version, model, connection, verified),
+        context=build_context(args.version, model, connection, target),
     )
     print(to_text(result))
     write_log(config.ask_log, result, llm_name=resolve_model(settings)[1])

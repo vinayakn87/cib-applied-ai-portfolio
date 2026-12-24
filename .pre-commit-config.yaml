@@ -9,7 +9,8 @@ repos:
       - id: check-yaml
       - id: check-toml
       - id: check-added-large-files
-        exclude: ^uv\.lock$
+        # The demo recording is embedded in the README; GitHub shows GIFs up to 10 MB inline.
+        exclude: ^(uv\.lock|p3_context_eval/docs/brief/demo\.gif)$
         args: ["--maxkb=1000"]
       - id: detect-private-key
 

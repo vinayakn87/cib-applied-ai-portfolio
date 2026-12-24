@@ -68,7 +68,7 @@ def ask(
 
     # 3. Check the SQL before it runs. Either step can raise CouldNotAnswerError.
     try:
-        check_query(reply, model, context.version)
+        check_query(reply, model, context)
         answer = run_query(reply, model, connection)
     except CouldNotAnswerError as error:
         outcome = CouldNotAnswer(reason=str(error), sql=reply.sql)

@@ -5,7 +5,7 @@
 <title>P3 brief: Semantic models as context for LLMs that query data</title>
 <!-- Figures from results/reported_comparison.md and the reported runs' scores.json. -->
 <style>
-  @page { size: A4; margin: 13mm 15mm 12mm 15mm; }
+  @page { size: A4; margin: 9mm 15mm 7mm 15mm; }
   :root {
     --text-primary: #191919;
     --text-secondary: #666666;
@@ -14,11 +14,11 @@
     --series-1: #257de0;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 9.4pt;
-         line-height: 1.38; color: var(--text-primary); }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt;
+         line-height: 1.33; color: var(--text-primary); }
   h1 { font-size: 15.5pt; margin: 0 0 1mm; font-weight: 600; }
   .sub { color: var(--text-secondary); font-size: 8.6pt; margin-bottom: 3.5mm; }
-  h2 { font-size: 10.5pt; margin: 4mm 0 1.2mm; padding-bottom: 0.8mm; font-weight: 600;
+  h2 { font-size: 10.5pt; margin: 3.2mm 0 1.1mm; padding-bottom: 0.8mm; font-weight: 600;
        border-bottom: 1px solid var(--rule); }
   p { margin: 0 0 1.5mm; }
   ul { margin: 0; padding-left: 4.5mm; }
@@ -26,28 +26,43 @@
   .muted { color: var(--text-secondary); }
   svg text { font-family: "Segoe UI", Arial, sans-serif; fill: var(--text-primary); }
   .charts { display: flex; justify-content: space-between; margin: 1.5mm 0 1mm; }
-  .key { font-size: 8.4pt; color: var(--text-secondary); margin-bottom: 1mm; }
-  footer { margin-top: 4mm; padding-top: 1.5mm; border-top: 1px solid var(--rule);
+  .key { font-size: 8.4pt; color: var(--text-secondary); margin-bottom: 1mm; display: flex;
+         justify-content: space-between; gap: 4mm; }
+  .key span { flex: 1; }
+  .demo { margin: 1.5mm 0 0; }
+  .demo a { color: #257de0; text-decoration: none; font-weight: 600; }
+  .cols { display: flex; gap: 6mm; }
+  .cols > div { flex: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.4pt; }
+  td { padding: 0.5mm 1.5mm 0.5mm 0; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  tr, li { break-inside: avoid; }
+  footer { margin-top: 1.8mm; padding-top: 1mm; border-top: 1px solid var(--rule);
            font-size: 8pt; color: var(--text-secondary); }
 </style>
 </head>
 <body>
 
 <h1>Semantic models as context for LLMs that query data</h1>
-<div class="sub">Vinayak Naik &nbsp;|&nbsp; Portfolio project 3 &nbsp;|&nbsp; Public and synthetic data only</div>
+<div class="sub">Vinayak Naik &nbsp;|&nbsp; Portfolio project 3 &nbsp;|&nbsp; Public and synthetic data only &nbsp;|&nbsp; Code, full results and decision record in <b>p3_context_eval/</b></div>
 
 <h2>Problem</h2>
 <p><b>LLMs that query data return confident wrong figures when they lack context.</b> Given only
-tables, an LLM guesses what a metric means, how tables join and how values convert. Its SQL runs
-and returns a believable number.</p>
-<p><b>Fix tested:</b> give the LLM a governed semantic model as context, so it queries metrics that
-are defined, owned and tested once, instead of rebuilding them from raw tables.</p>
-<p><b>Use case:</b> fees, FX margin and revenue on a synthetic transaction bank: five tables, many
-currencies, and definitions that differ between analysts in practice.</p>
+tables, an LLM guesses what a metric means, how the tables join and how values convert. Its SQL
+runs and returns a believable number.</p>
+<p><b>Fix tested.</b> Give the LLM a governed semantic model as context. Tables give names and
+types. The model adds the business meaning: for each metric, its definition, exclusions, synonyms,
+when to ask a clarifying question, formula, unit, owner and version, plus the dimensions to filter
+by and the joins between tables. The model is written once in an open format (Apache Ossie) and
+names no platform object. An LLM can read it as it is, and code can convert it for a data platform.</p>
+<p><b>Use case.</b> A dummy transaction banking dataset: payments, accounts, clients, fees and FX
+rates, in six currencies. It has five metrics: payment count, payment value, fees, FX margin and
+revenue (fees plus FX margin), all in USD except the count. Banking is only the demo; the method
+does not depend on it.</p>
 
 <h2>Approach</h2>
-<svg width="680" height="150" viewBox="0 0 680 150" role="img"
-     aria-label="Build time: knowledge cards and shared tables file go through a build script into a semantic model and a DuckDB view, tested against golden queries. Ask time: a question goes to one LLM call, then an SQL check, then DuckDB, then an answer with its definition.">
+<svg width="680" height="138" viewBox="0 0 680 138" role="img"
+     aria-label="Build: knowledge cards go through a script into a portable semantic model, which is compiled to a DuckDB view; a converter layer for Snowflake and Databricks is the next step. Ask: a question goes to one LLM call, then an SQL check, then DuckDB, then an answer with its definition.">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L10,5 L0,10 z" fill="#666666"/>
@@ -64,47 +79,56 @@ currencies, and definitions that differ between analysts in practice.</p>
   <text class="lane" x="0" y="10">BUILD (CODE, NO LLM)</text>
   <rect class="b" x="0" y="16" width="140" height="44" rx="4"/>
   <text class="t" x="8" y="33">Knowledge cards</text>
-  <text class="s" x="8" y="47">meaning, synonyms, formula,</text>
-  <text class="s" x="8" y="57">owner, version</text>
+  <text class="s" x="8" y="47">Meaning, synonyms, formula,</text>
+  <text class="s" x="8" y="57">owner and version</text>
   <rect class="b" x="172" y="16" width="140" height="44" rx="4"/>
   <text class="t" x="180" y="33">Semantic model</text>
-  <text class="s" x="180" y="47">open format (Apache Ossie)</text>
-  <text class="s" x="180" y="57">generated by a script</text>
+  <text class="s" x="180" y="47">Open format (Apache Ossie),</text>
+  <text class="s" x="180" y="57">names no platform object</text>
   <rect class="k" x="344" y="16" width="160" height="44" rx="4"/>
-  <text class="t" x="352" y="33">Semantic view (DuckDB)</text>
-  <text class="s" x="352" y="47">joins and USD conversion once</text>
-  <text class="s" x="352" y="57">tested against golden queries</text>
+  <text class="t" x="352" y="33">Compiled view (DuckDB)</text>
+  <text class="s" x="352" y="47">Joins and USD conversion,</text>
+  <text class="s" x="352" y="57">written once by code</text>
+  <rect class="b" x="536" y="16" width="144" height="44" rx="4" stroke-dasharray="3 2"/>
+  <text class="t" x="544" y="33">Converter layer</text>
+  <text class="s" x="544" y="47">Snowflake semantic views,</text>
+  <text class="s" x="544" y="57">Databricks metric views (next)</text>
+  <path class="a" d="M504,38 L534,38" stroke-dasharray="3 2"/>
   <path class="a" d="M140,38 L170,38"/>
   <path class="a" d="M312,38 L342,38"/>
 
   <text class="lane" x="0" y="86">ASK (ONE LLM CALL PER QUESTION)</text>
   <rect class="b" x="0" y="92" width="110" height="44" rx="4"/>
   <text class="t" x="8" y="109">Question</text>
-  <text class="s" x="8" y="123">plain language</text>
+  <text class="s" x="8" y="123">In plain language</text>
   <rect class="b" x="138" y="92" width="130" height="44" rx="4"/>
   <text class="t" x="146" y="109">LLM</text>
-  <text class="s" x="146" y="123">SQL, clarifying question</text>
-  <text class="s" x="146" y="133">or refusal</text>
+  <text class="s" x="146" y="123">SQL, a clarifying question</text>
+  <text class="s" x="146" y="133">or a refusal</text>
   <rect class="b" x="296" y="92" width="120" height="44" rx="4"/>
   <text class="t" x="304" y="109">SQL check</text>
-  <text class="s" x="304" y="123">view only, read only,</text>
-  <text class="s" x="304" y="133">metric matches its label</text>
+  <text class="s" x="304" y="123">One read-only SELECT on</text>
+  <text class="s" x="304" y="133">the view; metrics match</text>
   <rect class="b" x="444" y="92" width="236" height="44" rx="4"/>
-  <text class="t" x="452" y="109">Code runs it and answers</text>
-  <text class="s" x="452" y="123">figure + definition, version, SQL, data date</text>
-  <text class="s" x="452" y="133">the LLM never writes a number</text>
+  <text class="t" x="452" y="109">DuckDB runs it; code answers</text>
+  <text class="s" x="452" y="123">Figure, definition, version, SQL, data date</text>
+  <text class="s" x="452" y="133">The LLM never writes a number</text>
   <path class="a" d="M110,114 L136,114"/>
   <path class="a" d="M268,114 L294,114"/>
   <path class="a" d="M416,114 L442,114"/>
   <path class="a" d="M424,60 L424,74 L203,74 L203,90"/>
-  <text class="s" x="210" y="71">metrics and view columns as context</text>
+  <text class="s" x="210" y="71">Metrics and view columns as context</text>
 </svg>
 
+
 <h2>Evaluation</h2>
-<p>One agent, one model (Claude Sonnet 4.6 on Amazon Bedrock), three contexts. 40 held-out questions:
-26 answerable × 3 wordings = 78 answers, plus 7 unclear and 7 unanswerable = 92 answers per version,
-scored by code against golden queries written on the original tables.</p>
-<div class="key"><b>v1</b> data dictionary, no metric definitions &nbsp;&nbsp; <b>v2</b> the same definitions written as text, SQL on tables &nbsp;&nbsp; <b>v3</b> semantic view</div>
+<p>Same agent and model, three contexts, 40 held-out questions: 26 answerable in 3 wordings (78
+answers), 7 unclear and 7 unanswerable, so 92 answers per version, scored by code against golden queries.</p>
+<div class="key">
+  <span><b>v1 Data dictionary:</b> tables and column meanings, no metrics</span>
+  <span><b>v2 Semantic model as text:</b> v1 plus the metric definitions</span>
+  <span><b>v3 Compiled view:</b> the same definitions and one view, no tables</span>
+</div>
 
 <div class="charts">
   <!-- Panel 1: right answers, of 78. Bar scale: 144px = 78. -->
@@ -145,32 +169,38 @@ scored by code against golden queries written on the original tables.</p>
 </div>
 
 <ul>
-  <li><b>A data dictionary is not enough.</b> 13 of 78 right and 48 confident wrong figures. It says
-  what columns hold, not which payments count, what must be converted to USD or what FX margin is.</li>
-  <li><b>The view matches the text on accuracy</b> (74 against 75 of 78, within the variation between
-  runs) <b>at about half the input tokens</b>, about as many as the data dictionary, and its correct
-  queries are 5 lines against 22.</li>
-  <li><b>Only the view makes each answer checkable.</b> Code confirms the figure comes from the
-  tested metric column it claims. With definitions as text, the LLM rewrites the conversion in every
-  query and nothing checks it.</li>
+  <li><b>A data dictionary is not enough:</b> 13 of 78 right and 48 confident wrong figures. It does
+  not say which payments count, what to convert to USD or what FX margin is.</li>
+  <li><b>The compiled view matches the text at half the tokens:</b> 74 against 75 of 78, within
+  run-to-run variation, with 5-line queries against 22.</li>
+  <li><b>Only the view lets code confirm the formula:</b> as text, the LLM rewrites it in every query.</li>
 </ul>
 
-<h2>At CIB scale</h2>
+<!-- Placeholder link: replace with the GitHub URL of docs/brief/demo.gif once the repo is pushed. -->
+<p class="demo"><a href="https://github.com/your-account/your-repo/blob/main/p3_context_eval/docs/brief/demo.gif">&#9654; Watch the 1-minute demo</a><span class="muted">: the same question with v1 and v3, then a question the data cannot answer.</span></p>
+
+<h2>Tech stack and key decisions</h2>
+<p><b>Stack.</b> Python 3.12 with uv; DuckDB for data, the view and SQL parsing; Apache Ossie 0.1.1;
+Pydantic and pydantic-ai; Claude Sonnet 4.6 on Amazon Bedrock; our own evalkit for scoring.</p>
+<table>
+  <tr><td>Open model format</td><td>Over a vendor format: one set of definitions for every platform. Cost: a young standard.</td></tr>
+  <tr><td>LLM queries the view</td><td>Over the model as text: half the tokens, and code checks the metric. Cost: per-payment metrics only.</td></tr>
+  <tr><td>pydantic-ai</td><td>Over LangChain or the raw SDK: typed replies, swappable provider, tests without an LLM. Cost: a young library.</td></tr>
+</table>
+
+<h2>Next steps</h2>
 <ul>
-  <li><b>Query target:</b> the metric layer of the bank's data platform (semantic or metric views),
-  with SQL on tables as a fallback that is labelled as not governed.</li>
-  <li><b>Many metrics:</b> one semantic model per subject; a search step picks the few metrics a
-  question needs.</li>
-  <li><b>Governance:</b> finance owners approve each card; a change creates a new version.</li>
-  <li><b>Evaluation as a gate:</b> questions taken from real usage, asked several times, rerun on
-  every change to a card, view, model or prompt.</li>
-  <li><b>Access:</b> a read-only role on the views with the user's own permissions. LLM calls go
-  through one module set by configuration, so the firm's approved model gateway plugs in there.</li>
+  <li><b>Converter layer.</b> Turn the model into Snowflake semantic views and Databricks metric
+  views, in place of the DuckDB view.</li>
+  <li><b>Check filters and periods.</b> The LLM returns metrics, dimensions and filters; code checks
+  each against the model and writes the SQL.</li>
+  <li><b>Conversational agent.</b> An agentic loop that keeps the conversation going, answers
+  follow-up questions and retries a failed query, with DuckDB still computing every figure.</li>
+  <li><b>Measure variation.</b> Ask each wording several times, with more than one model and on
+  real, less tidy data.</li>
+  <li><b>Scale beyond one view.</b> One model per subject, a search step that picks the metrics a
+  question needs, and metrics with no value per payment, such as balances.</li>
 </ul>
-
-<footer>Built on personal accounts with public and synthetic data. Code, full results and the
-decision record are in <b>p3_context_eval/</b> (README, results/reported_comparison.md,
-docs/adr/0001).</footer>
 
 </body>
 </html>

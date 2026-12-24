@@ -1,7 +1,11 @@
 """Shapes of the files in the semantic layer.
 
 Two are written by people: ``KnowledgeCard`` (one per metric) and ``TablesFile``. One is
-generated from them: ``SemanticModel``, in the Apache Ossie 0.1.1 format.
+generated from them: ``SemanticModel``, in the Apache Ossie 0.1.1 format. It is portable: it
+names no view or other object of one platform.
+
+``ViewTarget`` is written by people too, but belongs to one target, the DuckDB view used in this
+demo. It is kept out of the semantic model.
 """
 
 from __future__ import annotations
@@ -70,7 +74,7 @@ class Computation(Strict):
     # The amount for one payment, from table.column names or from other cards (metrics.name).
     value: str = Field(min_length=1)
     aggregation: Literal["SUM", "COUNT", "COUNT_DISTINCT", "AVG"]
-    verified_query: str = Field(min_length=1)  # simplest query for the metric, on the view
+    verified_query: str = Field(min_length=1)  # simplest query for the metric, on source tables
 
 
 class Governance(Strict):
@@ -103,16 +107,11 @@ class KnowledgeCard(Authored):
             raise ValueError(f"{self.name} needs a unit, because it is not a count")
         return self
 
-    @property
-    def view_column(self) -> str:
-        """Name of the metric's column in the semantic view, for example ``fees_usd``."""
-        return f"{self.name}_{self.unit.lower()}" if self.unit else self.name
-
 
 class Column(Strict):
     name: str = Field(pattern=IDENTIFIER)
     sql: str | None = None  # defaults to the column's own name
-    in_view: bool = False
+    dimension: bool = False  # available for filters and breakdowns
     is_time: bool = False
     description: str | None = None
 
@@ -137,10 +136,13 @@ class TablesFile(Strict):
 
     name: str = Field(pattern=IDENTIFIER)
     description: str
-    view: str = Field(pattern=IDENTIFIER)
-    base: str
     tables: list[Table] = Field(min_length=1)
     joins: list[Join]
+
+    @property
+    def root(self) -> str:
+        """The table the joins start from: the first join's ``from``, or the only table."""
+        return self.joins[0].from_ if self.joins else self.tables[0].name
 
     @model_validator(mode="after")
     def _is_consistent(self) -> Self:
@@ -148,13 +150,13 @@ class TablesFile(Strict):
         keys = {t.name: set(t.key) for t in self.tables}
         if len(columns) != len(self.tables):
             raise ValueError("table names must be unique")
-        if self.base not in columns:
-            raise ValueError(f"base table {self.base} is not defined")
+        if self.root not in columns:
+            raise ValueError(f"the joins start from {self.root}, which is not defined")
         for table, key in keys.items():
             if unknown := key - columns[table]:
                 raise ValueError(f"key of {table} uses unknown columns {sorted(unknown)}")
 
-        joined = {self.base}
+        joined = {self.root}
         for join in self.joins:
             label = f"join {join.from_} -> {join.to}"
             if join.from_ not in joined:
@@ -170,11 +172,15 @@ class TablesFile(Strict):
             joined.add(join.to)
         if unused := set(columns) - joined:
             raise ValueError(f"tables never joined: {sorted(unused)}")
-
-        in_view = [c.name for t in self.tables for c in t.columns if c.in_view]
-        if len(in_view) != len(set(in_view)):
-            raise ValueError("view columns must have unique names")
         return self
+
+
+class ViewTarget(Authored):
+    """The DuckDB view built from the semantic model: one target of it, not part of it."""
+
+    view: str = Field(pattern=IDENTIFIER)
+    base: str  # dataset with one row per row of the view
+    verified_queries: dict[str, str]  # metric name: the simplest query for it, on the view
 
 
 # --- generated file: Apache Ossie 0.1.1 ---------------------------------------
@@ -224,7 +230,7 @@ class Dimension(Strict):
 class OssieField(Strict):
     name: str
     expression: Expression
-    dimension: Dimension | None = None  # set only for columns that are in the view
+    dimension: Dimension | None = None  # set only for fields to filter and group by
     description: str | None = None
 
 
@@ -253,12 +259,8 @@ class Metric(Strict):
 
     @property
     def attributes(self) -> dict[str, Any]:
-        """Governance and view details, such as owner, version, status and aggregation."""
+        """Governance details, such as owner, version, status, unit and aggregation."""
         return json.loads(self.custom_extensions[0].data)
-
-    @property
-    def view_column(self) -> str:
-        return self.attributes["view_column"]
 
     @property
     def row_value(self) -> str:
@@ -273,17 +275,6 @@ class OssieModel(Strict):
     datasets: list[Dataset]
     relationships: list[Relationship]
     metrics: list[Metric]
-    custom_extensions: list[Extension]
-
-    @property
-    def view(self) -> str:
-        """Name of the semantic view."""
-        return json.loads(self.custom_extensions[0].data)["view"]
-
-    @property
-    def base(self) -> str:
-        """Dataset whose rows are the rows of the view."""
-        return json.loads(self.custom_extensions[0].data)["base"]
 
 
 class SemanticModel(Strict):

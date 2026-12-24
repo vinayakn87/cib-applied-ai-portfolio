@@ -135,8 +135,8 @@ every time.
 1. The same agent with a data dictionary: what each column of the tables means, keys,
    calculated columns, the USD rates and the joins, but no metric definitions. This shows
    whether metric definitions help beyond a data dictionary.
-2. The same agent with the data dictionary and the metric definitions as text in its prompt.
-   This shows whether a semantic layer helps more than a detailed prompt.
+2. The same agent with the data dictionary and the semantic model's metric definitions as text
+   in its prompt. This shows whether a compiled view helps more than a detailed prompt.
 
 **Business.** A demo cannot measure these. A pilot would track:
 
@@ -177,8 +177,11 @@ run.
 
 ## 6. Solution approach
 
-The LLM writes SQL, but only against semantic views. Joins, exchange rate lookups and currency
-conversion are already done inside the views, so the LLM never has to work them out.
+The LLM writes SQL, but only against a view compiled from the semantic model. Joins, exchange
+rate lookups and currency conversion are already done inside the view, so the LLM never has to
+work them out. In this demo the view is compiled for DuckDB by our own code. In production, a
+converter layer would turn the same model into the data platform's own semantic or metric views,
+such as Snowflake semantic views or Databricks metric views.
 
 ```
 Knowledge cards (YAML)          Shared tables file (YAML)
@@ -188,7 +191,7 @@ one per metric                  tables, joins, USD conversion, breakdowns
                          |
           semantic model (generated, Apache Ossie YAML)
                |                         |
-     semantic view in DuckDB      context for the LLM
+     compiled view in DuckDB      context for the LLM
                |                         |
                |         question ---> one LLM call ---> clarifying question or refusal
                |                         |
@@ -199,39 +202,43 @@ one per metric                  tables, joins, USD conversion, breakdowns
 
 | File | Holds | Looked after by |
 |---|---|---|
-| Knowledge card, one per metric | Plain-language meaning, synonyms, when to ask for clarification, formula, one verified query, owner, version and approval status | Domain owner, with the data team for the formula |
+| Knowledge card, one per metric | Plain-language meaning, synonyms, when to ask for clarification, formula, one verified query on the original tables, owner, version and approval status | Domain owner, with the data team for the formula |
 | Shared tables file | Tables, joins, USD conversion and breakdowns that every metric uses | Data team |
-| Semantic model | Everything from the two files above | Nobody edits it: a script generates it |
+| Semantic model | Everything from the two files above, with no platform detail | Nobody edits it: a script generates it |
+| DuckDB view target | The view's name, the table its rows come from, and one verified query per metric on the view | Data team |
 
-The semantic model is the only source the LLM sees. The script that builds it does not use an LLM,
-so the same files always give the same model and view. Each fact is written in one file only.
+The semantic model is the only source of definitions the LLM sees. It names no view, so the same
+model can be read by an LLM as it is (version 2), compiled to the DuckDB view (version 3), or
+converted to another platform. The script that builds it does not use an LLM, so the same files
+always give the same model and view. Each fact is written in one file only.
 
 **Key design choices**
 
 | Choice | Reason | Cost |
 |---|---|---|
-| The LLM writes SQL against semantic views | It can combine filters and breakdowns freely, while the calculations that cause most harm when wrong are fixed in the view | It can still choose the wrong metric, filter or period |
+| The LLM writes SQL against a compiled view | It can combine filters and breakdowns freely, while the calculations that cause most harm when wrong are fixed in the view | It can still choose the wrong metric, filter or period |
 | The semantic model follows the Apache Ossie 0.1.1 format | It is an open standard, so other platforms can read the same definitions | We support only the parts of the standard this project needs |
 | One LLM call per question, plus a clarifying question when needed | Fewer steps mean fewer places to go wrong | No automatic retry on a hard question |
 | DuckDB calculates every figure and code places it in the answer | The LLM never computes or retypes a number | Answers read less naturally |
 
-In production, the views would be built on the semantic layer of the data platform in use, not on
-the code in this project.
+In production, a converter layer would build the views on the semantic layer of the data platform
+in use, not on the code in this project.
 
 ## 7. Evaluation plan
 
 **What is compared.** Three versions of the same agent, with the same model, instructions and
 question set. Only the context changes:
 
-1. Data dictionary only.
-2. Data dictionary plus the metric definitions as text.
-3. Semantic views.
+1. Data dictionary: the tables and what their columns mean, no metrics.
+2. Semantic model as text: the data dictionary plus the metric definitions from the semantic model.
+3. Compiled view: the same metric definitions and the columns of a view compiled from the model,
+   without the tables.
 
 The text in version 2 is produced by code from the same generated semantic model as version 3,
 so it states the same formulas, joins and conversions. Otherwise version 3 could win because it
 was given more information, not because of how the information is provided. Version 2 also gets
-each metric's verified query, rewritten for the original tables: the signed golden query for
-that metric's total last quarter. Those five questions are tuning questions, so no reported
+each metric's verified query from the model, which is on the original tables: the signed golden
+query for that metric's total last quarter. Those five questions are tuning questions, so no reported
 answer is in any context. Version 1 gets a data dictionary: the names and types of the columns
 of the five tables the metrics use, and everything in the shared tables file (what each column
 means, keys, calculated columns, the USD rate query and the joins). It gets no metric definitions,
@@ -239,7 +246,7 @@ so version 2 is exactly version 1 plus the metric definitions. All three version
 instructions.
 
 **Golden queries.** Every answerable question has a golden SQL query with a known output. The
-queries run on the original tables, not on the semantic views, so a mistake in a view shows up as
+queries run on the original tables, not on the compiled view, so a mistake in the view shows up as
 a wrong answer instead of being marked correct. They are drafted with an LLM, and each one is
 checked by Vinayak before it is used.
 
@@ -270,7 +277,7 @@ wordings use synonyms that are not in the knowledge cards, so the test is not on
 The reported set is small, so results are given as counts, such as 25 of 26.
 
 **If versions 2 and 3 score the same,** the conclusion is that clear definitions drive accuracy,
-and that semantic views do not add to it on this data. The case for semantic views would then
+and that a compiled view does not add to it on this data. The case for the view would then
 rest on two other points: they hold the full recipe for a metric in a form that code can run and
 check, and the Ossie format lets other platforms read the same definitions.
 

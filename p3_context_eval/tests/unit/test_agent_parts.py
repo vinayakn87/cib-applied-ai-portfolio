@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from p3_context_eval.agent.answer import run_query, to_text
-from p3_context_eval.agent.context import semantic_context
+from p3_context_eval.agent.context import AgentContext, Version, allowed_tables, semantic_context
 from p3_context_eval.agent.schemas import (
     ClarifyingQuestion,
     CouldNotAnswer,
@@ -21,24 +21,31 @@ def query(sql, *metrics):
     return Query(metrics=metrics or ["fees"], title="Fees, Q2 2026", sql=sql)
 
 
+@pytest.fixture(scope="module")
+def v3(view_target):
+    """What the SQL check needs from v3's context: its version and the view it may read."""
+    tables = allowed_tables(Version.V3, view_target)
+    return AgentContext(version=Version.V3, text="", allowed_tables=tables)
+
+
 # --- context -------------------------------------------------------------------
 
 
-def test_context_has_every_metric_and_view_column(semantic_model):
-    text = semantic_context(semantic_model)
+def test_context_has_every_metric_and_view_column(semantic_model, view_target):
+    text = semantic_context(semantic_model, view_target)
 
     for metric in semantic_model.model.metrics:
         assert f"### {metric.name}\n" in text
         assert metric.description in text
-        assert metric.ai_context.verified_query in text
+        assert view_target.verified_queries[metric.name] in text
     for dataset in semantic_model.model.datasets:
         for field in dataset.fields:
             if field.dimension:
                 assert f"- {field.name}: {field.description}" in text
 
 
-def test_context_leaves_out_the_original_tables(semantic_model):
-    text = semantic_context(semantic_model)
+def test_context_leaves_out_the_original_tables(semantic_model, view_target):
+    text = semantic_context(semantic_model, view_target)
 
     assert "bank.main" not in text
     assert "usd_per_unit" not in text
@@ -59,13 +66,13 @@ def test_context_leaves_out_the_original_tables(semantic_model):
         "/ (SELECT SUM(fees_usd) FROM payments_view)",
     ],
 )
-def test_select_on_the_view_passes(semantic_model, sql):
-    check_query(query(sql), semantic_model)
+def test_select_on_the_view_passes(semantic_model, v3, sql):
+    check_query(query(sql), semantic_model, v3)
 
 
-def test_verified_queries_pass(semantic_model):
-    for metric in semantic_model.model.metrics:
-        check_query(query(metric.ai_context.verified_query, metric.name), semantic_model)
+def test_view_verified_queries_pass(semantic_model, view_target, v3):
+    for name, sql in view_target.verified_queries.items():
+        check_query(query(sql, name), semantic_model, v3)
 
 
 @pytest.mark.parametrize(
@@ -91,9 +98,9 @@ def test_verified_queries_pass(semantic_model):
         ),
     ],
 )
-def test_other_sql_is_rejected(semantic_model, sql, reason):
+def test_other_sql_is_rejected(semantic_model, v3, sql, reason):
     with pytest.raises(CouldNotAnswerError, match=reason):
-        check_query(query(sql), semantic_model)
+        check_query(query(sql), semantic_model, v3)
 
 
 @pytest.mark.parametrize(
@@ -104,9 +111,9 @@ def test_other_sql_is_rejected(semantic_model, sql, reason):
         ("fees_usd", "profit", "no metric called profit"),
     ],
 )
-def test_definition_shown_must_match_the_sql(semantic_model, column, named, reason):
+def test_definition_shown_must_match_the_sql(semantic_model, v3, column, named, reason):
     with pytest.raises(CouldNotAnswerError, match=reason):
-        check_query(query(f"SELECT {column} FROM payments_view", named), semantic_model)
+        check_query(query(f"SELECT {column} FROM payments_view", named), semantic_model, v3)
 
 
 # --- running and showing -------------------------------------------------------

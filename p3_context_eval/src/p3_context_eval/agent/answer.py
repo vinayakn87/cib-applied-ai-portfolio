@@ -19,6 +19,7 @@ from p3_context_eval.agent.schemas import (
     Result,
 )
 from p3_context_eval.semantic.schemas import SemanticModel
+from p3_context_eval.semantic.views import source_sql
 
 MAX_ROWS_SHOWN = 50
 
@@ -58,14 +59,16 @@ def _metrics_used(query: Query, model: SemanticModel) -> list[MetricUsed]:
 
 
 def _data_to(model: SemanticModel, connection: duckdb.DuckDBPyConnection) -> date:
-    """The latest date in the view, from its first time column (the booking date)."""
-    column = next(
-        field.name
+    """The latest date in the data: the model's first time field (the booking date), read from
+    its source table, so that no version needs the view for it."""
+    dataset, field = next(
+        (dataset, field)
         for dataset in model.model.datasets
         for field in dataset.fields
         if field.dimension and field.dimension.is_time
     )
-    (latest,) = connection.execute(f"SELECT max({column}) FROM {model.model.view}").fetchone()
+    sql = f"SELECT max({field.expression.sql}) FROM {source_sql(dataset)}"
+    (latest,) = connection.execute(sql).fetchone()
     return latest
 
 

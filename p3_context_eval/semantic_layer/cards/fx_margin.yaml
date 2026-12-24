@@ -40,10 +40,31 @@ computation:
     * (payments.amount * usd_rates.usd_per_unit
     - payments.instructed_amount * instructed_usd_rates.usd_per_unit)
   aggregation: SUM
+  # On the source tables, so any platform can run it. The signed golden query for
+  # "total last quarter"; a test keeps the two the same.
   verified_query: |-
-    SELECT SUM(fx_margin_usd) AS fx_margin_usd
-    FROM payments_view
-    WHERE booking_quarter = '2026-Q2'
+    WITH converted AS (
+      SELECT p.payment_id, p.direction, p.booking_date,
+             CASE WHEN p.direction = 'inbound' THEN p.creditor_account
+                  ELSE p.debtor_account END AS client_account,
+             p.amount * CASE WHEN p.currency = 'USD' THEN 1
+                      WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate
+                      ELSE 1 / a.rate END AS account_usd,
+             p.instructed_amount * CASE WHEN p.instructed_currency = 'USD' THEN 1
+                      WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate
+                      ELSE 1 / i.rate END AS instructed_usd
+      FROM bank.main.payments p
+      LEFT JOIN bank.main.fx_rates a
+        ON a.date = p.booking_date
+       AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)
+      LEFT JOIN bank.main.fx_rates i
+        ON i.date = p.booking_date
+       AND i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)
+      WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
+    )
+    SELECT ROUND(COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)
+                 + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS fx_margin_usd
+    FROM converted v
 
 governance:
   owner: head_of_transaction_banking_finance  # a role, not a person

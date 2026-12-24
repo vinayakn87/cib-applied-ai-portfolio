@@ -1,7 +1,7 @@
 """Ask every question of one split, score the replies with evalkit, and write the report.
 
 Run with `uv run task p3-eval --split tuning --version v3`. The version picks the agent's context:
-v1 table structure, v2 definitions as text, v3 the semantic view.
+v1 data dictionary, v2 semantic model as text, v3 compiled view.
 """
 
 from __future__ import annotations
@@ -21,11 +21,11 @@ from p3_context_eval.agent import schemas as agent
 from p3_context_eval.agent.agent import ask, load_instructions
 from p3_context_eval.agent.context import Version, build_context
 from p3_context_eval.config import DEFAULT_CONFIG, P3Config
-from p3_context_eval.evaluation.golden import GoldenQuery, load_golden, verified_queries
+from p3_context_eval.evaluation.golden import GoldenQuery, load_golden
 from p3_context_eval.evaluation.questions import EvalQuestion, QuestionType, Split, load_questions
 from p3_context_eval.semantic.database import connect
 from p3_context_eval.semantic.model import load_model
-from p3_context_eval.semantic.views import view_sql
+from p3_context_eval.semantic.views import load_view_target, view_sql
 from shared.config import load_settings, load_typed_config
 from shared.llm import get_pydantic_ai_model, resolve_model
 
@@ -99,10 +99,9 @@ def main() -> None:
         sys.exit(f"A reported run needs signed golden queries. Not signed: {missing}")
 
     model = load_model(config.semantic_layer.generated_dir / "semantic_model.yaml")
-    connection = connect(config.bank_db, view_sql(model))
-    context = build_context(
-        args.version, model, connection, verified=verified_queries(golden, model)
-    )
+    target = load_view_target(config.semantic_layer.view_target)
+    connection = connect(config.bank_db, view_sql(model, target))
+    context = build_context(args.version, model, connection, target)
     settings = load_settings()
     ask_one = functools.partial(
         ask,

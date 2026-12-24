@@ -9,6 +9,7 @@ from pydantic_ai.models.function import FunctionModel
 from p3_context_eval.agent.agent import INSTRUCTIONS_FILE, ask, load_instructions
 from p3_context_eval.agent.context import Version, build_context, semantic_context
 from p3_context_eval.agent.schemas import Answer, ClarifyingQuestion, CouldNotAnswer, Refusal
+from p3_context_eval.semantic.views import metric_column
 
 QUESTION = "What were our fees by sector last quarter?"
 SQL = (
@@ -37,7 +38,7 @@ class FakeLLM:
 
 
 @pytest.fixture
-def ask_with(semantic_model, small_view):
+def ask_with(semantic_model, small_view, view_target):
     def run(llm):
         return ask(
             QUESTION,
@@ -46,7 +47,7 @@ def ask_with(semantic_model, small_view):
             llm=llm.model,
             instructions="Follow these test instructions.",
             today=date(2026, 7, 1),
-            context=build_context(Version.V3, semantic_model, small_view),
+            context=build_context(Version.V3, semantic_model, small_view, view_target),
         )
 
     return run
@@ -63,14 +64,16 @@ def test_query_is_run_and_explained(ask_with):
     assert result.usage.output_tokens > 0
 
 
-def test_llm_gets_the_question_instructions_semantic_model_and_date(ask_with, semantic_model):
+def test_llm_gets_the_question_instructions_semantic_model_and_date(
+    ask_with, semantic_model, view_target
+):
     llm = FakeLLM(*query())
     ask_with(llm)
     ((messages, instructions),) = llm.calls
 
     assert QUESTION in messages
     assert "Follow these test instructions." in instructions
-    assert semantic_context(semantic_model) in instructions
+    assert semantic_context(semantic_model, view_target) in instructions
     assert "2026-07-01" in instructions or "1 July 2026" in instructions
 
 
@@ -118,11 +121,13 @@ def test_instructions_are_written():
     assert len(load_instructions().split()) > 50
 
 
-def test_instructions_do_not_depend_on_the_view(semantic_model):
+def test_instructions_do_not_depend_on_the_view(semantic_model, view_target):
     """The two baseline versions will use the same instructions on the original tables."""
     text = INSTRUCTIONS_FILE.read_text(encoding="utf-8").split("-->", 1)[-1]
     columns = [
-        metric.view_column for metric in semantic_model.model.metrics if metric.attributes["unit"]
+        metric_column(metric)
+        for metric in semantic_model.model.metrics
+        if metric.attributes["unit"]
     ]
 
-    assert [name for name in (semantic_model.model.view, *columns) if name in text] == []
+    assert [name for name in (view_target.view, *columns) if name in text] == []

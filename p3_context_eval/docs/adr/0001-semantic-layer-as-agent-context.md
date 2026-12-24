@@ -15,16 +15,21 @@ returns a believable figure. A confident wrong figure is the worst error for thi
 
 ## Decision
 
-The agent gets its context from a semantic layer, and the LLM writes SQL against semantic views.
+The agent gets its context from a semantic layer, and the LLM writes SQL against a view compiled
+from the semantic model.
 
-1. Joins, exchange rate lookups and currency conversion are done inside the views.
+1. Joins, exchange rate lookups and currency conversion are done inside the view.
 2. Each metric has a knowledge card (YAML) with its meaning, synonyms, formula, owner, version and
-   approval status. It also has one verified query: the simplest query for the metric, tested
-   against a golden query. Other breakdowns are dimensions in the semantic model.
+   approval status. It also has one verified query on the original tables: the signed golden query
+   for the metric's total last quarter. Other breakdowns are dimensions in the semantic model.
 3. Tables, joins, USD conversion and breakdowns are in one shared file, because every metric uses
    them.
-4. A script, not an LLM, combines these into one semantic model in the Apache Ossie 0.1.1 format,
-   and builds the views from it.
+4. A script, not an LLM, combines these into one semantic model in the Apache Ossie 0.1.1 format.
+   The model names no view, so it stays portable. A separate DuckDB target file gives the view's
+   name and its own verified queries, and the script builds the view from the model. The build
+   stops if a verified query gives a different figure on the view than on the original tables.
+   In production, a converter layer would replace this compile step and turn the same model into
+   Snowflake semantic views or Databricks metric views.
 5. The semantic model is the only source the LLM sees when it writes a query.
 
 ## Alternatives considered
@@ -53,16 +58,17 @@ The agent gets its context from a semantic layer, and the LLM writes SQL against
 - Every new metric needs a knowledge card, and a change to the shared file if it uses a new table or
   breakdown.
 - Knowledge cards contain formulas, so a domain owner may need the data team's help to write one.
-- The definitions are portable, but the views built from them are specific to DuckDB.
+- The model is portable, but the view built from it is specific to DuckDB. Each other platform
+  needs its own converter.
 - One view holds every metric. That suits the few metrics in this demo, but not thousands of them,
   and only metrics that have a value per payment fit in it.
 
 ## Evaluation result
 
-The reported run (40 held-out questions, 92 answers per version) compared the semantic views with
+The reported run (40 held-out questions, 92 answers per version) compared the compiled view with
 the two baselines. Full figures are in the [results](../../results/reported_comparison.md).
 
-| | Data dictionary only | Definitions as text | Semantic views |
+| | Data dictionary | Semantic model as text | Compiled view |
 |---|---:|---:|---:|
 | Accuracy | 13 of 78 | 75 of 78 | 74 of 78 |
 | Confident wrong figures | 48 | 0 | 1 |
@@ -71,12 +77,12 @@ the two baselines. Full figures are in the [results](../../results/reported_comp
 Metric definitions are what make the agent accurate. With a data dictionary but no definitions it
 gave 48 confident wrong figures, mostly from business rules a dictionary does not hold: which
 payment statuses count, that fees must be converted to USD, and what FX margin is.
-The semantic views did not make it more accurate than the same definitions written as text. The
+The compiled view did not make it more accurate than the same definitions written as text. The
 difference of one answer is within the variation between runs.
 
 The decision stands, for reasons other than accuracy:
 
-- **Cost.** The views need about half the input tokens per question of the text definitions, and
+- **Cost.** The view needs about half the input tokens per question of the text definitions, and
   about as many as the data dictionary alone, because the joins and currency conversion are not
   repeated in the context.
 - **Checks.** A query on the view names its metric columns, so code can confirm the definition
@@ -85,11 +91,12 @@ The decision stands, for reasons other than accuracy:
 - **One place for each calculation.** A median correct query on the view has 5 lines, against 22 on
   the original tables. The longer queries repeat the conversion each time, which is where an
   unnoticed error would come from.
-- **Portability.** The definitions are in an open format that other platforms can read.
+- **Portability.** The definitions are in an open format, and a converter layer can turn them
+  into each platform's semantic or metric views.
 
 ## When to revisit
 
-- Repeated runs show the text definitions are more accurate than the semantic views. The extra
+- Repeated runs show the text definitions are more accurate than the compiled view. The extra
   tokens and longer queries would then be worth paying for.
 - The evaluation finds confident wrong figures caused by wrong filters or periods. The form
   option would then be worth testing.

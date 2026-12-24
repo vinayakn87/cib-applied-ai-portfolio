@@ -26,10 +26,12 @@ usage:
 computation:
   value: case when payments.status in ('settled', 'returned') then payments.payment_id end
   aggregation: COUNT_DISTINCT
+  # On the source tables, so any platform can run it. The signed golden query for
+  # "total last quarter"; a test keeps the two the same.
   verified_query: |-
-   select count(DISTINCT payment_count)
-   from payments_view
-   where booking_quarter = '2026-Q2'
+    SELECT COUNT(*) AS payment_count
+    FROM bank.main.payments p
+    WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'
 
 governance:
   owner: head_of_payments_products  # a role, not a person

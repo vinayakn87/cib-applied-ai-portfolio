@@ -22,4 +22,5 @@ split:  # problem statement section 7; `uv run task p3-split` writes it into que
 semantic_layer:
   cards_dir: p3_context_eval/semantic_layer/cards
   tables_file: p3_context_eval/semantic_layer/tables.yaml
+  view_target: p3_context_eval/semantic_layer/targets/duckdb_view.yaml
   generated_dir: p3_context_eval/semantic_layer/generated

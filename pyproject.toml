@@ -43,6 +43,7 @@ p3-ask = { cmd = "python p3_context_eval/scripts/ask.py", help = "p3: ask one qu
 p3-split = { cmd = "python -m p3_context_eval.evaluation.split", help = "p3: write the tuning and reported split into the question file, once" }
 p3-eval = { cmd = "python -m p3_context_eval.evaluation.run", help = "p3: ask the questions of one split and score them; add --split tuning or reported, and --version v1, v2 or v3 (default)" }
 p3-combine = { cmd = "python -m p3_context_eval.evaluation.combine", help = "p3: put the latest run of each version side by side; add --split tuning to compare tuning runs" }
+p3-demo = { cmd = "python p3_context_eval/scripts/demo.py", help = "p3: run the recorded demo (build, v1 vs v3, a refusal); add --pause N" }
 ci = { cmd = "task lint && task test", help = "Lint plus tests; run before calling a step done" }
 check = { cmd = "python scripts/check_access.py", help = "Check LLM, AWS, Bedrock, SageMaker and S3 access (add --strict to fail on errors)" }
 

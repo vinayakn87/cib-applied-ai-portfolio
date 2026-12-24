@@ -33,22 +33,20 @@ CARD = {
     "computation": {
         "value": "fees.amount * rates.usd",
         "aggregation": "SUM",
-        "verified_query": "SELECT SUM(fees_usd) FROM payments_view",
+        "verified_query": "SELECT SUM(amount) FROM main.fees",
     },
     "governance": {"owner": "Test owner"},
 }
 TABLES = {
     "name": "test_bank",
     "description": "Test",
-    "view": "payments_view",
-    "base": "payments",
     "tables": [
         {
             "name": "payments",
             "source": "main.payments",
             "key": ["id"],
             "description": "Payments",
-            "columns": [{"name": "id", "in_view": True}, {"name": "day", "in_view": True}],
+            "columns": [{"name": "id", "dimension": True}, {"name": "day", "dimension": True}],
         },
         {
             "name": "fees",
@@ -89,6 +87,14 @@ def test_generated_model_is_valid_ossie(model):
     jsonschema.validate(yaml.safe_load(to_yaml(model)), schema)
 
 
+def test_model_names_no_view(model):
+    """The model is portable: what a platform builds from it is not written into it."""
+    text = to_yaml(model)
+
+    assert "view" not in text.lower()
+    assert [f.name for f in model.model.datasets[0].fields if f.dimension] == ["id", "day"]
+
+
 def test_card_content_reaches_the_model(model):
     metric = model.model.metrics[0]
 
@@ -98,11 +104,12 @@ def test_card_content_reaches_the_model(model):
         "Does not include: FX margin. Not the same as: revenue. "
         "Ask a clarifying question if: no period is given."
     )
-    assert metric.ai_context.verified_query == "SELECT SUM(fees_usd) FROM payments_view"
+    assert metric.ai_context.verified_query == "SELECT SUM(amount) FROM main.fees"
     assert metric.expression.sql == "SUM(fees.amount * rates.usd)"
     assert metric.row_value == "fees.amount * rates.usd"
-    assert metric.view_column == "fees_usd"
     assert metric.attributes["owner"] == "Test owner"
+    assert metric.attributes["unit"] == "USD"
+    assert metric.attributes["aggregation"] == "SUM"
     assert metric.attributes["version"] == 1
     assert metric.attributes["status"] == "draft"
 
@@ -129,24 +136,12 @@ def test_certified_card_needs_an_approver():
     assert KnowledgeCard(**{**approved, "status": "certified"}).status == "certified"
 
 
-def test_count_has_no_unit_in_its_column_name():
-    card = KnowledgeCard(
-        **{
-            **card_with("computation", aggregation="COUNT"),
-            "name": "payment_count",
-            "unit": None,
-        }
-    )
-
-    assert card.view_column == "payment_count"
-
-
 def test_count_distinct_reaches_the_model():
     card = card_with(
         "computation",
         value="CASE WHEN fees.amount > 0 THEN fees.id END",
         aggregation="COUNT_DISTINCT",
-        verified_query="select count(distinct fee_count) from payments_view",
+        verified_query="select count(distinct id) from main.fees where amount > 0",
     )
     model = build_model(
         [KnowledgeCard(**{**card, "name": "fee_count", "unit": None})], TablesFile(**TABLES)
@@ -181,9 +176,7 @@ def test_value_must_use_known_columns(value):
 
 
 def metric_card(name, value, **changes):
-    unit = changes.get("unit", "USD").lower()
-    query = f"SELECT SUM({name}_{unit}) FROM payments_view"
-    card = card_with("computation", value=value, verified_query=query)
+    card = card_with("computation", value=value)
     return KnowledgeCard(**{**card, "name": name, **changes})
 
 
@@ -215,14 +208,14 @@ def test_metric_reference_must_be_usable(value, message):
 @pytest.mark.parametrize(
     "query",
     [
-        "SELECT AVG(fees_usd) FROM payments_view",  # not the card's formula
-        "SELECT SUM(fee_amount) FROM main.fees",  # original table, no conversion
+        "SELECT SUM(fees_usd) FROM payments_view",  # a view, which only one platform has
+        "SELECT SUM(amount) FROM main.fees_archive",  # a name that only starts like a source
     ],
 )
-def test_verified_query_must_match_the_card(query):
+def test_verified_query_must_read_the_source_tables(query):
     card = KnowledgeCard(**card_with("computation", verified_query=query))
 
-    with pytest.raises(ValueError, match="verified_query must use SUM"):
+    with pytest.raises(ValueError, match="verified_query must read the source tables"):
         build_model([card], TablesFile(**TABLES))
 
 
@@ -234,9 +227,17 @@ def test_join_must_end_on_the_key():
         TablesFile(**tables)
 
 
+def test_joins_must_start_from_a_defined_table():
+    tables = copy.deepcopy(TABLES)
+    tables["joins"][0]["from"] = "transfers"
+
+    with pytest.raises(ValidationError, match="the joins start from transfers"):
+        TablesFile(**tables)
+
+
 def test_join_must_start_from_a_joined_table():
     tables = copy.deepcopy(TABLES)
     tables["joins"].reverse()
 
-    with pytest.raises(ValidationError, match="fees is not joined yet"):
+    with pytest.raises(ValidationError, match="payments is not joined yet"):
         TablesFile(**tables)

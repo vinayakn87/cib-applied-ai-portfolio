@@ -21,9 +21,10 @@ LLMs that query data return confident wrong figures when they lack context. This
 LLM a governed semantic model as context, shown on finance questions about fees, FX margin and
 revenue on a synthetic transaction bank. The same agent was run with three kinds of context on 40
 held-out questions. With a data dictionary it got 13 of 78 answers right and gave 48 confident
-wrong figures in 92 answers; with governed metric definitions, as text or as semantic views, it
-gave at most one and got 74 or 75 of 78 right. The semantic views did not add accuracy over the text, but halved the
-tokens per question and made each query checkable by code. [Details](p3_context_eval/README.md).
+wrong figures in 92 answers. With the semantic model's metric definitions, as text or as a view
+compiled from the model, it gave at most one and got 74 or 75 of 78 right. The compiled view did not
+add accuracy over the text, but halved the tokens per question and made each query checkable by
+code. [Details](p3_context_eval/README.md).
 
 ## Setup
 

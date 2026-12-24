@@ -15,6 +15,7 @@ class SemanticLayerPaths(BaseModel):
 
     cards_dir: Path
     tables_file: Path
+    view_target: Path  # the DuckDB view built from the model: not part of the model
     generated_dir: Path
 
 

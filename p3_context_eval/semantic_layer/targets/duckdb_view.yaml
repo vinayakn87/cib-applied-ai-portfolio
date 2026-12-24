@@ -1,0 +1,30 @@
+# The DuckDB view built from the semantic model for this demo (v3). Everything here is
+# specific to this one target, so none of it goes into the semantic model. A Snowflake or
+# Databricks target would have its own file like this one.
+
+view: payments_view
+base: payments  # the view has one row per row of this dataset; joins start from it
+
+# One per metric, on the view. The LLM sees these as worked examples, and a test checks each
+# one against the golden query for the same metric.
+verified_queries:
+  fees: |-
+    SELECT SUM(fees_usd) AS fees_usd
+    FROM payments_view
+    WHERE booking_quarter = '2026-Q2'
+  fx_margin: |-
+    SELECT SUM(fx_margin_usd) AS fx_margin_usd
+    FROM payments_view
+    WHERE booking_quarter = '2026-Q2'
+  payment_count: |-
+    select count(DISTINCT payment_count)
+    from payments_view
+    where booking_quarter = '2026-Q2'
+  payment_value: |-
+    select sum(payment_value_usd)
+    from payments_view
+    where booking_quarter = '2026-Q2'
+  revenue: |-
+    SELECT SUM(revenue_usd) AS revenue_usd
+    FROM payments_view
+    WHERE booking_quarter = '2026-Q2'

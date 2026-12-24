@@ -1,13 +1,11 @@
 # Shared tables file: the tables, joins and breakdowns that every metric uses.
 #
 # - `sql` is how a column is calculated from the source. It defaults to the column's name.
-# - `in_view: true` makes a column available in the semantic view for filters and breakdowns.
+# - `dimension: true` makes a column available for filters and breakdowns.
 # - A join must end on the other table's full key, so it can never duplicate a payment.
 
 name: transaction_banking
 description: Payments of a synthetic transaction bank, with the client, fees and USD rates.
-view: payments_view
-base: payments  # the view has one row per row of this table
 
 tables:
   - name: payments
@@ -15,28 +13,28 @@ tables:
     key: [payment_id]
     description: One row per payment.
     columns:
-      - {name: payment_id, in_view: true, description: Unique ID of the payment}
-      - {name: status, in_view: true, description: "settled, returned, rejected or pending. Rejected and pending payments have no booking date"}
+      - {name: payment_id, dimension: true, description: Unique ID of the payment}
+      - {name: status, dimension: true, description: "settled, returned, rejected or pending. Rejected and pending payments have no booking date"}
       # Not in the view: adding up amounts in different currencies gives a wrong total.
       - {name: amount, description: Value of the payment in the currency of the client's account}
-      - {name: currency, in_view: true, description: Currency of the client's account}
+      - {name: currency, dimension: true, description: Currency of the client's account}
       - {name: direction, description: "outbound, inbound or internal"}
       - {name: instructed_amount, description: Value of the payment in the currency that was instructed}
       - {name: instructed_currency, description: "Currency that was instructed. It differs from currency when the bank converts the payment"}
-      - {name: booking_date, in_view: true, is_time: true, description: Date the payment was booked}
+      - {name: booking_date, dimension: true, is_time: true, description: Date the payment was booked}
       - name: booking_month
         sql: SUBSTRING(CAST(booking_date AS VARCHAR), 1, 7)
-        in_view: true
+        dimension: true
         is_time: true
         description: Month of the booking date, for example 2026-04
       - name: booking_quarter
         sql: EXTRACT(year FROM booking_date) || '-Q' || EXTRACT(quarter FROM booking_date)
-        in_view: true
+        dimension: true
         is_time: true
         description: Quarter of the booking date, for example 2026-Q2
       - name: booking_year
         sql: EXTRACT(year FROM booking_date)
-        in_view: true
+        dimension: true
         is_time: true
         description: Year of the booking date, as a number, for example 2025
       # Assumption: a payment belongs to the client that receives it if it is inbound, and to
@@ -57,11 +55,11 @@ tables:
     key: [client_id]
     description: One row per client.
     columns:
-      - {name: client_id, in_view: true, description: Unique ID of the client}
-      - {name: client_name, sql: name, in_view: true, description: Name of the client}
-      - {name: client_type, sql: segment, in_view: true, description: "large_corp, mid_market or fi"}
-      - {name: country, in_view: true, description: "Two-letter ISO code of the client's country, for example GB for the United Kingdom"}
-      - {name: sector, sql: industry, in_view: true, description: Industry of the client}
+      - {name: client_id, dimension: true, description: Unique ID of the client}
+      - {name: client_name, sql: name, dimension: true, description: Name of the client}
+      - {name: client_type, sql: segment, dimension: true, description: "large_corp, mid_market or fi"}
+      - {name: country, dimension: true, description: "Two-letter ISO code of the client's country, for example GB for the United Kingdom"}
+      - {name: sector, sql: industry, dimension: true, description: Industry of the client}
 
   - name: fees
     source: bank.main.fees
@@ -100,7 +98,7 @@ tables:
       - {name: currency}
       - {name: usd_per_unit}
 
-joins:  # in order: the `from` table must already be joined
+joins:  # in order, starting from payments: the `from` table must already be joined
   - {from: payments, to: accounts, from_columns: [client_account_id], to_columns: [account_id]}
   - {from: accounts, to: clients, from_columns: [client_id], to_columns: [client_id]}
   - {from: payments, to: fees, from_columns: [payment_id], to_columns: [payment_id]}

@@ -1,4 +1,4 @@
-# p3 reported run: v3_semantic_view, au.anthropic.claude-sonnet-4-6
+# p3 reported run: v3_compiled_view, au.anthropic.claude-sonnet-4-6
 
 ## Overall
 

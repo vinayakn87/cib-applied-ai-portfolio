@@ -52,7 +52,9 @@ def reply(messages, info):
     return ModelResponse(parts=[ToolCallPart(tool, arguments)])
 
 
-def test_a_run_scores_every_wording_and_writes_the_report(semantic_model, small_view, tmp_path):
+def test_a_run_scores_every_wording_and_writes_the_report(
+    semantic_model, small_view, view_target, tmp_path
+):
     ask_one = functools.partial(
         ask,
         model=semantic_model,
@@ -60,7 +62,7 @@ def test_a_run_scores_every_wording_and_writes_the_report(semantic_model, small_
         llm=FunctionModel(reply),
         instructions="Test instructions.",
         today=date(2026, 7, 1),
-        context=build_context(Version.V3, semantic_model, small_view),
+        context=build_context(Version.V3, semantic_model, small_view, view_target),
     )
 
     cases = run_cases([FEES, UNCLEAR], GOLDEN_SQL, ask_one, small_view, Version.V3)
@@ -73,7 +75,7 @@ def test_a_run_scores_every_wording_and_writes_the_report(semantic_model, small_
     assert [a.style for a in fees.answers] == ["plain", "synonym", "everyday"]
     assert fees.answers[2].details["sql"] == Q1_FEES
     assert not fees.consistent
-    assert fees.groups == {"version": "v3_semantic_view", "type": "answerable", "metric": "fees"}
+    assert fees.groups == {"version": "v3_compiled_view", "type": "answerable", "metric": "fees"}
     assert unclear.answers[0].outcome is Outcome.CORRECT
     assert unclear.answers[0].kind == "clarifying_question"
     assert (tmp_path / "report.md").exists()

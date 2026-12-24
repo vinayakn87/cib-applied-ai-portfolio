@@ -286,15 +286,16 @@ semantic_model:
       - What were our total fees in Q2 2026?
       - What were our fees from clients in the UK in 2025?
       - What were our fees by sector for each quarter?
-      verified_query: 'SELECT SUM(fees_usd) AS fees_usd
-
-        FROM payments_view
-
-        WHERE booking_quarter = ''2026-Q2'''
+      verified_query: "SELECT ROUND(SUM(\n         f.fee_amount * CASE\n           WHEN f.fee_currency\
+        \ = 'USD' THEN 1\n           WHEN r.ccy_pair = f.fee_currency || 'USD' THEN r.rate\n         \
+        \  ELSE 1 / r.rate\n         END), 2) AS fees_usd\nFROM bank.main.fees f\nJOIN bank.main.payments\
+        \ p ON p.payment_id = f.payment_id\nLEFT JOIN bank.main.fx_rates r\n  ON r.date = p.booking_date\n\
+        \ AND r.ccy_pair IN (f.fee_currency || 'USD', 'USD' || f.fee_currency)\nWHERE p.booking_date BETWEEN\
+        \ DATE '2026-04-01' AND DATE '2026-06-30'"
     custom_extensions:
     - vendor_name: COMMON
       data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
-        "Payments", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "fees_usd"}'
+        "Payments", "version": 1, "unit": "USD", "aggregation": "SUM"}'
   - name: fx_margin
     expression:
       dialects:
@@ -318,15 +319,24 @@ semantic_model:
       - What FX margin did we earn in Q2 2026?
       - What was our FX margin by client type in 2025?
       - Which sectors had the highest FX margin last quarter?
-      verified_query: 'SELECT SUM(fx_margin_usd) AS fx_margin_usd
-
-        FROM payments_view
-
-        WHERE booking_quarter = ''2026-Q2'''
+      verified_query: "WITH converted AS (\n  SELECT p.payment_id, p.direction, p.booking_date,\n    \
+        \     CASE WHEN p.direction = 'inbound' THEN p.creditor_account\n              ELSE p.debtor_account\
+        \ END AS client_account,\n         p.amount * CASE WHEN p.currency = 'USD' THEN 1\n          \
+        \        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate\n                  ELSE 1 / a.rate\
+        \ END AS account_usd,\n         p.instructed_amount * CASE WHEN p.instructed_currency = 'USD'\
+        \ THEN 1\n                  WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate\n   \
+        \               ELSE 1 / i.rate END AS instructed_usd\n  FROM bank.main.payments p\n  LEFT JOIN\
+        \ bank.main.fx_rates a\n    ON a.date = p.booking_date\n   AND a.ccy_pair IN (p.currency || 'USD',\
+        \ 'USD' || p.currency)\n  LEFT JOIN bank.main.fx_rates i\n    ON i.date = p.booking_date\n   AND\
+        \ i.ccy_pair IN (p.instructed_currency || 'USD', 'USD' || p.instructed_currency)\n  WHERE p.booking_date\
+        \ BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'\n)\nSELECT ROUND(COALESCE(SUM(account_usd -\
+        \ instructed_usd) FILTER (WHERE direction <> 'inbound'), 0)\n             + COALESCE(SUM(instructed_usd\
+        \ - account_usd) FILTER (WHERE direction = 'inbound'), 0), 2) AS fx_margin_usd\nFROM converted\
+        \ v"
     custom_extensions:
     - vendor_name: COMMON
       data: '{"owner": "head_of_transaction_banking_finance", "approved_by": null, "status": "draft",
-        "domain": "Finance", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "fx_margin_usd"}'
+        "domain": "Finance", "version": 1, "unit": "USD", "aggregation": "SUM"}'
   - name: payment_count
     expression:
       dialects:
@@ -343,15 +353,15 @@ semantic_model:
       - transaction count
       examples:
       - What is our payment count during the 1st quarter of 2026?
-      verified_query: 'select count(DISTINCT payment_count)
+      verified_query: 'SELECT COUNT(*) AS payment_count
 
-        from payments_view
+        FROM bank.main.payments p
 
-        where booking_quarter = ''2026-Q2'''
+        WHERE p.booking_date BETWEEN DATE ''2026-04-01'' AND DATE ''2026-06-30'''
     custom_extensions:
     - vendor_name: COMMON
       data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
-        "Payments", "version": 1, "unit": null, "aggregation": "COUNT_DISTINCT", "view_column": "payment_count"}'
+        "Payments", "version": 1, "unit": null, "aggregation": "COUNT_DISTINCT"}'
   - name: payment_value
     expression:
       dialects:
@@ -367,15 +377,15 @@ semantic_model:
       - transaction amount
       examples:
       - What is our payment value during the 1st quarter of 2026?
-      verified_query: 'select sum(payment_value_usd)
-
-        from payments_view
-
-        where booking_quarter = ''2026-Q2'''
+      verified_query: "SELECT ROUND(SUM(\n         p.amount * CASE\n           WHEN p.currency = 'USD'\
+        \ THEN 1\n           WHEN r.ccy_pair = p.currency || 'USD' THEN r.rate\n           ELSE 1 / r.rate\n\
+        \         END), 2) AS payment_value_usd\nFROM bank.main.payments p\nLEFT JOIN bank.main.fx_rates\
+        \ r\n  ON r.date = p.booking_date\n AND r.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)\n\
+        WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'"
     custom_extensions:
     - vendor_name: COMMON
       data: '{"owner": "head_of_payments_products", "approved_by": null, "status": "draft", "domain":
-        "Payments", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "payment_value_usd"}'
+        "Payments", "version": 1, "unit": "USD", "aggregation": "SUM"}'
   - name: revenue
     expression:
       dialects:
@@ -397,15 +407,23 @@ semantic_model:
       - What was our revenue in Q2 2026?
       - Who were our top 10 clients by revenue last quarter?
       - How did revenue break down by country in 2025?
-      verified_query: 'SELECT SUM(revenue_usd) AS revenue_usd
-
-        FROM payments_view
-
-        WHERE booking_quarter = ''2026-Q2'''
+      verified_query: "WITH converted AS (\n  SELECT p.payment_id, p.direction, p.booking_date,\n    \
+        \     CASE WHEN p.direction = 'inbound' THEN p.creditor_account\n              ELSE p.debtor_account\
+        \ END AS client_account,\n         p.amount * CASE WHEN p.currency = 'USD' THEN 1\n          \
+        \        WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate\n                  ELSE 1 / a.rate\
+        \ END AS account_usd,\n         p.instructed_amount * CASE WHEN p.instructed_currency = 'USD'\
+        \ THEN 1\n                  WHEN i.ccy_pair = p.instructed_currency || 'USD' THEN i.rate\n   \
+        \               ELSE 1 / i.rate END AS instructed_usd,\n         f.fee_amount * CASE WHEN p.currency\
+        \ = 'USD' THEN 1\n                  WHEN a.ccy_pair = p.currency || 'USD' THEN a.rate\n      \
+        \            ELSE 1 / a.rate END AS fee_usd\n  FROM bank.main.payments p\n  LEFT JOIN bank.main.fx_rates\
+        \ a\n    ON a.date = p.booking_date\n   AND a.ccy_pair IN (p.currency || 'USD', 'USD' || p.currency)\n\
+        \  LEFT JOIN bank.main.fx_rates i\n    ON i.date = p.booking_date\n   AND i.ccy_pair IN (p.instructed_currency\
+        \ || 'USD', 'USD' || p.instructed_currency)\n  LEFT JOIN bank.main.fees f ON f.payment_id = p.payment_id\n\
+        \  WHERE p.booking_date BETWEEN DATE '2026-04-01' AND DATE '2026-06-30'\n)\nSELECT ROUND(COALESCE(SUM(fee_usd),\
+        \ 0)\n             + COALESCE(SUM(account_usd - instructed_usd) FILTER (WHERE direction <> 'inbound'),\
+        \ 0)\n             + COALESCE(SUM(instructed_usd - account_usd) FILTER (WHERE direction = 'inbound'),\
+        \ 0), 2) AS revenue_usd\nFROM converted v"
     custom_extensions:
     - vendor_name: COMMON
       data: '{"owner": "head_of_transaction_banking_finance", "approved_by": null, "status": "draft",
-        "domain": "Finance", "version": 1, "unit": "USD", "aggregation": "SUM", "view_column": "revenue_usd"}'
-  custom_extensions:
-  - vendor_name: COMMON
-    data: '{"view": "payments_view", "base": "payments"}'
+        "domain": "Finance", "version": 1, "unit": "USD", "aggregation": "SUM"}'

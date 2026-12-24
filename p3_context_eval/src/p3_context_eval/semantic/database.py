@@ -1,4 +1,4 @@
-"""Opens the bank read-only and creates the semantic view on top of it."""
+"""Opens the bank read-only and runs any statements on top of it, such as creating the view."""
 
 from __future__ import annotations
 

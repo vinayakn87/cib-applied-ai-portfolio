@@ -1,4 +1,4 @@
-# Golden questions for payment value. The SQL runs on the original tables, never on the semantic view,
+# Golden questions for payment value. The SQL runs on the original tables, never on the compiled view,
 # so a mistake in the view shows up as a difference.
 #
 # The client is the one that receives an inbound payment, or pays any other payment.

@@ -12,26 +12,27 @@ from typing import Any
 
 import duckdb
 
-from p3_context_eval.agent.context import Version, allowed_tables
+from p3_context_eval.agent.context import AgentContext, Version
 from p3_context_eval.agent.schemas import CouldNotAnswerError, Query
 from p3_context_eval.semantic.schemas import SemanticModel
+from p3_context_eval.semantic.views import metric_column
 
 # Other sources are functions such as read_csv('file'), typed-in VALUES and DESCRIBE.
 ALLOWED_SOURCES = {"BASE_TABLE", "SUBQUERY", "JOIN", "EMPTY"}
 
 
-def check_query(query: Query, model: SemanticModel, version: Version = Version.V3) -> None:
+def check_query(query: Query, model: SemanticModel, context: AgentContext) -> None:
     """Raise ``CouldNotAnswerError`` unless the SQL is safe and uses the metrics it names.
 
-    - It is one SELECT statement that reads only the tables of its version: the semantic view
+    - It is one SELECT statement that reads only the tables of its version: the compiled view
       for v3, the original bank tables for v1 and v2.
     - v3 only: ``query.metrics`` are exactly the metrics whose columns are in the SQL. The
       definitions shown to the user come from that list, so they have to describe the figure.
       v1 and v2 have no metric columns, so their list is recorded but cannot be checked.
     """
     nodes = list(_nodes(_parse(query.sql)))
-    _check_tables(nodes, allowed_tables(version, model))
-    if version is Version.V3:
+    _check_tables(nodes, set(context.allowed_tables))
+    if context.version is Version.V3:
         _check_metrics(nodes, query.metrics, model)
 
 
@@ -85,7 +86,7 @@ def _check_tables(nodes: list[dict[str, Any]], allowed: set[str]) -> None:
 
 
 def _check_metrics(nodes: list[dict[str, Any]], named: list[str], model: SemanticModel) -> None:
-    metrics = {metric.view_column: metric.name for metric in model.model.metrics}
+    metrics = {metric_column(metric): metric.name for metric in model.model.metrics}
     if unknown := set(named) - set(metrics.values()):
         raise CouldNotAnswerError(f"There is no metric called {', '.join(sorted(unknown))}")
 

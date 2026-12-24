@@ -1,4 +1,8 @@
-"""Builds the semantic model from the knowledge cards and the shared tables file. No LLM."""
+"""Builds the semantic model from the knowledge cards and the shared tables file. No LLM.
+
+The model is portable: it holds what the metrics mean and how they are calculated from the
+source tables, and nothing about the view or any other object one platform builds from it.
+"""
 
 from __future__ import annotations
 
@@ -72,7 +76,7 @@ def build_model(cards: list[KnowledgeCard], tables: TablesFile) -> SemanticModel
                                 name=column.name,
                                 expression=Expression.of(column.sql or column.name),
                                 dimension=Dimension(is_time=column.is_time)
-                                if column.in_view
+                                if column.dimension
                                 else None,
                                 description=column.description,
                             )
@@ -92,7 +96,6 @@ def build_model(cards: list[KnowledgeCard], tables: TablesFile) -> SemanticModel
                     for join in tables.joins
                 ],
                 metrics=[_metric(card) for card in cards],
-                custom_extensions=[Extension.of(view=tables.view, base=tables.base)],
             )
         ]
     )
@@ -157,7 +160,6 @@ def _metric(card: KnowledgeCard) -> Metric:
                 version=card.version,
                 unit=card.unit,
                 aggregation=computation.aggregation,
-                view_column=card.view_column,
             )
         ],
     )
@@ -175,18 +177,16 @@ def _check_value(card: KnowledgeCard, tables: TablesFile) -> None:
 
 
 def _check_verified_query(card: KnowledgeCard, tables: TablesFile) -> None:
-    """The verified query must use the view and the same formula as the rest of the card."""
+    """The verified query must read the source tables, so that any platform can run it.
 
-    def normalise(sql: str) -> str:
-        return re.sub(r"\s+", "", sql).lower()
-
-    query = normalise(card.computation.verified_query)
-    formula = aggregate(card.computation.aggregation, card.view_column)
-    for needed in (formula, f"from {tables.view}"):
-        if normalise(needed) not in query:
-            raise ValueError(
-                f"{card.name}: verified_query must use {formula} and read from {tables.view}"
-            )
+    That it gives the right figure is tested against the golden query, not checked here.
+    """
+    sources = {t.source.lower() for t in tables.tables if " " not in t.source.strip()}
+    query = card.computation.verified_query.lower()
+    if not any(re.search(rf"\b{re.escape(source)}\b", query) for source in sources):
+        raise ValueError(
+            f"{card.name}: verified_query must read the source tables, such as {sorted(sources)[0]}"
+        )
 
 
 def to_yaml(model: SemanticModel) -> str:
