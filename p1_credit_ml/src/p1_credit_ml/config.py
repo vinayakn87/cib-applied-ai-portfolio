@@ -27,6 +27,11 @@ class Paths(Frozen):
     target_loans: Path
     bad_rate_table: Path
     bad_rate_chart: Path
+    features: Path
+    kept_categories: Path
+    scorecard_report: Path
+    scorecard_table: Path
+    mlruns_dir: Path
 
 
 class RawData(Frozen):
@@ -39,6 +44,18 @@ class RawData(Frozen):
 
 class Target(Frozen):
     window_months: int = Field(gt=0)
+
+
+class Features(Frozen):
+    min_category_count: int = Field(gt=0)
+
+
+class ScorecardSettings(Frozen):
+    min_bin_size: float = Field(gt=0, le=0.5)
+    max_n_bins: int = Field(ge=2)
+    scorecard_points: float
+    odds: float = Field(gt=0)
+    pdo: float = Field(gt=0)
 
 
 class Years(Frozen):
@@ -77,6 +94,8 @@ class P1Config(Frozen):
     raw_data: RawData
     target: Target
     split: Split
+    features: Features
+    scorecard: ScorecardSettings
 
     def summary(self) -> str:
         return (

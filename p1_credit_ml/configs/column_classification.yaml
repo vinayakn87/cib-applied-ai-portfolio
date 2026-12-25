@@ -103,8 +103,8 @@ columns:
     note:
   - name: TermInMonths
     definition: "Length of loan term"
-    classification: known_at_origination
-    note:
+    classification: post_origination_outcome
+    note: "The term is set at application, but the file's value is rewritten for charged-off loans: few of them have a term in whole years, against most loans that were not charged off (results/data_profile.md)."
   - name: NaicsCode
     definition: "North American Industry Classification System (NAICS) code"
     classification: known_at_origination

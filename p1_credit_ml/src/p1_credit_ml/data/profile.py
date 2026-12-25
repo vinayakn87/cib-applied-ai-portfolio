@@ -29,6 +29,7 @@ def profile(interim: Path, manifest: dict, config: P1Config) -> str:
     first, last = config.split.train.first, config.split.test.last
     train = config.split.train
     as_of = config.raw_data.as_of
+    window = config.target.window_months
 
     files = ["| File | Rows | MB |", "|---|---|---|"]
     for f in manifest["files"]:
@@ -129,6 +130,44 @@ def profile(interim: Path, manifest: dict, config: P1Config) -> str:
                     WHERE LoanStatus = 'CHGOFF' AND ChargeOffDate IS NOT NULL
                         AND ApprovalFY BETWEEN {train.first} AND {train.last})
                 GROUP BY band ORDER BY band""",
+            ),
+        ),
+        (
+            f"Loan term by loan status, loans approved {train}",
+            "Lenders set terms in whole years. A charged-off loan whose term is not a whole "
+            "number of years suggests the field was rewritten after the loan went bad.",
+            md_table(
+                con,
+                f"""
+                SELECT CASE
+                        WHEN LoanStatus != 'CHGOFF' THEN LoanStatus
+                        WHEN ChargeOffDate <= ApprovalDate + INTERVAL {window} MONTH
+                            THEN 'CHGOFF within {window} months'
+                        ELSE 'CHGOFF later or undated' END AS "Loan status",
+                    count(*) AS Loans,
+                    printf('%.1f%%', 100 * avg((TermInMonths % 12 = 0)::INTEGER))
+                        AS "Term in whole years",
+                    median(TermInMonths)::INTEGER AS "Median term (months)"
+                FROM loans
+                WHERE ApprovalFY BETWEEN {train.first} AND {train.last}
+                    AND LoanStatus IN ('P I F', 'EXEMPT', 'CHGOFF')
+                GROUP BY 1 ORDER BY 1""",
+            ),
+        ),
+        (
+            f"Loan term by approval fiscal year, FY{first}-FY{last}, loans not charged off",
+            "Loans paid in full or exempt only, because charged-off loans have rewritten terms.",
+            md_table(
+                con,
+                f"""
+                SELECT ApprovalFY::VARCHAR AS "Approval FY", count(*) AS Loans,
+                    median(TermInMonths)::INTEGER AS "Median term (months)",
+                    printf('%.1f%%', 100 * avg((TermInMonths >= 120)::INTEGER))
+                        AS "120 months or more"
+                FROM loans
+                WHERE ApprovalFY BETWEEN {first} AND {last}
+                    AND LoanStatus IN ('P I F', 'EXEMPT')
+                GROUP BY 1 ORDER BY 1""",
             ),
         ),
         (

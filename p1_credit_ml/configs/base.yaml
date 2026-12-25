@@ -17,6 +17,11 @@ paths:
   target_loans: p1_credit_ml/data/processed/target.parquet            # written by p1-target
   bad_rate_table: p1_credit_ml/results/bad_rate_by_vintage.md         # written by p1-target
   bad_rate_chart: p1_credit_ml/results/bad_rate_by_vintage.png        # written by p1-target
+  features: p1_credit_ml/data/processed/features.parquet              # written by p1-features
+  kept_categories: p1_credit_ml/data/processed/kept_categories.json   # written by p1-features
+  scorecard_report: p1_credit_ml/results/scorecard.md                 # written by p1-scorecard
+  scorecard_table: p1_credit_ml/results/scorecard_table.csv           # written by p1-scorecard
+  mlruns_dir: p1_credit_ml/mlruns   # local MLflow store (SQLite plus artifacts), git-ignored
 
 raw_data:
   # The SBA FOIA 7(a) files in raw_dir, all from the same snapshot. Loading fails if any row
@@ -39,3 +44,17 @@ split:
   train: {first: 2010, last: 2016}
   validation: {first: 2022, last: 2022}
   test: {first: 2023, last: 2023}
+
+features:
+  # In NAICS sector, processing method and business type, a category with fewer training
+  # loans than this is grouped into "other", as are categories not seen in training.
+  min_category_count: 100
+
+scorecard:
+  # Binning (optbinning), fitted on the training years only.
+  min_bin_size: 0.05  # each bin holds at least this share of training loans
+  max_n_bins: 6
+  # Points: a score of 600 means odds of 50 good loans to 1 default; 20 more points double the odds.
+  scorecard_points: 600
+  odds: 50
+  pdo: 20

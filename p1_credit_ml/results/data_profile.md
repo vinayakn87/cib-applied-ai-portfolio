@@ -161,6 +161,38 @@ Every charge-off with a date, up to the snapshot. A band from a to b counts char
 | 48 to 60 | 3,155 | 14.00% | 53.54% |
 | more than 60 | 10,473 | 46.46% | 100.00% |
 
+## Loan term by loan status, loans approved FY2010-FY2016
+
+Lenders set terms in whole years. A charged-off loan whose term is not a whole number of years suggests the field was rewritten after the loan went bad.
+
+| Loan status | Loans | Term in whole years | Median term (months) |
+|---|---|---|---|
+| CHGOFF later or undated | 17,176 | 10.1% | 46 |
+| CHGOFF within 36 months | 5,370 | 9.0% | 64 |
+| EXEMPT | 13,784 | 76.1% | 300 |
+| P I F | 286,688 | 86.5% | 84 |
+
+## Loan term by approval fiscal year, FY2010-FY2023, loans not charged off
+
+Loans paid in full or exempt only, because charged-off loans have rewritten terms.
+
+| Approval FY | Loans | Median term (months) | 120 months or more |
+|---|---|---|---|
+| 2010 | 36,245 | 84 | 39.1% |
+| 2011 | 42,481 | 84 | 38.5% |
+| 2012 | 36,445 | 84 | 37.8% |
+| 2013 | 37,994 | 84 | 41.7% |
+| 2014 | 43,020 | 84 | 39.8% |
+| 2015 | 51,609 | 84 | 40.7% |
+| 2016 | 52,678 | 84 | 42.7% |
+| 2017 | 51,681 | 87 | 46.2% |
+| 2018 | 49,792 | 120 | 63.0% |
+| 2019 | 42,464 | 120 | 72.3% |
+| 2020 | 34,874 | 120 | 71.2% |
+| 2021 | 43,727 | 120 | 79.1% |
+| 2022 | 39,823 | 120 | 77.7% |
+| 2023 | 48,101 | 120 | 80.7% |
+
 ## Data checks
 
 Rows that look wrong. They stay in the interim file; the target and feature steps decide what to do with them.

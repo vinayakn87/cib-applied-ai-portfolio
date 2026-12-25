@@ -10,8 +10,9 @@ application, so the team can triage: low-risk applications go to a lighter revie
 full underwriting.
 
 The score is a preliminary check, not a credit decision. It uses only what is on the application:
-loan amount and term, the share guaranteed, industry, location, and the size and age of the
-business. It does not see the business's financial statements or its credit bureau history, which
+loan amount, the share guaranteed, industry, the type, age and size of the business, and whether
+the loan is a line of credit or has collateral. It does not see the business's financial
+statements or its credit bureau history, which
 underwriters still review in both tracks. An underwriter makes every approval decision. The score
 decides only how much review a file gets.
 
@@ -172,7 +173,10 @@ charge-offs so far (23.8%, about 1 in 4) happened within 36 months. ADR 0001 exp
 **Features.** Only fields known at application are used. `configs/column_classification.yaml`
 classifies each of the 42 columns as known at application, set at approval or later, an
 identifier, or unclear. The allowed list is taken from the fields known at application, and a test
-checks it, so a new column in a later file cannot enter the model unnoticed. Outcome fields and
+checks it, so a new column in a later file cannot enter the model unnoticed. In industry
+(two-digit NAICS sector), SBA processing method and business type, a category with fewer than 100
+training loans is grouped into "other". So is a category the training years never saw, such as a
+processing method SBA introduces later, so every new application can be scored. Outcome fields and
 fields recorded after approval are never used: loan status, charge-off date and amount,
 paid-in-full date, first disbursement date, and whether the loan was sold on the secondary market.
 
@@ -180,6 +184,23 @@ paid-in-full date, first disbursement date, and whether the loan was sold on the
 approved guaranteed amount, not the amounts on the application. The model uses them on the
 assumption that they are the amounts the borrower asked for. The data cannot check this, so
 section 8 lists it as a risk.
+
+**Loan term is not used.** The term is agreed when the loan is applied for, but the files hold a
+rewritten value for charged-off loans. Lenders set terms in whole years. For loans approved in
+FY2010 to FY2016, 86.5% of loans paid in full have a term in whole years, against 9.0% of loans
+charged off within 36 months and 10.1% of loans charged off later
+(`results/data_profile.md`). The pattern follows the charge-off, not the target window: loans
+charged off after 36 months, which are not defaults, show it too. A model given this field
+would learn that an odd term means a charge-off, a signal no application carries, so
+TermInMonths is classified as recorded after origination. It was the strongest feature in a
+first scorecard fit, which is how the pattern was found. The original terms could be recovered
+from an earlier SBA snapshot, taken before most charge-offs (README, "Next steps").
+
+**Terms got longer.** Separately from the rewriting, lending practice changed. Among loans paid
+in full or exempt, the share with a term of 120 months or more was between 37.8% and 42.7% in
+each year from FY2010 to FY2016. It jumped to 63.0% in FY2018, and was 77.7% in FY2022 and 80.7%
+in FY2023 (`results/data_profile.md`). Term is not a feature, but the validation and test years hold
+a different mix of loans from the training years. Section 8 covers how this is handled.
 
 These fields are also excluded:
 
@@ -197,9 +218,13 @@ reliably.
 **A coding change.** Part-way through FY2018, the business age field changed from detailed age
 bands to coarser codes. "New, less than 1 year" stops appearing, and new codes for change of
 ownership appear. The training years use the old coding and the validation and test years the
-new one, so both codings are mapped onto five shared categories: startup, 2 years or less, more
-than 2 years, change of ownership, and unknown. Change of ownership appears only from FY2018 and is
-treated as more than 2 years, on the assumption that the business already exists under a new owner.
+new one, so both codings are mapped onto four shared groups: startup, 2 years or less, more than
+2 years, and other. The old code "less than 3 years old but at least 2" goes to more than 2 years,
+because that is what the new coding calls a business of that age. The mapping follows what the
+codes mean, not which choice fits the default rates better. The old coding has no band for 1 to 2
+years, so such businesses may be coded as less than 1 year or unanswered. Change of ownership
+appears only from FY2018 and is treated as more than 2 years, on the assumption that the business
+already exists under a new owner. Unanswered and missing codes go to other.
 In FY2022 and FY2023 the new coding is complete: fewer than 30 loans a year are unanswered. The
 categories still mean slightly different things in training and test, so monitoring should detect
 the change.
@@ -215,9 +240,13 @@ by `shared/generator`. Tests never need the real files.
 **Model.** Gradient boosted trees (XGBoost). They handle numeric and category features together
 and pick up interactions, such as a startup in a high-risk industry, without hand-built features.
 Similar libraries would do as well. XGBoost is used because it is widely known and computes the
-per-feature contributions used for the reasons itself. A logistic regression is trained on the same features
-for comparison. It is not a pass or fail criterion, but it shows whether the more complex model
-earns its place.
+per-feature contributions used for the reasons itself.
+
+**Comparison model.** A points scorecard, the traditional bank model, is trained on the same
+features. The optbinning library cuts each feature into bins on the training years, each bin gets
+its weight of evidence (the log of its share of non-defaults over its share of defaults), and a
+logistic regression on these turns each bin into points. It is not a pass or fail criterion, but
+it shows whether the more complex model earns its place.
 
 **Probabilities.** The model trains on the real mix of defaults and non-defaults, with no
 resampling or class weights, because both distort the PD shown to the underwriter. Calibration is
@@ -271,7 +300,7 @@ of the validation year's default rate. It is reported for information and is not
 fail.
 
 **Supporting metrics.** Gini, calibration by PD decile, the Brier score and PSI, as listed in
-section 4, for the model, the baseline and the logistic regression.
+section 4, for the model, the baseline and the scorecard.
 
 **Why these years.** Training uses FY2010 to FY2016, validation FY2022 and test FY2023.
 FY2017 to FY2021 are left out because their target windows overlap COVID, when US government
@@ -294,10 +323,13 @@ updated as each piece is built.
 **Leakage.** The SBA files hold outcome fields (loan status, charge-off date and amount) and fields
 recorded after approval (disbursement date, secondary market sale). Any of these in the features
 would make the model look far better than it is.
-*Control:* an explicit list of allowed fields known at application. Category mappings and any other
-fitted steps learn from the training years only.
-*Evidence (planned):* a unit test that the feature table holds only allowed fields, and a test that
-fitted feature steps see no validation or test rows.
+A field known at application can also be rewritten later, as the loan term is (section 5).
+*Control:* an explicit list of allowed fields known at application. The data profile compares the
+values of a field across loan statuses where rewriting is suspected. Category mappings and any
+other fitted steps learn from the training years only.
+*Evidence:* the term tables in `results/data_profile.md`. *Planned:* a unit test that the feature
+table holds only allowed fields. Written, passing once the feature step is filled in:
+`tests/unit/test_features.py` checks that the kept categories count training rows only.
 
 **Approved amounts used as requested amounts.** The score is made at triage, before approval, but
 the data holds only the approved loan amount and guaranteed amount. If lenders often approve a
@@ -328,14 +360,18 @@ review is production only.
 report in `results/`.
 
 **Data changes and label quality.** The business age codes changed part-way through FY2018, so
-training and test use different codings. For loans approved late in FY2023, the target window
+training and test use different codings. Loan terms got longer from FY2018 (section 5), so the
+validation and test years hold a different mix of loans from the training years. For loans
+approved late in FY2023, the target window
 closes on the files' as-of date, so charge-offs recorded late would be missed. 26 charged-off loans
 have no charge-off date.
-*Control:* both business age codings are mapped onto five shared categories. The target step shows
+*Control:* both business age codings are mapped onto four shared groups. The change in loan mix is
+handled by the out-of-time validation, by checking calibration on the validation year and by the
+PSI of each feature (see ongoing monitoring). The target step shows
 the default rate by approval month, so a drop at the end of FY2023 is visible before the test year
 is used. A manifest records the name, size and row count of each raw file.
-*Evidence (planned):* a unit test that every business age code in each coding maps to a category,
-and `results/data_profile.md`.
+*Evidence:* `results/data_profile.md`. Written, passing once the feature step is filled in:
+`tests/unit/test_features.py` checks that every business age code in each coding maps to a group.
 
 ### Validation
 
@@ -343,7 +379,7 @@ and `results/data_profile.md`.
 performance.
 *Control:* every choice is made on the training and validation years. The test year is scored once,
 with everything fixed. The risk limit is checked against the upper end of a 95% bootstrap interval,
-not the measured rate alone. The model is compared with a baseline rule and a logistic regression.
+not the measured rate alone. The model is compared with a baseline rule and a points scorecard.
 *Evidence (planned):* each results file records the config and the data manifest it was produced
 from.
 

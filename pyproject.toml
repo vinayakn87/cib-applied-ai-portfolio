@@ -42,6 +42,9 @@ data = { cmd = "python -m shared.generator", help = "Build the synthetic bank (d
 p1-load = { cmd = "python p1_credit_ml/scripts/load_data.py", help = "p1: load the raw SBA files into data/interim/sba_7a.parquet and write the data manifest" }
 p1-profile = { cmd = "python p1_credit_ml/scripts/profile_data.py", help = "p1: write results/data_profile.md (run p1-load first)" }
 p1-target = { cmd = "python p1_credit_ml/scripts/build_target.py", help = "p1: label defaults and splits, write data/processed/target.parquet and results/bad_rate_by_vintage.* (run p1-load first)" }
+p1-features = { cmd = "python p1_credit_ml/scripts/build_features.py", help = "p1: build features and group rare categories on training years, write data/processed/features.parquet (run p1-target first)" }
+p1-scorecard = { cmd = "python p1_credit_ml/scripts/train_scorecard.py", help = "p1: fit the points scorecard, score the validation year, write results/scorecard.* and log to MLflow (run p1-features first)" }
+p1-mlflow-ui = { cmd = "mlflow ui --backend-store-uri sqlite:///p1_credit_ml/mlruns/mlflow.db", help = "p1: browse the local MLflow runs at http://127.0.0.1:5000" }
 p1-train = { cmd = "python p1_credit_ml/scripts/train.py", help = "p1: train the default model (placeholder)" }
 p1-evaluate = { cmd = "python p1_credit_ml/scripts/evaluate.py", help = "p1: out-of-time evaluation (placeholder)" }
 p1-monitor = { cmd = "python p1_credit_ml/scripts/monitor.py", help = "p1: drift monitoring (placeholder)" }
