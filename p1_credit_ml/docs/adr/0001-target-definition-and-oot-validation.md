@@ -89,12 +89,25 @@ order or overlaps.
   have no payment history, so charge-off is the only signal available. A charge-off usually comes
   months after the first missed payments, so a loan that went bad shortly before month 36 and was
   charged off after it counts as not a default.
+- **Loans with status EXEMPT count as not defaults.** EXEMPT means the loan was disbursed and, on
+  the as-of date, was not paid in full, cancelled or charged off; FOIA withholds its exact status.
+  Every loan in the population has a window that closed by the as-of date, and a charge-off is
+  final, so a loan still open on that date was not charged off within its window. The data agrees:
+  no EXEMPT loan in the population has a charge-off date or amount. What remains an assumption is
+  that the as-of status is up to date, and that FOIA withholds only the status, not charge-offs.
 - **The test is hard on purpose.** The model is built on loans from before COVID and tested on loans
   made after it, in the riskiest year of the data. Predicted PDs are likely to be too low in FY2023,
   because the FY2022 calibration reflects a year with a lower default rate. The fixed risk limit
   can then be breached even if the ranking holds. The report compares the fast-track default rate
   with half of FY2023's own rate as a diagnostic, and says whether a breach came from worse ranking
   or from all loans becoming riskier.
+- **The model has not seen a downturn.** Loans approved in FY2007 and FY2008 defaulted at 13.20% and
+  12.80% within 36 months, against 1.27% to 2.35% in the training years
+  (`results/bad_rate_by_vintage.md`). Those years are left out because they mix a crisis with
+  lending rules and a loan mix that no longer apply. The model has to rank loans, and the level of
+  its PDs is set separately by calibration on the validation year. In a downturn the ranking may
+  still hold, but PDs would be too low until the model is recalibrated. Monitoring of default rates
+  by approval month and of PSI is the control.
 - **One test year.** No second test year shows whether the result holds from year to year. The 95%
   bootstrap interval in the pass criterion partly covers this.
 - **Five years are left unused.** FY2017 to FY2021 are not used to build or test the model. The
@@ -114,3 +127,5 @@ order or overlaps.
   September 2027). FY2024 could then become the test year and FY2023 the validation year.
 - If the target step shows charge-offs recorded late for the last months of FY2023.
 - If the score is to support a decision about lifetime loss, such as pricing.
+- If monitoring shows default rates rising well above the validation year's, as in a downturn:
+  recalibrate, and check whether the ranking still holds.

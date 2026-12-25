@@ -41,6 +41,7 @@ test = { cmd = "pytest shared && pytest p1_credit_ml && pytest p3_context_eval &
 data = { cmd = "python -m shared.generator", help = "Build the synthetic bank (data/synthetic/bank.duckdb)" }
 p1-load = { cmd = "python p1_credit_ml/scripts/load_data.py", help = "p1: load the raw SBA files into data/interim/sba_7a.parquet and write the data manifest" }
 p1-profile = { cmd = "python p1_credit_ml/scripts/profile_data.py", help = "p1: write results/data_profile.md (run p1-load first)" }
+p1-target = { cmd = "python p1_credit_ml/scripts/build_target.py", help = "p1: label defaults and splits, write data/processed/target.parquet and results/bad_rate_by_vintage.* (run p1-load first)" }
 p1-train = { cmd = "python p1_credit_ml/scripts/train.py", help = "p1: train the default model (placeholder)" }
 p1-evaluate = { cmd = "python p1_credit_ml/scripts/evaluate.py", help = "p1: out-of-time evaluation (placeholder)" }
 p1-monitor = { cmd = "python p1_credit_ml/scripts/monitor.py", help = "p1: drift monitoring (placeholder)" }

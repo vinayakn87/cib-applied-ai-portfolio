@@ -14,6 +14,9 @@ paths:
   data_manifest: p1_credit_ml/results/data_manifest.yaml          # written by p1-load
   data_profile: p1_credit_ml/results/data_profile.md              # written by p1-profile
   column_classification: p1_credit_ml/configs/column_classification.yaml
+  target_loans: p1_credit_ml/data/processed/target.parquet            # written by p1-target
+  bad_rate_table: p1_credit_ml/results/bad_rate_by_vintage.md         # written by p1-target
+  bad_rate_chart: p1_credit_ml/results/bad_rate_by_vintage.png        # written by p1-target
 
 raw_data:
   # The SBA FOIA 7(a) files in raw_dir, all from the same snapshot. Loading fails if any row

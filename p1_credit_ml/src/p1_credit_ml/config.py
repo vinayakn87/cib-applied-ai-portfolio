@@ -24,6 +24,9 @@ class Paths(Frozen):
     data_manifest: Path
     data_profile: Path
     column_classification: Path
+    target_loans: Path
+    bad_rate_table: Path
+    bad_rate_chart: Path
 
 
 class RawData(Frozen):
