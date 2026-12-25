@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P1 brief: SBA loan triage scorecard, built and deployed</title>
+<!-- Figures from results/evaluation.md, results/scorecard.md and results/psi_report.md. -->
+<style>
+  @page { size: A4; margin: 9mm 15mm 7mm 15mm; }
+  :root {
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --rule: #dddddd;
+    --series-1: #257de0;
+    --series-2: #f47230;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 9pt;
+         line-height: 1.28; color: var(--text-primary); }
+  h1 { font-size: 15.5pt; margin: 0 0 1mm; font-weight: 600; }
+  .sub { color: var(--text-secondary); font-size: 8.6pt; margin-bottom: 3.5mm; }
+  h2 { font-size: 10.5pt; margin: 3.2mm 0 1.1mm; padding-bottom: 0.8mm; font-weight: 600;
+       border-bottom: 1px solid var(--rule); }
+  p { margin: 0 0 1.5mm; }
+  ul { margin: 0; padding-left: 4.5mm; }
+  li { margin-bottom: 0.9mm; }
+  .muted { color: var(--text-secondary); }
+  svg text { font-family: "Segoe UI", Arial, sans-serif; fill: var(--text-primary); }
+  .charts { display: flex; justify-content: space-between; margin: 1.5mm 0 1mm; }
+  .demo { margin: 1.5mm 0 0; }
+  .demo a { color: #257de0; text-decoration: none; font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.4pt; }
+  td { padding: 0.5mm 1.5mm 0.5mm 0; vertical-align: top; border-bottom: 1px solid #eeeeee; }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  tr, li { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>SBA loan triage scorecard: built, evaluated and deployed</h1>
+<div class="sub">Vinayak Naik &nbsp;|&nbsp; Portfolio project 1 &nbsp;|&nbsp; Public data only (SBA 7(a) FOIA files) &nbsp;|&nbsp; Code, full results and model card in <b>p1_credit_ml/</b></div>
+
+<h2>Problem</h2>
+<p><b>Underwriters give every small business loan application about the same review,</b> so low-risk
+files take as long as risky ones. Sorting by risk sends the low-risk ones to a lighter review, with
+financial statements and credit history still checked.</p>
+<p><b>What was built.</b> A model that estimates each application's probability of default within 36
+months (PD). Applications below a PD cut-off are fast-tracked. The business sets a risk limit, the
+highest default rate it accepts among fast-tracked loans.</p>
+<p><b>After the model.</b> A model helps only once underwriters can use it. A scoring API returns the
+PD, band and three reasons in plain English, from a Docker container that runs on any machine
+without the data or a cloud account. Tests check it; a drift report monitors it.</p>
+<p><b>Data.</b> SBA 7(a) loans: trained on FY2010-FY2016 (323,012), tuned on FY2022 (41,773), tested
+once on FY2023 (50,248); only the 8 fields known at application. The business setting is assumed.</p>
+
+<h2>Approach</h2>
+<svg width="680" height="138" viewBox="0 0 680 138" role="img"
+     aria-label="Build: SBA files become loans with a 36-month default flag, then a points scorecard, then calibration and a cut-off set on FY2022, saved as one model file. Serve: an application goes to a FastAPI service in Docker, which uses the same scoring function as batch scoring and returns the PD, band and three reasons.">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#666666"/>
+    </marker>
+  </defs>
+  <style>
+    .b { fill: #f4f6f8; stroke: #c9d1da; stroke-width: 1; }
+    .k { fill: #e8f1fc; stroke: #257de0; stroke-width: 1.2; }
+    .t { font-size: 10.5px; font-weight: 600; }
+    .s { font-size: 9px; fill: #666666; }
+    .lane { font-size: 9px; fill: #666666; font-weight: 600; letter-spacing: 0.4px; }
+    .a { stroke: #666666; stroke-width: 1.2; fill: none; marker-end: url(#arrow); }
+  </style>
+  <text class="lane" x="0" y="10">BUILD (ONE COMMAND: uv run task p1-train)</text>
+  <rect class="b" x="0" y="16" width="140" height="44" rx="4"/>
+  <text class="t" x="8" y="33">SBA 7(a) files</text>
+  <text class="s" x="8" y="47">Default = charged off within</text>
+  <text class="s" x="8" y="57">36 months; years kept apart</text>
+  <rect class="b" x="172" y="16" width="140" height="44" rx="4"/>
+  <text class="t" x="180" y="33">Points scorecard</text>
+  <text class="s" x="180" y="47">8 application fields, binned;</text>
+  <text class="s" x="180" y="57">points add up to the score</text>
+  <rect class="b" x="344" y="16" width="160" height="44" rx="4"/>
+  <text class="t" x="352" y="33">Calibrate, set the cut-off</text>
+  <text class="s" x="352" y="47">On FY2022: largest fast-track</text>
+  <text class="s" x="352" y="57">share within the risk limit</text>
+  <rect class="k" x="536" y="16" width="144" height="44" rx="4"/>
+  <text class="t" x="544" y="33">One model file</text>
+  <text class="s" x="544" y="47">Scorecard, calibration, cut-off,</text>
+  <text class="s" x="544" y="57">version; logged to MLflow</text>
+  <path class="a" d="M140,38 L170,38"/>
+  <path class="a" d="M312,38 L342,38"/>
+  <path class="a" d="M504,38 L534,38"/>
+
+  <text class="lane" x="0" y="86">SERVE (LOCAL DOCKER, NO CLOUD)</text>
+  <rect class="b" x="0" y="92" width="110" height="44" rx="4"/>
+  <text class="t" x="8" y="109">Application</text>
+  <text class="s" x="8" y="123">JSON, checked on</text>
+  <text class="s" x="8" y="133">arrival (Pydantic)</text>
+  <rect class="b" x="138" y="92" width="150" height="44" rx="4"/>
+  <text class="t" x="146" y="109">FastAPI POST /score</text>
+  <text class="s" x="146" y="123">Same scoring function as</text>
+  <text class="s" x="146" y="133">batch scoring and evaluation</text>
+  <rect class="b" x="316" y="92" width="364" height="44" rx="4"/>
+  <text class="t" x="324" y="109">PD, band (fast track or full review), cut-off, three reasons</text>
+  <text class="s" x="324" y="123">Reasons: each field's points against the training average, exact, fixed text</text>
+  <text class="s" x="324" y="133">Model version and config hash on every response; PSI monitoring on new loans</text>
+  <path class="a" d="M110,114 L136,114"/>
+  <path class="a" d="M288,114 L314,114"/>
+  <path class="a" d="M608,60 L608,74 L255,74 L255,90"/>
+  <text class="s" x="262" y="71">Loaded once at start</text>
+</svg>
+
+<h2>Evaluation</h2>
+<p>Test year FY2023, scored once with everything fixed earlier. Baseline: the best rule of thumb on
+FY2022 (existing business, loan above $150,000). Risk limit 0.95%, half of FY2022's default rate.
+95% bootstrap intervals.
+<b>Result: fails the risk limit, beats the baseline.</b></p>
+
+<div class="charts">
+  <!-- Panel 1: fast-track share. Bar scale: 144px = 60%. -->
+  <svg width="220" height="72" viewBox="0 0 220 72" role="img" aria-label="Fast-track share in FY2023: scorecard 53.7%, baseline 31.3%">
+    <text x="0" y="11" font-size="9.5" font-weight="600">Applications fast-tracked</text>
+    <text x="0" y="35" font-size="9.5">Score</text><text x="0" y="59" font-size="9.5">Rule</text>
+    <line x1="30" y1="20" x2="30" y2="68" stroke="#bbbbbb" stroke-width="1"/>
+    <rect x="30" y="24" width="128.9" height="14" rx="3" fill="#257de0"/>
+    <rect x="30" y="48" width="75.1" height="14" rx="3" fill="#f47230"/>
+    <text x="164" y="35" font-size="9.5" font-weight="600">53.7%</text>
+    <text x="110" y="59" font-size="9.5" font-weight="600">31.3%</text>
+  </svg>
+  <!-- Panel 2: default rate among fast-tracked loans. Bar scale: 144px = 1.5%; limit 0.95% at x=30+91.2. -->
+  <svg width="220" height="80" viewBox="0 0 220 80" role="img" aria-label="Default rate among fast-tracked loans in FY2023: scorecard 1.05%, baseline 1.00%, risk limit 0.95%">
+    <text x="0" y="11" font-size="9.5" font-weight="600">Default rate of fast-tracked loans</text>
+    <text x="0" y="35" font-size="9.5">Score</text><text x="0" y="59" font-size="9.5">Rule</text>
+    <line x1="30" y1="20" x2="30" y2="68" stroke="#bbbbbb" stroke-width="1"/>
+    <rect x="30" y="24" width="100.8" height="14" rx="3" fill="#257de0"/>
+    <rect x="30" y="48" width="96" height="14" rx="3" fill="#f47230"/>
+    <line x1="121.2" y1="20" x2="121.2" y2="70" stroke="#191919" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="136" y="35" font-size="9.5" font-weight="600">1.05%</text>
+    <text x="131" y="59" font-size="9.5" font-weight="600">1.00%</text>
+    <text x="102" y="78" font-size="8" fill="#666666">risk limit 0.95%</text>
+  </svg>
+  <!-- Panel 3: default rate of all loans. Bar scale: 144px = 3.2%. -->
+  <svg width="220" height="72" viewBox="0 0 220 72" role="img" aria-label="Default rate of all loans: FY2022 1.90%, FY2023 2.88%">
+    <text x="0" y="11" font-size="9.5" font-weight="600">Default rate of all loans</text>
+    <text x="0" y="35" font-size="9.5">FY22</text><text x="0" y="59" font-size="9.5">FY23</text>
+    <line x1="30" y1="20" x2="30" y2="68" stroke="#bbbbbb" stroke-width="1"/>
+    <rect x="30" y="24" width="85.5" height="14" rx="3" fill="#8c8c8c"/>
+    <rect x="30" y="48" width="129.6" height="14" rx="3" fill="#8c8c8c"/>
+    <text x="121" y="35" font-size="9.5" font-weight="600">1.90%</text>
+    <text x="165" y="59" font-size="9.5" font-weight="600">2.88%</text>
+  </svg>
+</div>
+
+<ul>
+  <li><b>Beats the rule of thumb:</b> 53.7% fast-tracked against 31.3% (22.4 points more, interval
+  22.0 to 22.8), at about the same default rate.</li>
+  <li><b>Fails the fixed limit:</b> upper end 1.17% against 0.95%. FY2023 loans defaulted at 2.88%
+  against 1.90%; the fast-track rate (1.05%) is below half of FY2023's own rate (1.44%) and AUC rose
+  from 0.708 to 0.738, so the ranking held.</li>
+  <li><b>Flagged:</b> fast-tracked loans under $150,000 default at 2.53%; SBA processing method
+  shifted (PSI 0.968). The model card sets recalibration before any use.</li>
+</ul>
+
+<h2>Deployment: a local scoring service anyone can run</h2>
+<ul>
+  <li><b>One model file, one scoring function.</b> A 14 KB file with the scorecard, calibration,
+  cut-off, version and config hash; batch scoring, the evaluation and the API share one function.</li>
+  <li><b>API in Docker.</b> FastAPI <i>POST /score</i> returns PD, band, cut-off, three reasons and
+  version, and rejects impossible inputs. Locked package versions, non-root user, health check;
+  <i>uv run task p1-docker-run</i> starts it in about 20 seconds.</li>
+  <li><b>Checked.</b> A test sends the committed examples to the committed model through the API and
+  matches the reported answers. Not yet production: no authentication or audit store.</li>
+</ul>
+<!-- Placeholder link: replace with the GitHub URL of docs/brief/demo.gif once the repo is pushed. -->
+<p class="demo"><a href="https://github.com/your-account/your-repo/blob/main/p1_credit_ml/docs/brief/demo.gif">&#9654; Watch the 1-minute demo</a><span class="muted">: the API starts from the Docker image, then scores applications in the browser with reasons.</span></p>
+
+<h2>Tech stack and key decisions</h2>
+<p><b>Stack.</b> Python 3.12, uv, pandas, optbinning, scikit-learn, MLflow (local), FastAPI, Pydantic, Docker.</p>
+<table>
+  <tr><td>Scorecard</td><td>Over gradient boosting: exact reasons that can be checked by hand. Cost: possibly some ranking power.</td></tr>
+  <tr><td>Out-of-time test</td><td>Over a random split: shows how a new year behaves, which is why the fail is visible. Cost: one test year.</td></tr>
+  <tr><td>Signs checked</td><td>Two fields with wrong-sign points left out, so no reason points the wrong way. Cost: a little ranking power.</td></tr>
+</table>
+
+<h2>Next steps</h2>
+<ul>
+  <li><b>Act on the result.</b> Recalibrate on the latest complete year and rerun the cut-off search.</li>
+  <li><b>Challengers.</b> Gradient boosted trees on the same test; a survival model and expected loss.</li>
+  <li><b>Live endpoint.</b> The same image on a container service, with authentication and an audit store.</li>
+</ul>
+
+</body>
+</html>

@@ -1,4 +1,4 @@
-# p1_credit_ml: small business loan triage scorecard
+# p1_credit_ml: small business loan triage scorecard, built and deployed
 
 ## Business problem
 
@@ -6,21 +6,37 @@ Underwriters give every small business loan application about the same review, s
 take as long as risky ones. This project scores each application's probability of default within
 36 months (PD) and sends those below a cut-off to a lighter review. Financial statements and
 bureau history are still checked in both tracks. The business sets a risk limit, the highest
-default rate it accepts among fast-tracked loans, here 0.95%. The model passes if, in an unseen
-later year, the fast-tracked loans stay within that limit and the model fast-tracks more
-applications than a simple rule. The data is public: SBA 7(a) loans, approved FY2010-FY2023.
-Details: [problem statement](docs/problem_statement.md).
+default rate it accepts among fast-tracked loans. The model passes if, in an unseen later year,
+the fast-tracked loans stay within that limit and the model fast-tracks more applications than a
+simple rule.
+
+A model helps only once underwriters can use it, so the project continues past training:
+
+- **One model file** holds the scorecard, its calibration, the cut-off and a version number, so
+  the model that was evaluated is the one that is served.
+- **A scoring API** returns, for each application, the PD, the band (fast track or full review),
+  the cut-off and three reasons in plain English, with the model version on every response.
+- **A Docker image** with locked package versions runs the API on any machine, with no data
+  download and no cloud account.
+- **Checks and monitoring:** a test confirms the served model gives the reported answers, a PSI
+  report and retraining triggers say when the model needs attention, and a
+  [model card](docs/model_card.md) records its limits.
+
+The data is public: SBA 7(a) loans, approved FY2010-FY2023. Details:
+[problem statement](docs/problem_statement.md). One-page brief:
+[p1_brief.pdf](docs/brief/p1_brief.pdf).
 
 ## Result: the ranking holds, the risk limit is breached in a riskier year
 
 On the test year (FY2023, 50,248 loans, scored once with everything fixed on earlier years), from
-`results/evaluation.md`:
+`results/evaluation.md`. The risk limit is 0.95%, half of FY2022's default rate, set before the
+test year was scored.
 
 | | scorecard | baseline rule |
 |---|---|---|
 | Fast-track share | **53.7%** (95% interval 53.3% to 54.2%) | 31.3% (30.9% to 31.7%) |
 | Default rate among fast-tracked loans | 1.05% (0.93% to 1.17%) | 1.00% (0.86% to 1.17%) |
-| Risk limit, 0.95%, on the upper end of the interval | **fail** | fail |
+| Risk limit, on the upper end of the interval | **fail** | fail |
 
 - **Against the baseline:** the scorecard fast-tracks 22.4 percentage points more applications
   (interval 22.0 to 22.8) at about the same default rate. The baseline is the best rule of thumb
@@ -35,26 +51,47 @@ On the test year (FY2023, 50,248 loans, scored once with everything fixed on ear
 
 ![Fast-track share against default rate on the test year](results/fast_track_vs_default_rate.png)
 
-## Try the scoring API (no data download needed)
+## Deployment: a local scoring service anyone can run
 
-The trained model is committed (`artifacts/model.joblib`), so the API runs without the SBA files.
+The model is served by a FastAPI service in a Docker container, on this machine. The demo starts the API from the image, then
+scores example 4 and example 5 in the browser (about 1 minute):
+
+![Demo: start the scoring API from the Docker image, then score applications in the browser](docs/brief/demo.gif)
+
+**What is deployed**
+
+- **The model file** `artifacts/model.joblib` (14 KB, committed): the scorecard, the calibration,
+  the cut-off, the feature list, the model version and a hash of the config it was built from.
+- **One scoring function** (`score_applications` in `src/p1_credit_ml/scoring.py`), used by batch
+  scoring, the evaluation and the API, so they cannot drift apart.
+- **The API** (`src/p1_credit_ml/service.py`): `POST /score` takes one application and returns the
+  PD, band, cut-off, score, three reasons, model version and config hash; `GET /health` reports
+  the model version; `/docs` is a browser form for trying it. Impossible inputs, such as a
+  guarantee larger than the loan, are rejected with a 422 error. A category the model has not
+  seen is scored like a missing value.
+- **The image** (`Dockerfile`): the locked package versions from `uv.lock`, the model file, a
+  non-root user and a Docker health check.
+
+**How it is checked**
+
+- A test sends the committed example applications to the committed model through the API and
+  compares the PDs and reasons with `results/reason_examples.md`.
+- Other tests check that the API and batch scoring give the same answers, that the points add up
+  to the score, and that more points always mean a lower-risk bin for every feature.
+- `uv run task p1-smoke` sends the five examples to a running service, local or in Docker.
+
+**Try it (no data download needed)**
 
 ```
 uv sync --all-packages
-uv run task p1-serve           # then open http://127.0.0.1:8000/docs and try POST /score
+uv run task p1-docker-build    # about 5 minutes the first time; the image is 3.85 GB
+uv run task p1-docker-run      # ready in about 20 seconds on http://127.0.0.1:8000/docs
 uv run task p1-smoke           # in a second terminal: scores the five example applications
 ```
 
-Or in Docker:
-
-```
-uv run task p1-docker-build
-uv run task p1-docker-run      # same URL; p1-smoke works against it too
-```
-
-The image is 3.85 GB. On the machine it was built on, installing the dependencies took about
-2 minutes and writing the image about 5; later builds reuse the dependency layer. The container
-is ready about 20 seconds after it starts.
+Without Docker, `uv run task p1-serve` runs the same API directly. For a screen recording,
+`uv run task p1-demo --part 1` shows the image and starts the API, and `--part 2` scores the
+examples, prints the test-year result and stops it.
 
 A response for one application (from `results/reason_examples.md`, example 4):
 
@@ -64,6 +101,9 @@ PD 3.08%, FULL REVIEW (cut-off 1.84%), model v1
   ↓ SBA processing method: Preferred Lenders Program lowers the PD
   ↑ Business is 2 years old or less raises the PD
 ```
+
+**Not yet production:** no authentication, no audit store of scores and overrides, and no live
+URL. Those are in Next steps.
 
 ## Design decisions
 
@@ -99,11 +139,10 @@ PD 3.08%, FULL REVIEW (cut-off 1.84%), model v1
 - **Monitored:** `results/psi_report.md` gives the PSI of the score and every feature, with the
   retraining triggers. SBA processing method (PSI 0.968 on FY2023) and business age (0.436) are
   above the review threshold.
-- **Documented:** [model card](docs/model_card.md) in the style of SR 11-7, ADR 0001 (target and
-  years), [ADR 0002](docs/adr/0002-local-deployment.md) (deployment).
-- **Deployed locally:** one model file, one scoring function used by batch scoring and the API,
-  and a Docker image with the locked package versions. A test sends the committed examples to the
-  committed model and checks the answers against `results/reason_examples.md`.
+- **Documented:** [one-page brief](docs/brief/p1_brief.pdf), [model card](docs/model_card.md) in
+  the style of SR 11-7, ADR 0001 (target and years), [ADR 0002](docs/adr/0002-local-deployment.md)
+  (deployment).
+- **Deployed locally:** see [Deployment](#deployment-a-local-scoring-service-anyone-can-run).
 
 ## How to run the pipeline
 

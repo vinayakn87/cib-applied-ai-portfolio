@@ -10,7 +10,7 @@ repos:
       - id: check-toml
       - id: check-added-large-files
         # The demo recording is embedded in the README; GitHub shows GIFs up to 10 MB inline.
-        exclude: ^(uv\.lock|p3_context_eval/docs/brief/demo\.gif)$
+        exclude: ^(uv\.lock|p3_context_eval/docs/brief/demo\.gif|p1_credit_ml/docs/brief/demo\.gif)$
         args: ["--maxkb=1000"]
       - id: detect-private-key
 

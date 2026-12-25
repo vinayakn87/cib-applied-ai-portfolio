@@ -52,6 +52,7 @@ p1-monitor = { cmd = "python p1_credit_ml/scripts/monitor.py", help = "p1: PSI o
 p1-explain = { cmd = "python p1_credit_ml/scripts/explain.py", help = "p1: reasons for five loans, the feature importance chart and examples/applications.json (run p1-scorecard first)" }
 p1-serve = { cmd = "uvicorn p1_credit_ml.service:app_from_file --factory --port 8000", help = "p1: run the scoring API at http://127.0.0.1:8000 (try it at /docs)" }
 p1-smoke = { cmd = "python p1_credit_ml/scripts/send_examples.py", help = "p1: send the example applications to a running API; add --url to point elsewhere" }
+p1-demo = { cmd = "python p1_credit_ml/scripts/demo.py", help = "p1: run the recorded demo; --part 1 starts the API in Docker, --part 2 scores the examples, shows the result and stops it" }
 p1-docker-build = { cmd = "docker build -f p1_credit_ml/Dockerfile -t p1-credit-ml .", help = "p1: build the scoring API image" }
 p1-docker-run = { cmd = "docker run --rm -p 8000:8000 p1-credit-ml", help = "p1: run the scoring API image at http://127.0.0.1:8000" }
 p3-build = { cmd = "python p3_context_eval/scripts/build_semantic_layer.py", help = "p3: build the semantic model and view" }
