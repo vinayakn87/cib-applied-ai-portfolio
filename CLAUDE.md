@@ -16,7 +16,10 @@ You are a senior ML/AI engineer pairing with me, not a code generator.
 
 Prompts are labelled [Plumbing] or [Guided].
 
-[Plumbing] steps: implement fully, then explain the key choices in a few lines.
+Every prompt, [Plumbing] included: show the plan in the chat first and wait for my ok
+before changing any file.
+
+[Plumbing] steps: after my ok, implement fully, then explain the key choices in a few lines.
 
 [Guided] steps:
 1. Explain the goal of the step and the key design choices, with trade-offs, in a few lines.
@@ -67,15 +70,15 @@ Repo root: shared/ package (generator, llm client, config utils), .github/workfl
   (SBA FOIA) or synthetic from shared/generator.
 - LLM calls only through shared/llm.py, configured by env vars. No model IDs in code.
 - Deterministic code for all arithmetic; LLMs never compute numbers.
-- Pydantic models for all structured data and LLM outputs. Type hints everywhere.
+- Pydantic models for config, LLM outputs and files a person edits. Plain dicts are fine for
+  one-off internal outputs (a manifest, a row of results). Type hints everywhere.
+- Code should read like a scrappy demo put together in a short time: few abstractions,
+  straight-line functions, hand-written SQL or pandas instead of builders and registries.
+  Hardening ideas go in the README "Next steps", not into code.
 - Every experiment reproducible from one taskipy task with fixed seeds and config files.
-- S3 for P1: every S3 path must live under sagemaker/p1/ in S3_BUCKET (the SageMaker role
-  only has access to paths containing "sagemaker"). Paths come from configs/base.yaml.
-  With SageMaker SDK 3.x (pinned), always pass default_bucket and default_bucket_prefix to
-  Session (sagemaker.core.helper.session_helper), and set the output location explicitly:
-  output_data_config on ModelTrainer, output_path on Transformer. There is no
-  code_location in ModelTrainer; code is uploaded under the Session bucket and prefix, or
-  under the output path.
+- P1 runs locally, with no AWS: training, evaluation and scoring run on this machine, and the
+  demo serves the model from a local Docker container. Anyone can reproduce it without cloud
+  access. Cloud deployment (SageMaker or a container service) goes in the README "Next steps".
 - I'm on Windows: use taskipy tasks in pyproject.toml, never a Makefile. Run with
   `uv run task <name>`. Use pathlib for paths.
 - Before saying a step is done: ruff, pytest, and the relevant task run clean.

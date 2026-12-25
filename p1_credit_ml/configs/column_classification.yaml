@@ -1,0 +1,179 @@
+# When each SBA 7(a) column's value is known, relative to the loan's origination.
+# Fill in `classification` for every column with one of:
+#   known_at_origination      known when the loan is applied for or approved
+#   post_origination_outcome  recorded after origination: what happened to the loan
+#   identifier                names, addresses or codes that identify a party
+#   unclear                   cannot tell from the definition; say why in `note`
+# Add a `note` wherever the choice needs a reason. Definitions are copied from the SBA
+# data dictionary (7a_504_foia_data_dictionary.xlsx, 7(a) sheet).
+# Checked by tests/unit/test_column_classification.py.
+
+columns:
+  - name: AsOfDate
+    definition: "Date when the data was recorded"
+    classification: unclear
+    note:
+  - name: Program
+    definition: "Indicator of whether loan was approved under SBA's 7(a) or 504 loan program"
+    classification: known_at_origination
+    note:
+  - name: LocationID
+    definition: "SBA's unique lender ID code"
+    classification: identifier
+    note:
+  - name: BorrName
+    definition: "Borrower name"
+    classification: identifier
+    note:
+  - name: BorrStreet
+    definition: "Borrower street address"
+    classification: identifier
+    note:
+  - name: BorrCity
+    definition: "Borrower city"
+    classification: identifier
+    note:
+  - name: BorrState
+    definition: "Borrower state"
+    classification: identifier
+    note:
+  - name: BorrZip
+    definition: "Borrower zip code"
+    classification: identifier
+    note:
+  - name: BankName
+    definition: "Name of the bank that the loan is currently assigned to"
+    classification: identifier
+    note:
+  - name: BankFDICNumber
+    definition: "The Federal Depository Insurance Corporation certificate ID of the lender"
+    classification: identifier
+    note:
+  - name: BankNCUANumber
+    definition: "The National Credit Union Association charter number of the lender"
+    classification: identifier
+    note:
+  - name: BankStreet
+    definition: "Bank street address"
+    classification: identifier
+    note:
+  - name: BankCity
+    definition: "Bank city"
+    classification: identifier
+    note:
+  - name: BankState
+    definition: "Bank state"
+    classification: identifier
+    note:
+  - name: BankZip
+    definition: "Bank zip code"
+    classification: identifier
+    note:
+  - name: GrossApproval
+    definition: "Total loan amount"
+    classification: known_at_origination
+    note: "Assumption: the approved amount is the amount the borrower asked for on the application."
+  - name: SBAGuaranteedApproval
+    definition: "Amount of SBA's loan guaranty"
+    classification: known_at_origination
+    note: "Assumption: the approved amount is the amount the borrower asked for on the application."
+  - name: ApprovalDate
+    definition: "Date the loan was approved"
+    classification: post_origination_outcome
+    note:
+  - name: ApprovalFY
+    definition: "Fiscal year the loan was approved"
+    classification: post_origination_outcome
+    note:
+  - name: FirstDisbursementDate
+    definition: "Date of first loan disbursement (if available)"
+    classification: post_origination_outcome
+    note:
+  - name: ProcessingMethod
+    definition: "Specific processing method loan was approved under. See SOP 50 10 5 for definitions and rules for each processing method. 7(a) Processing Methods: • 7a General = 7AG • 7a with EWCP = 7EW • 7(a) WCP = WCP • Builders Line of Credit (CAPLine) = SGC • Community Advantage Initiative = CAI • Community Advantage International Trade = CAT • Community Advantage RLOC = CAR • Community Advantage Recovery Loan = CRL • Contract Loan Line of Credit (CAPLine) = CTR • Export Express = EXP • International Trade Loans = ITR • MARC 7a General = MAC • Preferred Lenders Program = PLP • Preferred Lenders with EWCP = PLW • Preferred Lenders with WCP = PWC • SBA Express Program = SBX • Seasonal Line of Credit (CAPLine) = SLC • Standard Asset Base Working Capital Line of Credit (CAPLine) = STC"
+    classification: known_at_origination
+    note:
+  - name: InitialInterestRate
+    definition: "Initial interest rate - total interest rate (base rate plus spread) at time loan was approved"
+    classification: post_origination_outcome
+    note:
+  - name: FixedorVariableInterestInd
+    definition: "Fixed/variable interest rate indicator"
+    classification: post_origination_outcome
+    note:
+  - name: TermInMonths
+    definition: "Length of loan term"
+    classification: known_at_origination
+    note:
+  - name: NaicsCode
+    definition: "North American Industry Classification System (NAICS) code"
+    classification: known_at_origination
+    note:
+  - name: NaicsDescription
+    definition: "North American Industry Classification System (NAICS) description"
+    classification: known_at_origination
+    note:
+  - name: FranchiseCode
+    definition: "Franchise Code"
+    classification: known_at_origination
+    note:
+  - name: FranchiseName
+    definition: "Franchise Name (if applicable)"
+    classification: known_at_origination
+    note:
+  - name: ProjectCounty
+    definition: "County where project occurs"
+    classification: identifier
+    note:
+  - name: ProjectState
+    definition: "State where project occurs"
+    classification: identifier
+    note:
+  - name: SBADistrictOffice
+    definition: "SBA district office"
+    classification: identifier
+    note:
+  - name: CongressionalDistrict
+    definition: "Congressional district where project occurs"
+    classification: identifier
+    note:
+  - name: BusinessType
+    definition: "Borrower Business Type - Individual, Partnership, or Corporation"
+    classification: known_at_origination
+    note:
+  - name: BusinessAge
+    definition: "Categorical description of the age of the business"
+    classification: known_at_origination
+    note:
+  - name: LoanStatus
+    definition: "Current status of loan: • CANCLD = Cancelled • CHGOFF = Charged Off • COMMIT = Undisbursed • EXEMPT = The status of loans that have been disbursed but have not been cancelled, paid in full, or charged off are exempt from disclosure under FOIA Exemption 4 • PIF = Paid In Full"
+    classification: post_origination_outcome
+    note:
+  - name: PaidInFullDate
+    definition: "Date loan was paid in full (if applicable)"
+    classification: post_origination_outcome
+    note:
+  - name: ChargeOffDate
+    definition: "Date SBA charged off loan (if applicable)"
+    classification: post_origination_outcome
+    note:
+  - name: GrossChargeOffAmount
+    definition: "Total loan balance charged off (includes guaranteed and non-guaranteed portion of loan)"
+    classification: post_origination_outcome
+    note:
+  - name: RevolverStatus
+    definition: "Indicator of whether a loan is a term loan or revolving line of credit (0=Term, 1=Revolver)"
+    classification: known_at_origination
+    note:
+  - name: JobsSupported
+    definition: "Total Jobs Created + Jobs Retained as reported by lender on SBA Loan Application. SBA does not review, audit, or validate these numbers - they are simply self-reported, good faith estimates by the lender."
+    classification: known_at_origination
+    note:
+  - name: CollateralInd
+    definition: "An indicator whether the SBA lender reported that the loan was backed by collateral"
+    classification: known_at_origination
+    note:
+  - name: SoldSecMrktInd
+    definition: "An indicator if the loan was sold on the secondary market. This is a static field once it is sold on the secondary market. Equals 'Y', if sold on the secondary market. Once it is 'Y' it will stay 'Y' for it's entirety."
+    classification: post_origination_outcome
+    note:

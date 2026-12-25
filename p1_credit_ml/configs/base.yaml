@@ -1,0 +1,38 @@
+# Parameters for p1. Experiment overrides go in configs/experiments/*.yaml.
+# Paths are relative to the repository root, where `uv run task` runs.
+#
+# The target window and the split years are set by ADR 0001 (docs/adr/).
+
+seed: 42  # every random step (sampling, model training, bootstrap) uses this
+
+paths:
+  raw_dir: p1_credit_ml/data/raw              # SBA 7(a) FOIA files as downloaded
+  interim_dir: p1_credit_ml/data/interim      # cleaned, one row per loan
+  processed_dir: p1_credit_ml/data/processed  # features and target, split by year
+  results_dir: p1_credit_ml/results           # metrics and figures used by the README
+  interim_loans: p1_credit_ml/data/interim/sba_7a.parquet         # written by p1-load
+  data_manifest: p1_credit_ml/results/data_manifest.yaml          # written by p1-load
+  data_profile: p1_credit_ml/results/data_profile.md              # written by p1-profile
+  column_classification: p1_credit_ml/configs/column_classification.yaml
+
+raw_data:
+  # The SBA FOIA 7(a) files in raw_dir, all from the same snapshot. Loading fails if any row
+  # has a different AsOfDate, or a file's columns differ from the expected 42.
+  as_of: 2026-09-30
+  files:
+    - FOIA_7a_FY2000_FY2009_asof_260930.csv
+    - FOIA_7a_FY2010_FY2019_asof_260930.csv
+    - FOIA_7a_FY2020_Present_asof_260930.csv
+  dictionary: 7a_504_foia_data_dictionary.xlsx
+
+target:
+  # A loan is a default if it was charged off within this many months of its approval date.
+  window_months: 36
+
+split:
+  # Out-of-time by approval fiscal year: train on older loans, test on later ones.
+  # Years are inclusive, in order, and do not overlap. FY2017-FY2021 are left out because
+  # their target windows overlap COVID payment relief (see ADR 0001).
+  train: {first: 2010, last: 2016}
+  validation: {first: 2022, last: 2022}
+  test: {first: 2023, last: 2023}

@@ -1,0 +1,12 @@
+as_of: '2026-09-30'
+files:
+- name: FOIA_7a_FY2000_FY2009_asof_260930.csv
+  size_bytes: 318696252
+  rows: 690333
+- name: FOIA_7a_FY2010_FY2019_asof_260930.csv
+  size_bytes: 255300948
+  rows: 545751
+- name: FOIA_7a_FY2020_Present_asof_260930.csv
+  size_bytes: 188484797
+  rows: 403644
+total_rows: 1639728

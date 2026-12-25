@@ -2,8 +2,8 @@
 # Each demo (p1, p2, p3) and shared/ is a workspace member with its own pyproject.toml.
 
 [tool.uv.workspace]
-# Add p1_credit_ml and p2_payments_agent here when they are scaffolded.
-members = ["shared", "p3_context_eval", "p3_context_eval/packages/evalkit"]
+# Add p2_payments_agent here when it is scaffolded.
+members = ["shared", "p1_credit_ml", "p3_context_eval", "p3_context_eval/packages/evalkit"]
 
 [tool.uv]
 # uv's cache is on C: and the repo on D:; hardlinks cannot cross drives.
@@ -11,12 +11,14 @@ link-mode = "copy"
 
 [tool.uv.sources]
 shared = { workspace = true }
+p1-credit-ml = { workspace = true }
 p3-context-eval = { workspace = true }
 evalkit = { workspace = true }
 
 [dependency-groups]
 dev = [
     "shared",
+    "p1-credit-ml",
     "p3-context-eval",
     "evalkit",
     "pytest>=8",
@@ -25,7 +27,6 @@ dev = [
     "jsonschema>=4",  # p3 test: checks the semantic model against the official schema
     "taskipy>=1.14",
     "pre-commit>=4",
-    "sagemaker>=3,<4",  # moves to p1_credit_ml when that project is scaffolded
     "ipykernel>=6",
 ]
 
@@ -35,9 +36,14 @@ lint = { cmd = "ruff check . && ruff format --check .", help = "Lint and check f
 format = { cmd = "ruff check --fix . && ruff format .", help = "Auto-fix lint and format" }
 # One pytest run per member, each with its own rootdir (see the member's pyproject.toml).
 # Append "&& pytest <member>" as projects are added.
-test = { cmd = "pytest shared && pytest p3_context_eval && pytest p3_context_eval/packages/evalkit", help = "Run all tests" }
+test = { cmd = "pytest shared && pytest p1_credit_ml && pytest p3_context_eval && pytest p3_context_eval/packages/evalkit", help = "Run all tests" }
 # Chain each project's data step here as it is added (e.g. the SBA download for p1).
 data = { cmd = "python -m shared.generator", help = "Build the synthetic bank (data/synthetic/bank.duckdb)" }
+p1-load = { cmd = "python p1_credit_ml/scripts/load_data.py", help = "p1: load the raw SBA files into data/interim/sba_7a.parquet and write the data manifest" }
+p1-profile = { cmd = "python p1_credit_ml/scripts/profile_data.py", help = "p1: write results/data_profile.md (run p1-load first)" }
+p1-train = { cmd = "python p1_credit_ml/scripts/train.py", help = "p1: train the default model (placeholder)" }
+p1-evaluate = { cmd = "python p1_credit_ml/scripts/evaluate.py", help = "p1: out-of-time evaluation (placeholder)" }
+p1-monitor = { cmd = "python p1_credit_ml/scripts/monitor.py", help = "p1: drift monitoring (placeholder)" }
 p3-build = { cmd = "python p3_context_eval/scripts/build_semantic_layer.py", help = "p3: build the semantic model and view" }
 p3-ask = { cmd = "python p3_context_eval/scripts/ask.py", help = "p3: ask one question, in double quotes; add --version v1, v2 or v3 (default)" }
 p3-split = { cmd = "python -m p3_context_eval.evaluation.split", help = "p3: write the tuning and reported split into the question file, once" }
@@ -68,8 +74,8 @@ select = [
 ignore = ["ANN401"]  # allow Any where genuinely needed (e.g. config values)
 
 [tool.ruff.lint.isort]
-# Extend as workspace members are added (p1_credit_ml, p2_payments_agent, ...).
-known-first-party = ["shared", "p3_context_eval", "evalkit"]
+# Extend as workspace members are added (p2_payments_agent, ...).
+known-first-party = ["shared", "p1_credit_ml", "p3_context_eval", "evalkit"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["ANN"]
