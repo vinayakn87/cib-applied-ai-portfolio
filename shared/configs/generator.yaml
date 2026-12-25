@@ -1,4 +1,4 @@
-# Synthetic transaction-banking world (shared by p2 and p3).
+# Synthetic transaction-banking world (used by p3).
 # Every tunable number lives here; shared/generator.py holds none.
 
 seed: 20250101

@@ -11,7 +11,6 @@ from shared.generator import (
     GeneratorConfig,
     build_world,
     business_days,
-    inject_exceptions,
     write_world,
 )
 
@@ -212,8 +211,3 @@ def test_inconsistent_config_is_rejected():
     raw = deep_merge(read_yaml(CONFIG), {**SMALL, "n_accounts": 10})
     with pytest.raises(ValueError, match="n_accounts"):
         GeneratorConfig.model_validate(raw)
-
-
-def test_inject_exceptions_is_a_stub():
-    with pytest.raises(NotImplementedError):
-        inject_exceptions(n=10, seed=1)

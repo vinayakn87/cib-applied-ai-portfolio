@@ -1,8 +1,7 @@
 # Virtual workspace root: no [project] table, so the root is not itself a package.
-# Each demo (p1, p2, p3) and shared/ is a workspace member with its own pyproject.toml.
+# Each demo (p1, p3) and shared/ is a workspace member with its own pyproject.toml.
 
 [tool.uv.workspace]
-# Add p2_payments_agent here when it is scaffolded.
 members = ["shared", "p1_credit_ml", "p3_context_eval", "p3_context_eval/packages/evalkit"]
 
 [tool.uv]
@@ -85,7 +84,7 @@ select = [
 ignore = ["ANN401"]  # allow Any where genuinely needed (e.g. config values)
 
 [tool.ruff.lint.isort]
-# Extend as workspace members are added (p2_payments_agent, ...).
+# Extend as workspace members are added.
 known-first-party = ["shared", "p1_credit_ml", "p3_context_eval", "evalkit"]
 
 [tool.ruff.lint.per-file-ignores]

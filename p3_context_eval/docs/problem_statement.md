@@ -84,7 +84,7 @@ This phase answers factual questions: what happened, for which clients, in which
   plain language.
 - `evalkit`, a package that runs one question set against several versions of a system, scores
   each answer against a known correct one, and compares the versions. It is built for this
-  project first and kept independent so that p2_payments_agent can use it later.
+  project first and kept independent so that other projects can use it later.
 
 **Simplified for this demo**
 

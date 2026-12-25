@@ -1,8 +1,8 @@
 # evalkit
 
 Scores the answers of a system under test against expected results, and counts them by group.
-It does not depend on p3_context_eval or shared (a test enforces this), so other projects such as
-p2_payments_agent can use it on their own.
+It does not depend on p3_context_eval or shared (a test enforces this), so other projects can
+use it on their own.
 
 ## What it scores
 

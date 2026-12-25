@@ -5,7 +5,7 @@ from pathlib import Path
 
 import evalkit
 
-PROJECT_PACKAGES = {"shared", "p1_credit_ml", "p2_payments_agent", "p3_context_eval"}
+PROJECT_PACKAGES = {"shared", "p1_credit_ml", "p3_context_eval"}
 
 
 def imported_packages(path):

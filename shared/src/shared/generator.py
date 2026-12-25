@@ -1,9 +1,9 @@
-"""Seeded synthetic transaction-banking world shared by p2 and p3.
+"""Seeded synthetic transaction-banking world used by p3.
 
 One fictional bank. Its clients (large corporates, mid-market firms and financial
 institutions) hold accounts with it and send and receive payments over an 18-month window.
 
-Bookkeeping model (the clean world; exceptions are injected later by ``inject_exceptions``):
+Bookkeeping model:
 
 - outbound: debit the client account in its currency, credit the bank's nostro in the
   instructed currency. The correspondent's statement of that nostro shows a debit.
@@ -866,30 +866,6 @@ def _make_statements(ledger: pd.DataFrame, payments: pd.DataFrame) -> pd.DataFra
     )
     statements.insert(0, "stmt_line_id", [f"SL{i:09d}" for i in range(1, len(statements) + 1)])
     return statements
-
-
-def inject_exceptions(n: int, seed: int) -> None:
-    """Corrupt ``n`` clean payments into realistic exceptions for the p2 agent to resolve.
-
-    To be implemented in p2. The plan is to mutate the clean world in place and record each
-    injected exception with its type and ground-truth resolution, so the agent can be scored.
-    Candidate exception types, each grounded in how payments really break:
-
-    - amount mismatch: an intermediary deducts charges (charge bearer CRED or SHAR), so the
-      nostro statement shows less than the ledger
-    - missing statement line: the ledger entry exists but the correspondent never reports it
-    - value date mismatch: statement value date differs from the booked value date
-    - duplicate payment: the same instruction submitted twice (same creditor, amount, reference)
-    - unapplied inbound: credit on the nostro whose creditor account is unknown or closed
-    - FX deviation: converted amount outside the client's fx_tolerance_bps standing instruction
-    - missing or malformed remittance information
-
-    Args:
-        n: number of payments to turn into exceptions.
-        seed: random seed, independent of the world seed, so exception sets can vary while
-            the underlying world stays fixed.
-    """
-    raise NotImplementedError("inject_exceptions is implemented in p2_payments_agent")
 
 
 # ---------------------------------------------------------------------------- write

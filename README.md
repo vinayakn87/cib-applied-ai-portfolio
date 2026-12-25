@@ -1,6 +1,6 @@
 # CIB applied AI portfolio
 
-Three demos for a corporate and investment banking applied AI role. Each project leads with
+Two demos for a corporate and investment banking applied AI role. Each project leads with
 a business problem and an evaluation result. All data is public (SBA FOIA) or synthetic;
 no real bank data is used anywhere.
 
@@ -14,11 +14,6 @@ points scorecard fast-tracks 53.7% of applications against 31.3% for a rule of t
 same default rate. It fails the fixed risk limit (1.05% against 0.95%) because every loan got
 riskier that year, while the ranking held. The model is served by a FastAPI service in a local
 Docker container that a reviewer can run without the data. [Details](p1_credit_ml/README.md).
-
-### p2_payments_agent: payment exception resolution agent
-*Not built yet. Problem, headline result and how to run will be added when it is.*
-
-Agentic workflow on synthetic transaction-banking data from `shared/generator`.
 
 ### p3_context_eval: Semantic models as context for LLMs that query data
 LLMs that query data return confident wrong figures when they lack context. This project gives the
@@ -49,7 +44,6 @@ uv run task test
 ```
 shared/            settings and YAML config, AWS session, LLM factories, synthetic data generator
 p1_credit_ml/      SBA loan triage scorecard: pipeline, evaluation, monitoring, scoring API
-p2_payments_agent/ added when the project starts
 p3_context_eval/   semantic layer project; packages/evalkit is its own workspace member
 ```
 
