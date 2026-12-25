@@ -28,4 +28,4 @@ here; it is scored once, at evaluation.
 | is_franchise | 2 | 0.0001 | 0.0026 | 1 |
 
 Bins, WoE and points for every feature: `results/scorecard_table.csv`.
-MLflow run `bfe422faa04e43e5b7708431be19bf10`.
+MLflow run `b3abfe24cbd946e29f2ca8e738aa7f40`.
