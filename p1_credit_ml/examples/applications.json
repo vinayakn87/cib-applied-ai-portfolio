@@ -1,0 +1,67 @@
+[
+  {
+    "application_id": "example-1",
+    "loan_amount": 1680300.0,
+    "sba_guaranteed_amount": 1260225.0,
+    "jobs_supported": 6,
+    "naics_code": "811114",
+    "processing_method": "Preferred Lenders Program",
+    "business_type": "CORPORATION",
+    "business_age": "Existing or more than 2 years old",
+    "franchise_code": null,
+    "is_revolver": false,
+    "has_collateral": true
+  },
+  {
+    "application_id": "example-2",
+    "loan_amount": 182500.0,
+    "sba_guaranteed_amount": 136875.0,
+    "jobs_supported": 2,
+    "naics_code": "532490",
+    "processing_method": "Preferred Lenders Program",
+    "business_type": "CORPORATION",
+    "business_age": "Startup, Loan Funds will Open Business",
+    "franchise_code": null,
+    "is_revolver": false,
+    "has_collateral": true
+  },
+  {
+    "application_id": "example-3",
+    "loan_amount": 50000.0,
+    "sba_guaranteed_amount": 42500.0,
+    "jobs_supported": 8,
+    "naics_code": "541213",
+    "processing_method": "7a General",
+    "business_type": "CORPORATION",
+    "business_age": "Existing or more than 2 years old",
+    "franchise_code": null,
+    "is_revolver": false,
+    "has_collateral": true
+  },
+  {
+    "application_id": "example-4",
+    "loan_amount": 75400.0,
+    "sba_guaranteed_amount": 64090.0,
+    "jobs_supported": 3,
+    "naics_code": "484121",
+    "processing_method": "Preferred Lenders Program",
+    "business_type": "CORPORATION",
+    "business_age": "New Business or 2 years or less",
+    "franchise_code": null,
+    "is_revolver": false,
+    "has_collateral": true
+  },
+  {
+    "application_id": "example-5",
+    "loan_amount": 7500.0,
+    "sba_guaranteed_amount": 3750.0,
+    "jobs_supported": 0,
+    "naics_code": "441120",
+    "processing_method": "SBA Express Program",
+    "business_type": "CORPORATION",
+    "business_age": "New Business or 2 years or less",
+    "franchise_code": null,
+    "is_revolver": true,
+    "has_collateral": false
+  }
+]

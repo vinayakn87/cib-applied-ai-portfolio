@@ -1,0 +1,13 @@
+# Only what the p1 scoring image copies (p1_credit_ml/Dockerfile). Data, MLflow runs,
+# virtual environments and secrets never enter the build context.
+*
+!pyproject.toml
+!uv.lock
+!shared/pyproject.toml
+!shared/src/
+!p1_credit_ml/pyproject.toml
+!p1_credit_ml/src/
+!p1_credit_ml/artifacts/model.joblib
+!p3_context_eval/pyproject.toml
+!p3_context_eval/packages/evalkit/pyproject.toml
+**/__pycache__

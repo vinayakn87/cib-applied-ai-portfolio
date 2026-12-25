@@ -5,6 +5,8 @@ description = "SME loan default model on public SBA 7(a) data, with out-of-time 
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.1",
+    "fastapi>=0.115",
+    "joblib>=1.4",
     "matplotlib>=3.8",
     "mlflow>=2.16",
     "optbinning>=0.20",
@@ -14,6 +16,7 @@ dependencies = [
     "pyyaml>=6",
     "scikit-learn>=1.5",
     "shared",
+    "uvicorn>=0.30",
 ]
 
 [tool.pytest.ini_options]

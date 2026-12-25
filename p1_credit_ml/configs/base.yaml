@@ -21,6 +21,13 @@ paths:
   kept_categories: p1_credit_ml/data/processed/kept_categories.json   # written by p1-features
   scorecard_report: p1_credit_ml/results/scorecard.md                 # written by p1-scorecard
   scorecard_table: p1_credit_ml/results/scorecard_table.csv           # written by p1-scorecard
+  model_file: p1_credit_ml/artifacts/model.joblib  # written by p1-scorecard, served by the API
+  evaluation_report: p1_credit_ml/results/evaluation.md               # written by p1-evaluate
+  fast_track_chart: p1_credit_ml/results/fast_track_vs_default_rate.png  # written by p1-evaluate
+  reason_examples: p1_credit_ml/results/reason_examples.md            # written by p1-explain
+  importance_chart: p1_credit_ml/results/feature_importance.png       # written by p1-explain
+  example_applications: p1_credit_ml/examples/applications.json       # written by p1-explain
+  psi_report: p1_credit_ml/results/psi_report.md                     # written by p1-monitor
   mlruns_dir: p1_credit_ml/mlruns   # local MLflow store (SQLite plus artifacts), git-ignored
 
 raw_data:
@@ -58,3 +65,26 @@ scorecard:
   scorecard_points: 600
   odds: 50
   pdo: 20
+  # Left out of the scorecard because their coefficient has the wrong sign when fitted with
+  # every feature: revolving lines default more often in training, yet got more points once
+  # processing method was in the model, so the reasons would say a revolving line lowers the
+  # PD (results/scorecard.md, feature sign check). Both are still built and monitored.
+  excluded_features: [is_revolver, is_franchise]
+  model_version: "1"  # shown on every score the API returns
+
+policy:
+  # Set by the business before the test year is scored (problem statement section 2).
+  # The highest default rate accepted among fast-tracked loans: half of FY2022's default rate
+  # (1.90%, results/scorecard.md), rounded.
+  risk_limit: 0.0095
+  approved_by: Vinayak  # who set the risk limit for the business, and when
+  approved_on: 2026-12-25
+  # Reported for information only: a third and two thirds of FY2022's default rate.
+  sensitivity_limits: [0.0063, 0.0127]
+  bootstrap_samples: 2000  # resamples of the test year for the 95% intervals
+
+monitoring:
+  # Population stability index against the training years. Common convention: above 0.1 is
+  # watched, above 0.25 triggers a review.
+  psi_watch: 0.1
+  psi_review: 0.25

@@ -6,10 +6,14 @@ no real bank data is used anywhere.
 
 ## Projects
 
-### p1_credit_ml: SME loan default model
-*Placeholder. Problem, headline result and how to run will be added when the project is built.*
-
-Core ML on public SBA 7(a) loan data.
+### p1_credit_ml: small business loan triage scorecard
+Underwriters give every small business loan the same review. This project scores each application's
+probability of default within 36 months on public SBA 7(a) data and sends low-risk ones to a lighter
+review, within a default-rate limit set by the business. On an unseen later year (FY2023) the
+points scorecard fast-tracks 53.7% of applications against 31.3% for a rule of thumb, at about the
+same default rate. It fails the fixed risk limit (1.05% against 0.95%) because every loan got
+riskier that year, while the ranking held. The model is served by a FastAPI service in a local
+Docker container that a reviewer can run without the data. [Details](p1_credit_ml/README.md).
 
 ### p2_payments_agent: payment exception resolution agent
 *Placeholder. Problem, headline result and how to run will be added when the project is built.*
@@ -44,7 +48,7 @@ uv run task test
 
 ```
 shared/            settings and YAML config, AWS session, LLM factories, synthetic data generator
-p1_credit_ml/      added when the project starts
+p1_credit_ml/      SBA loan triage scorecard: pipeline, evaluation, monitoring, scoring API
 p2_payments_agent/ added when the project starts
 p3_context_eval/   semantic layer project; packages/evalkit is its own workspace member
 ```

@@ -28,6 +28,7 @@ dev = [
     "taskipy>=1.14",
     "pre-commit>=4",
     "ipykernel>=6",
+    "httpx>=0.27",
 ]
 
 [tool.taskipy.tasks]
@@ -43,11 +44,16 @@ p1-load = { cmd = "python p1_credit_ml/scripts/load_data.py", help = "p1: load t
 p1-profile = { cmd = "python p1_credit_ml/scripts/profile_data.py", help = "p1: write results/data_profile.md (run p1-load first)" }
 p1-target = { cmd = "python p1_credit_ml/scripts/build_target.py", help = "p1: label defaults and splits, write data/processed/target.parquet and results/bad_rate_by_vintage.* (run p1-load first)" }
 p1-features = { cmd = "python p1_credit_ml/scripts/build_features.py", help = "p1: build features and group rare categories on training years, write data/processed/features.parquet (run p1-target first)" }
-p1-scorecard = { cmd = "python p1_credit_ml/scripts/train_scorecard.py", help = "p1: fit the points scorecard, score the validation year, write results/scorecard.* and log to MLflow (run p1-features first)" }
+p1-scorecard = { cmd = "python p1_credit_ml/scripts/train_scorecard.py", help = "p1: fit the scorecard, calibrate it and fix the cut-off and baseline threshold on validation, write artifacts/model.joblib and results/scorecard.* (run p1-features first)" }
 p1-mlflow-ui = { cmd = "mlflow ui --backend-store-uri sqlite:///p1_credit_ml/mlruns/mlflow.db", help = "p1: browse the local MLflow runs at http://127.0.0.1:5000" }
-p1-train = { cmd = "python p1_credit_ml/scripts/train.py", help = "p1: train the default model (placeholder)" }
-p1-evaluate = { cmd = "python p1_credit_ml/scripts/evaluate.py", help = "p1: out-of-time evaluation (placeholder)" }
-p1-monitor = { cmd = "python p1_credit_ml/scripts/monitor.py", help = "p1: drift monitoring (placeholder)" }
+p1-train = { cmd = "task p1-load && task p1-profile && task p1-target && task p1-features && task p1-scorecard && task p1-evaluate && task p1-explain && task p1-monitor", help = "p1: the whole pipeline from the raw SBA files to every file in results/" }
+p1-evaluate = { cmd = "python p1_credit_ml/scripts/evaluate.py", help = "p1: score the test year once and write results/evaluation.md and the fast-track chart (run p1-scorecard first)" }
+p1-monitor = { cmd = "python p1_credit_ml/scripts/monitor.py", help = "p1: PSI of the score and every feature, write results/psi_report.md (run p1-scorecard first)" }
+p1-explain = { cmd = "python p1_credit_ml/scripts/explain.py", help = "p1: reasons for five loans, the feature importance chart and examples/applications.json (run p1-scorecard first)" }
+p1-serve = { cmd = "uvicorn p1_credit_ml.service:app_from_file --factory --port 8000", help = "p1: run the scoring API at http://127.0.0.1:8000 (try it at /docs)" }
+p1-smoke = { cmd = "python p1_credit_ml/scripts/send_examples.py", help = "p1: send the example applications to a running API; add --url to point elsewhere" }
+p1-docker-build = { cmd = "docker build -f p1_credit_ml/Dockerfile -t p1-credit-ml .", help = "p1: build the scoring API image" }
+p1-docker-run = { cmd = "docker run --rm -p 8000:8000 p1-credit-ml", help = "p1: run the scoring API image at http://127.0.0.1:8000" }
 p3-build = { cmd = "python p3_context_eval/scripts/build_semantic_layer.py", help = "p3: build the semantic model and view" }
 p3-ask = { cmd = "python p3_context_eval/scripts/ask.py", help = "p3: ask one question, in double quotes; add --version v1, v2 or v3 (default)" }
 p3-split = { cmd = "python -m p3_context_eval.evaluation.split", help = "p3: write the tuning and reported split into the question file, once" }

@@ -27,6 +27,7 @@ members = [
 [manifest.dependency-groups]
 dev = [
     { name = "evalkit", editable = "p3_context_eval/packages/evalkit" },
+    { name = "httpx", specifier = ">=0.27" },
     { name = "ipykernel", specifier = ">=6" },
     { name = "jsonschema", specifier = ">=4" },
     { name = "p1-credit-ml", editable = "p1_credit_ml" },
@@ -2842,6 +2843,8 @@ version = "0.1.0"
 source = { editable = "p1_credit_ml" }
 dependencies = [
     { name = "duckdb" },
+    { name = "fastapi" },
+    { name = "joblib" },
     { name = "matplotlib" },
     { name = "mlflow" },
     { name = "optbinning" },
@@ -2851,11 +2854,14 @@ dependencies = [
     { name = "pyyaml" },
     { name = "scikit-learn" },
     { name = "shared" },
+    { name = "uvicorn" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "duckdb", specifier = ">=1.1" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "joblib", specifier = ">=1.4" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "mlflow", specifier = ">=2.16" },
     { name = "optbinning", specifier = ">=0.20" },
@@ -2865,6 +2871,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6" },
     { name = "scikit-learn", specifier = ">=1.5" },
     { name = "shared", editable = "shared" },
+    { name = "uvicorn", specifier = ">=0.30" },
 ]
 
 [[package]]

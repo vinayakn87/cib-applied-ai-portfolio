@@ -51,9 +51,9 @@ Probability of default within 36 months:   x.x%
 Band:   FAST TRACK         (cut-off: PD below y.y%)
 
 Main reasons for the score
-  ↓ Business has run for more than 2 years        lowers the score
-  ↓ SBA guarantees a high share of the loan       lowers the score
-  ↑ Industry: restaurants                         raises the score
+  ↓ Business has run for more than 2 years        lowers the PD
+  ↓ Loan has collateral                           lowers the PD
+  ↑ Industry: accommodation and food services     raises the PD
 ```
 
 There are two bands:
@@ -129,9 +129,13 @@ If the risk limit is breached, the result is a fail however large the fast-track
 limit is fixed in advance because that is how it works in practice: a year's own default rate is
 not known until its loans have run for the whole target window.
 
-**Baseline:** a rule a team could use without a model: fast-track existing businesses whose SBA
-guarantee share is above a threshold. The threshold is chosen on the validation year in the same
-way as the model's cut-off: the largest fast-track share within the risk limit.
+**Baseline:** a rule a team could use without a model: fast-track businesses that have run for
+more than 2 years when the loan amount is above a threshold. The threshold is chosen on the
+validation year in the same way as the model's cut-off: the largest fast-track share within the
+risk limit. The rule first written here used the SBA guarantee share instead, but no guarantee
+threshold keeps within the limit on the validation year: loans with a 75% guarantee default least
+and loans with 85% most, so the share does not rank risk in one direction
+(`results/scorecard.md`). The loan amount rule is the stronger comparison.
 
 **Supporting metrics:** reported with no targets, because any target set now would be invented.
 
@@ -237,34 +241,35 @@ by `shared/generator`. Tests never need the real files.
 
 ## 6. Approach
 
-**Model.** Gradient boosted trees (XGBoost). They handle numeric and category features together
-and pick up interactions, such as a startup in a high-risk industry, without hand-built features.
-Similar libraries would do as well. XGBoost is used because it is widely known and computes the
-per-feature contributions used for the reasons itself.
-
-**Comparison model.** A points scorecard, the traditional bank model, is trained on the same
-features. The optbinning library cuts each feature into bins on the training years, each bin gets
-its weight of evidence (the log of its share of non-defaults over its share of defaults), and a
-logistic regression on these turns each bin into points. It is not a pass or fail criterion, but
-it shows whether the more complex model earns its place.
+**Model.** A points scorecard, the traditional bank model. The optbinning library cuts each
+feature into bins on the training years, each bin gets its weight of evidence (the log of its
+share of non-defaults over its share of defaults), and a logistic regression on these turns each
+bin into points. A loan's score is the sum of its points, so every score can be explained exactly
+and checked by hand against `results/scorecard_table.csv`. It is judged against the baseline
+rule. Gradient boosted trees were planned as the main model and are left as a next step: they
+could pick up interactions the scorecard cannot, such as a startup in a high-risk industry, but
+the scorecard has to be beaten on the same test first.
 
 **Probabilities.** The model trains on the real mix of defaults and non-defaults, with no
 resampling or class weights, because both distort the PD shown to the underwriter. Calibration is
 checked on the validation year. If it is off, a calibration step is fitted on the validation year
-only.
+only. It was off: the raw PDs averaged 1.28% against an observed 1.90%, so Platt scaling (a slope
+and an intercept on the log-odds) is fitted on the validation year (`results/scorecard.md`).
 
-**Reasons.** For each application, XGBoost gives the contribution of each feature to the score
-(SHAP values). Contributions are added up by original field, the three largest are kept, and fixed
-text templates turn them into reasons. No LLM is involved, so the reasons are deterministic and
-can be audited.
+**Reasons.** Each feature's points for the application are compared with the average points that
+feature gave training loans. The three largest gaps are the reasons, and the sign says whether the
+feature raises or lowers the PD. Because the points add up to the score, this is an exact
+breakdown, not an approximation such as SHAP values for a tree model. Fixed text templates turn
+them into reasons. No LLM is involved, so the reasons are deterministic and can be audited.
 
-**Tuning.** A small fixed grid of settings, with early stopping on the validation year and a fixed
-seed. The test year is used once, for the final report.
+**Settings.** The binning settings are fixed in `configs/base.yaml` (at least 5% of training loans
+per bin, at most 6 bins), not tuned. The test year is used once, for the final report.
 
-**Where it runs.** Everything runs locally, with no cloud account needed. Taskipy tasks download
-the data, train, evaluate and score, with fixed seeds and pinned package versions, so a rerun
-reproduces the committed results. The trained model is served by a small API in a Docker
-container. The API takes one application and returns its scorecard: PD, band, cut-off and
+**Where it runs.** Everything runs locally, with no cloud account needed. One taskipy task
+(`p1-train`) runs the pipeline from the downloaded SBA files to every file in `results/`, with
+fixed seeds and pinned package versions, so a rerun reproduces the committed results. The trained
+model is saved as one committed file and served by a small API in a Docker container, so the
+container needs no SBA data (ADR 0002). The API takes one application and returns its scorecard: PD, band, cut-off and
 reasons. A reviewer can run the container and score their own example applications. The same
 container could be deployed to a cloud service without code changes. That is listed under next
 steps.
@@ -284,8 +289,9 @@ manifest, so a result can be traced to what produced it.
 - **Baseline:** the model's measured fast-track share must be higher than the baseline's.
 
 **Slices.** For the test year, the fast-track share and fast-track default rate are reported by
-business age, loan size band, SBA program, and term loan against revolving line. This checks that
-no group with concentrated risk is hidden inside an average that looks fine. The data has no
+business age, loan size band, SBA program, term loan against revolving line, industry and
+business type. This checks that no group with concentrated risk is hidden inside an average that
+looks fine. The data has no
 protected characteristics, so a direct fairness test is not possible. Section 8 covers what is
 done instead.
 
@@ -300,7 +306,7 @@ of the validation year's default rate. It is reported for information and is not
 fail.
 
 **Supporting metrics.** Gini, calibration by PD decile, the Brier score and PSI, as listed in
-section 4, for the model, the baseline and the scorecard.
+section 4, for the scorecard and, where they apply, the baseline.
 
 **Why these years.** Training uses FY2010 to FY2016, validation FY2022 and test FY2023.
 FY2017 to FY2021 are left out because their target windows overlap COVID, when US government
@@ -315,8 +321,7 @@ lending rules in 2023 affect the test year.
 The headings follow the main areas of the US Federal Reserve's guidance on model risk management
 (SR 11-7): development and use, validation, ongoing monitoring and governance. Each risk names the
 control and the evidence for it: a test, a file in `results/`, or "production only" where a demo
-cannot run the control. Evidence that is not built yet is marked *planned*, and this section is
-updated as each piece is built.
+cannot run the control.
 
 ### Development and use
 
@@ -327,9 +332,10 @@ A field known at application can also be rewritten later, as the loan term is (s
 *Control:* an explicit list of allowed fields known at application. The data profile compares the
 values of a field across loan statuses where rewriting is suspected. Category mappings and any
 other fitted steps learn from the training years only.
-*Evidence:* the term tables in `results/data_profile.md`. *Planned:* a unit test that the feature
-table holds only allowed fields. Written, passing once the feature step is filled in:
-`tests/unit/test_features.py` checks that the kept categories count training rows only.
+*Evidence:* the term tables in `results/data_profile.md`.
+`tests/unit/test_column_classification.py` checks that the model reads only fields classified as
+known at origination, and `tests/unit/test_features.py` that the kept categories count training
+rows only.
 
 **Approved amounts used as requested amounts.** The score is made at triage, before approval, but
 the data holds only the approved loan amount and guaranteed amount. If lenders often approve a
@@ -346,7 +352,7 @@ cases it was not built for.
 *Control:* the fast track is a lighter review, never an automatic approval, and financial
 statements and bureau history are checked in both tracks. The model card states the uses the
 score does not support.
-*Evidence:* sections 1 and 2 of this document and the model card (*planned*). Enforcing the review
+*Evidence:* sections 1 and 2 of this document and `docs/model_card.md`. Enforcing the review
 process is production only.
 
 **Fairness and proxies.** The data has no protected characteristics, so fairness cannot be tested
@@ -356,8 +362,8 @@ could also act as one.
 default rate are reported by industry and business type, to show any group that is fast-tracked at
 a very different rate without a matching difference in observed defaults. A full fair-lending
 review is production only.
-*Evidence (planned):* a unit test that no location field is in the allowed list, and the slice
-report in `results/`.
+*Evidence:* `tests/unit/test_column_classification.py` checks that no location field is read,
+and `results/evaluation.md` reports the slices by industry and business type.
 
 **Data changes and label quality.** The business age codes changed part-way through FY2018, so
 training and test use different codings. Loan terms got longer from FY2018 (section 5), so the
@@ -370,8 +376,9 @@ handled by the out-of-time validation, by checking calibration on the validation
 PSI of each feature (see ongoing monitoring). The target step shows
 the default rate by approval month, so a drop at the end of FY2023 is visible before the test year
 is used. A manifest records the name, size and row count of each raw file.
-*Evidence:* `results/data_profile.md`. Written, passing once the feature step is filled in:
-`tests/unit/test_features.py` checks that every business age code in each coding maps to a group.
+*Evidence:* `results/data_profile.md`, the calibration tables, and the PSI report
+(`results/psi_report.md`). `tests/unit/test_features.py` checks that every business age code in
+each coding maps to a group.
 
 ### Validation
 
@@ -379,20 +386,24 @@ is used. A manifest records the name, size and row count of each raw file.
 performance.
 *Control:* every choice is made on the training and validation years. The test year is scored once,
 with everything fixed. The risk limit is checked against the upper end of a 95% bootstrap interval,
-not the measured rate alone. The model is compared with a baseline rule and a points scorecard.
-*Evidence (planned):* each results file records the config and the data manifest it was produced
-from.
+not the measured rate alone. The scorecard is compared with a baseline rule.
+*Evidence:* the cut-off and the baseline threshold are saved in the model file by `p1-scorecard`,
+before `p1-evaluate` reads the test year. `results/evaluation.md` records the model version and
+config hash; the MLflow run records the git commit; `results/data_manifest.yaml` records the
+input files.
 
 **Calibration.** The underwriter sees the PD as a number, so it has to mean what it says.
 *Control:* predicted against observed default rate by PD decile, on the validation and test years.
 Any calibration step is fitted on the validation year only.
-*Evidence (planned):* the calibration table and chart in `results/`.
+*Evidence:* the decile tables in `results/scorecard.md` (validation) and `results/evaluation.md`
+(test).
 
 **Independent validation.** Here the developer is also the validator, which a bank would not allow.
 *Control:* everything is reproducible: fixed seeds, a lockfile, config files and a container, so a
 reviewer can rerun the work and get the same results. Independent validation by a separate team is
 production only.
-*Evidence (planned):* the README run commands reproduce the committed `results/`.
+*Evidence:* `uv run task p1-train` reproduces the committed `results/` from the raw files, and
+the committed model file serves the committed examples (`tests/unit/test_committed_model.py`).
 
 ### Ongoing monitoring
 
@@ -401,9 +412,9 @@ performance cannot be measured for years after a loan is scored.
 *Control:* PSI of the score and of each feature against the training years. By common convention, a
 PSI above 0.1 is watched and above 0.25 triggers a review. The fast-track share and the override
 rate are early signals, because they move as soon as the applicant mix does.
-*Evidence (planned):* `p1-monitor` writes the PSI of each feature for the validation and test years
-to `results/monitoring/`. The business age coding change is expected to show there. The review
-process is production only.
+*Evidence:* `p1-monitor` writes the PSI of the score and each feature for the validation and test
+years to `results/psi_report.md`, with the retraining triggers. The business age coding change
+shows there. The review process is production only.
 
 **Overrides.** Frequent overrides mean underwriters do not trust the score, or that it is wrong for
 some group of applications.
@@ -419,5 +430,7 @@ cut-off cannot be audited.
 the results. Every scorecard shows the model version and the config hash. The cut-off and the risk
 limit are kept in a config file with the name of the person who approved them and the date.
 Design decisions are recorded as ADRs.
-*Evidence (planned):* `docs/model_card.md`, the version and hash fields on the scorecard, and the
-approval fields in the config. In this demo, Vinayak approves.
+*Evidence:* `docs/model_card.md`, ADR 0002, the version and config hash on every API response,
+and the approval fields next to the risk limit in `configs/base.yaml` (policy). The cut-off is
+derived from the approved limit on the validation year and saved in the model file. In this demo,
+Vinayak approves.

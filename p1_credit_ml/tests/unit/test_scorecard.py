@@ -8,7 +8,7 @@ import pytest
 
 from p1_credit_ml.config import P1Config
 from p1_credit_ml.features.build import FEATURES
-from p1_credit_ml.models.scorecard import fit_scorecard, metrics
+from p1_credit_ml.models.scorecard import fit_scorecard, metrics, used_features
 from shared.config import load_typed_config
 
 CONFIG = load_typed_config(P1Config, Path(__file__).parents[2] / "configs" / "base.yaml")
@@ -60,7 +60,7 @@ def test_fit_scorecard_ranks_risk():
     holdout = synthetic_loans(5_000, seed=2)
 
     scorecard = fit_scorecard(train, CONFIG.scorecard)
-    pd_ = scorecard.predict_proba(holdout[FEATURES])[:, 1]
+    pd_ = scorecard.predict_proba(holdout[used_features(scorecard)])[:, 1]
 
     assert pd_.shape == (5_000,)
     assert ((pd_ > 0) & (pd_ < 1)).all()
@@ -68,3 +68,18 @@ def test_fit_scorecard_ranks_risk():
     startup = holdout["business_age"] == "startup"
     assert pd_[startup].mean() > pd_[~startup].mean()
     assert set(scorecard.table(style="detailed")["Variable"]) <= set(FEATURES)
+
+
+def test_excluded_features_are_left_out():
+    settings = CONFIG.scorecard.model_copy(update={"excluded_features": ("is_franchise",)})
+    scorecard = fit_scorecard(synthetic_loans(5_000, seed=3), settings)
+
+    assert used_features(scorecard) == [name for name in FEATURES if name != "is_franchise"]
+    assert "is_franchise" not in set(scorecard.table(style="detailed")["Variable"])
+
+
+def test_unknown_excluded_feature_is_an_error():
+    settings = CONFIG.scorecard.model_copy(update={"excluded_features": ("no_such_feature",)})
+
+    with pytest.raises(ValueError, match="no_such_feature"):
+        fit_scorecard(synthetic_loans(100, seed=4), settings)

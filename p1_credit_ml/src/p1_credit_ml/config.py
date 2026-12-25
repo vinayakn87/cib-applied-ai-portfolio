@@ -31,6 +31,13 @@ class Paths(Frozen):
     kept_categories: Path
     scorecard_report: Path
     scorecard_table: Path
+    model_file: Path
+    evaluation_report: Path
+    fast_track_chart: Path
+    reason_examples: Path
+    importance_chart: Path
+    example_applications: Path
+    psi_report: Path
     mlruns_dir: Path
 
 
@@ -56,6 +63,29 @@ class ScorecardSettings(Frozen):
     scorecard_points: float
     odds: float = Field(gt=0)
     pdo: float = Field(gt=0)
+    excluded_features: tuple[str, ...] = ()
+    model_version: str
+
+
+class Policy(Frozen):
+    """The triage policy: set by the business and fixed before the test year is scored."""
+
+    risk_limit: float = Field(gt=0, lt=1)
+    approved_by: str
+    approved_on: date
+    sensitivity_limits: tuple[float, ...]
+    bootstrap_samples: int = Field(ge=100)
+
+
+class Monitoring(Frozen):
+    psi_watch: float = Field(gt=0)
+    psi_review: float = Field(gt=0)
+
+    @model_validator(mode="after")
+    def _in_order(self) -> Self:
+        if self.psi_watch >= self.psi_review:
+            raise ValueError("psi_watch must be below psi_review")
+        return self
 
 
 class Years(Frozen):
@@ -96,6 +126,8 @@ class P1Config(Frozen):
     split: Split
     features: Features
     scorecard: ScorecardSettings
+    policy: Policy
+    monitoring: Monitoring
 
     def summary(self) -> str:
         return (
