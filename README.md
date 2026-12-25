@@ -16,7 +16,7 @@ riskier that year, while the ranking held. The model is served by a FastAPI serv
 Docker container that a reviewer can run without the data. [Details](p1_credit_ml/README.md).
 
 ### p2_payments_agent: payment exception resolution agent
-*Placeholder. Problem, headline result and how to run will be added when the project is built.*
+*Not built yet. Problem, headline result and how to run will be added when it is.*
 
 Agentic workflow on synthetic transaction-banking data from `shared/generator`.
 
